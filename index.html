@@ -216,7 +216,8 @@
 
       // TODO : remplacer par ton vrai appel d'authentification (Firebase, etc.)
       if (email && mdp.length >= 6) {
-        alert('Connexion simulée réussie pour : ' + email);
+        // TODO : remplacer par une vraie authentification (Firebase, etc.)
+        window.location.href = 'accueil.html';
       } else {
         document.getElementById('erreur').classList.add('visible');
       }
