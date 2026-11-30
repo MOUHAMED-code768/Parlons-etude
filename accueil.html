@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlons Études — Accueil</title>
+<style>
+  :root {
+    --bleu-nuit:  #1e2a5a;
+    --bleu-prime: #3b5bfd;
+    --blanc:      #ffffff;
+    --gris-texte: #5c6478;
+    --gris-bord:  #dfe4f0;
+    --rayon:      16px;
+    --ombre:      0 20px 60px rgba(30, 42, 90, .15);
+    --transition: .25s ease;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    color: var(--bleu-nuit);
+    background: linear-gradient(135deg, #dfe9ff 0%, #f6f8ff 45%, #ffe9d6 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Barre de navigation ---------- */
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 6vw;
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, .9);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    color: var(--bleu-nuit);
+  }
+  .bouton-deconnexion {
+    background: transparent;
+    border: 1.5px solid var(--gris-bord);
+    color: var(--gris-texte);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: .9rem;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .bouton-deconnexion:hover {
+    border-color: var(--rouge, #e5484d);
+    color: #e5484d;
+  }
+
+  /* ---------- Contenu ---------- */
+  .contenu {
+    flex: 1;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
+  }
+
+  .bienvenue {
+    margin-bottom: 36px;
+    animation: apparition .6s ease both;
+  }
+  .bienvenue h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    margin-bottom: 6px;
+  }
+  .bienvenue p { color: var(--gris-texte); font-size: .98rem; }
+
+  @keyframes apparition {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Cartes ---------- */
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .carte {
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 20px;
+    box-shadow: var(--ombre);
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: var(--transition);
+    animation: apparition .6s ease both;
+  }
+  .carte:nth-child(2) { animation-delay: .1s; }
+  .carte:nth-child(3) { animation-delay: .2s; }
+  .carte:nth-child(4) { animation-delay: .3s; }
+
+  .carte:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 48px rgba(30, 42, 90, .2);
+  }
+
+  .carte .icone {
+    font-size: 2rem;
+    margin-bottom: 14px;
+  }
+  .carte h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .carte p {
+    font-size: .9rem;
+    color: var(--gris-texte);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .contenu { padding: 32px 16px 60px; }
+    .bienvenue h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <span class="logo">Parlons &Eacute;tudes</span>
+    <button class="bouton-deconnexion" onclick="seDeconnecter()">Se déconnecter</button>
+  </nav>
+
+  <main class="contenu">
+    <div class="bienvenue">
+      <h1>Bienvenue ! 👋</h1>
+      <p>Tu es connecté. Que veux-tu faire aujourd'hui ?</p>
+    </div>
+
+    <div class="grille">
+      <div class="carte" onclick="alert('À venir : ton profil !')">
+        <div class="icone">👤</div>
+        <h2>Mon profil</h2>
+        <p>Gère tes informations personnelles et tes préférences.</p>
+      </div>
+
+      <div class="carte" onclick="alert('À venir : les cours !')">
+        <div class="icone">📚</div>
+        <h2>Cours & ressources</h2>
+        <p>Accède aux cours partagés par la communauté.</p>
+      </div>
+
+      <div class="carte" onclick="alert('À venir : la messagerie !')">
+        <div class="icone">💬</div>
+        <h2>Discussions</h2>
+        <p>Échange avec les autres étudiants.</p>
+      </div>
+
+      <div class="carte" onclick="alert('À venir : les événements !')">
+        <div class="icone">📅</div>
+        <h2>Événements</h2>
+        <p>Groupes de révision, tutorats, rencontres.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function seDeconnecter() {
+      // TODO : déconnexion Firebase ici
+      window.location.href = 'index.html';
+    }
+  </script>
+
+</body>
+</html>
+
