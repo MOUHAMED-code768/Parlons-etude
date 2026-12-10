@@ -1,0 +1,1017 @@
+import { useState, useEffect, useRef } from "react";
+import { supabase } from "./supabase.js";
+
+const ONGLETS = [
+  ["pour-toi", "🏠", "Pour toi"],
+  ["groupes", "📚", "Groupes"],
+  ["discussions", "💬", "Discussions"],
+  ["amis", "👥", "Amis"],
+  ["moi", "👤", "Moi"],
+];
+
+const CONTACT = ""; // ← mets ici ton e-mail de contact (affiché dans les règles)
+const DON_WAVE = ""; // ← lien de paiement Wave, qui commence par https:// (laisse vide pour le masquer)
+const DON_ORANGE = ""; // ← numéro Orange Money à afficher (laisse vide pour le masquer)
+
+export default function App() {
+  const [session, setSession] = useState(undefined);
+  const [onglet, setOnglet] = useState("pour-toi");
+  const [groupe, setGroupe] = useState(null);
+  const [recup, setRecup] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((evt, s) => {
+      setSession(s);
+      if (evt === "PASSWORD_RECOVERY") setRecup(true);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    const u = session?.user;
+    if (!u) return;
+    const m = u.user_metadata || {};
+    if (m.type === "professeur") {
+      supabase.from("teacher_profiles").insert({ user_id: u.id, ecole: (m.ecole || "").slice(0, 120), matieres: (m.matieres || "").slice(0, 120) }).then(() => {});
+    }
+    const battre = () => supabase.from("presence").upsert({ user_id: u.id, vu_le: new Date().toISOString() }, { onConflict: "user_id" }).then(() => {});
+    battre();
+    const t = setInterval(battre, 60000);
+    return () => clearInterval(t);
+  }, [session?.user?.id]);
+
+  if (session === undefined) return <p className="vide">Chargement…</p>;
+  if (!session) return <Auth />;
+  if (recup) return <NouveauMdp fin={() => setRecup(false)} />;
+  const user = session.user;
+  const aller = (o) => { setOnglet(o); setGroupe(null); };
+  const chat = groupe ? <Chat groupe={groupe} user={user} retour={() => setGroupe(null)} /> : null;
+
+  return (
+    <div className="app">
+      <header>
+        <h1>Parlons <span>Études</span></h1>
+        <Cloche user={user} onglet={onglet} ouvrir={() => aller("notifs")} />
+      </header>
+      <main>
+        {onglet === "pour-toi" && <Fil user={user} />}
+        {onglet === "groupes" && (chat || <Groupes user={user} ouvrir={setGroupe} />)}
+        {onglet === "discussions" && (chat || <Discussions user={user} ouvrir={setGroupe} />)}
+        {onglet === "amis" && <Amis user={user} />}
+        {onglet === "moi" && <Moi user={user} aller={aller} />}
+        {onglet === "notifs" && <Notifs user={user} />}
+        {onglet === "regles" && <Regles retour={() => aller("moi")} />}
+        {onglet === "mod" && <Moderation retour={() => aller("moi")} />}
+      </main>
+      <nav>
+        {ONGLETS.map(([id, icone, nom]) => (
+          <button key={id} className={onglet === id ? "on" : ""} onClick={() => aller(id)}>
+            <i>{icone}</i>{nom}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function erreurAuth(m) {
+  if (/already registered|already been registered/i.test(m)) return "Cette adresse e-mail est déjà utilisée. Connecte-toi.";
+  if (/Database error saving new user/i.test(m)) return "Impossible de créer le compte. Ce nom d’utilisateur est peut-être déjà pris.";
+  if (/Invalid login credentials/i.test(m)) return "E-mail ou mot de passe incorrect.";
+  if (/rate limit/i.test(m)) return "Trop de tentatives. Réessaie dans quelques minutes.";
+  if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return "Pas de connexion. Vérifie ton réseau et réessaie.";
+  return m;
+}
+
+function Auth() {
+  const [mode, setMode] = useState("connexion");
+  const [f, setF] = useState({ email: "", password: "", username: "", full_name: "", niveau: "Seconde", serie: "Scientifique", type: "eleve", ecole: "", matieres: "" });
+  const [msg, setMsg] = useState("");
+  const [accepte, setAccepte] = useState(false);
+  const [regles, setRegles] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const inscription = mode === "inscription";
+  const prof = f.type === "professeur";
+
+  async function envoyer(e) {
+    e.preventDefault();
+    setMsg("");
+    if (inscription && !accepte) return setMsg("Accepte les règles pour t’inscrire.");
+    setEnvoi(true);
+    const { email, password, ...profil } = f;
+    profil.username = f.username.trim();
+    profil.full_name = f.full_name.trim();
+    let error;
+    if (inscription) {
+      const { data: libre } = await supabase.rpc("username_libre", { p_nom: profil.username });
+      if (libre === false) { setEnvoi(false); return setMsg("Ce nom d’utilisateur est déjà pris. Choisis-en un autre."); }
+      ({ error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: profil } }));
+    } else {
+      ({ error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }));
+    }
+    setEnvoi(false);
+    if (error) setMsg(erreurAuth(error.message));
+    else if (inscription) setMsg(prof ? "Compte créé ! Ton statut de professeur sera vérifié par l’équipe. Si on te demande de confirmer ton e-mail, fais-le, puis connecte-toi." : "Compte créé ! Si on te demande de confirmer ton e-mail, fais-le, puis connecte-toi.");
+  }
+
+  async function oubli() {
+    if (!f.email) return setMsg("Écris d’abord ton adresse e-mail dans le champ ci-dessus.");
+    const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: window.location.origin });
+    setMsg(error ? erreurAuth(error.message) : "Si ce compte existe, un e-mail pour changer ton mot de passe vient d’être envoyé.");
+  }
+
+  if (regles) {
+    return (
+      <div className="app">
+        <header><h1>Parlons <span>Études</span></h1></header>
+        <main><Regles retour={() => setRegles(false)} /></main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="app">
+      <header><h1>Parlons <span>Études</span></h1></header>
+      <form className="carte" onSubmit={envoyer}>
+        <h2>{inscription ? "Créer mon compte" : "Connexion"}</h2>
+        {inscription && (
+          <>
+            <div className="top" role="group" aria-label="Type de compte">
+              <button type="button" className={!prof ? "on" : ""} onClick={() => setF({ ...f, type: "eleve" })}>Élève</button>
+              <button type="button" className={prof ? "on" : ""} onClick={() => setF({ ...f, type: "professeur" })}>Professeur</button>
+            </div>
+            <input placeholder="Nom et prénom" value={f.full_name} onChange={set("full_name")} autoComplete="name" required />
+            <input placeholder="Nom d’utilisateur (3 à 20 caractères)" value={f.username} onChange={set("username")} pattern="[A-Za-z0-9._\-]{3,20}" title="3 à 20 caractères : lettres, chiffres, point, tiret ou underscore" autoCapitalize="none" required />
+            {prof && (
+              <>
+                <input placeholder="Établissement (ex. Lycée Blaise Diagne)" value={f.ecole} onChange={set("ecole")} maxLength={120} required />
+                <input placeholder="Matières enseignées" value={f.matieres} onChange={set("matieres")} maxLength={120} required />
+                <p className="indice">Choisis le niveau et la série que tu enseignes le plus.</p>
+              </>
+            )}
+            <select value={f.niveau} onChange={set("niveau")} aria-label="Niveau">
+              <option>Seconde</option><option>Première</option><option>Terminale</option>
+            </select>
+            <select value={f.serie} onChange={set("serie")} aria-label="Série">
+              <option>Scientifique</option><option>Littéraire</option>
+            </select>
+          </>
+        )}
+        <input type="email" placeholder="Adresse e-mail" value={f.email} onChange={set("email")} autoComplete="email" required />
+        <input type="password" placeholder="Mot de passe (6 caractères minimum)" minLength={6} value={f.password} onChange={set("password")} autoComplete={inscription ? "new-password" : "current-password"} required={!msg.startsWith("Si ce compte")} />
+        {inscription && (
+          <label className="accord">
+            <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} />
+            <span>J’accepte les <a href="#regles" onClick={(e) => { e.preventDefault(); setRegles(true); }}>règles et la confidentialité</a></span>
+          </label>
+        )}
+        <button disabled={envoi}>{envoi ? "Un instant…" : inscription ? "Créer mon compte" : "Me connecter"}</button>
+        {msg && <p className="info" role="status">{msg}</p>}
+        {!inscription && <button type="button" className="lien" onClick={oubli}>Mot de passe oublié ?</button>}
+        <button type="button" className="lien" onClick={() => setMode(inscription ? "connexion" : "inscription")}>
+          {inscription ? "J’ai déjà un compte" : "Pas de compte ? S’inscrire"}
+        </button>
+        <button type="button" className="lien" onClick={() => setRegles(true)}>Règles et confidentialité</button>
+      </form>
+    </div>
+  );
+}
+
+const DEGRADES = [
+  "linear-gradient(160deg,#3b5bfd,#7a3bfd 70%,#ff6b8a)",
+  "linear-gradient(160deg,#ff9f1c,#ff6b8a)",
+  "linear-gradient(160deg,#22c58b,#3b5bfd)",
+  "linear-gradient(160deg,#7a3bfd,#ff6b8a)",
+];
+const MATIERES = ["Maths", "Physique-Chimie", "SVT", "Français", "Philo", "Histoire-Géo", "Anglais", "Autre"];
+
+function depuis(d) {
+  const s = Math.max(1, Math.round((Date.now() - new Date(d)) / 1000));
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min";
+  if (s < 86400) return Math.round(s / 3600) + " h";
+  return Math.round(s / 86400) + " j";
+}
+
+const dejaVus = new Set();
+
+function Sentinelle({ post, user }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (post.user_id === user.id || dejaVus.has(post.id) || !ref.current) return;
+    const o = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        dejaVus.add(post.id);
+        supabase.from("post_views").insert({ post_id: post.id }).then(() => {});
+        o.disconnect();
+      }
+    }, { threshold: 0.6 });
+    o.observe(ref.current);
+    return () => o.disconnect();
+  }, [post.id]);
+  return <span ref={ref} className="sentinelle" aria-hidden="true" />;
+}
+
+function Fil({ user }) {
+  const meta = user.user_metadata || {};
+  const [posts, setPosts] = useState([]);
+  const [suivis, setSuivis] = useState([]);
+  const [vue, setVue] = useState("pour-toi");
+  const [ouvert, setOuvert] = useState(false);
+  const [f, setF] = useState({ title: "", body: "", matiere: "Maths" });
+  const [msg, setMsg] = useState("");
+  const [chargement, setChargement] = useState(true);
+  const [fichier, setFichier] = useState(null);
+  const [urls, setUrls] = useState({});
+  const [envoi, setEnvoi] = useState(false);
+  const audios = useRef({});
+  const [com, setCom] = useState(null);
+
+  async function charger() {
+    const { data, error } = await supabase.rpc("fil_pour_toi", { p_niveau: meta.niveau || "", p_serie: meta.serie || "", p_gardes: vue === "gardes" });
+    const { data: s } = await supabase.from("follows").select("followed_id").eq("follower_id", user.id);
+    if (error) setMsg(error.message);
+    setPosts(data || []);
+    setSuivis((s || []).map((x) => x.followed_id));
+    const chemins = (data || []).map((x) => x.media_path).filter(Boolean);
+    if (chemins.length) {
+      const { data: sg } = await supabase.storage.from("medias").createSignedUrls(chemins, 3600);
+      const o = {};
+      (sg || []).forEach((x) => { if (x.signedUrl) o[x.path] = x.signedUrl; });
+      setUrls(o);
+    }
+    setChargement(false);
+  }
+  useEffect(() => { charger(); }, [vue === "gardes"]);
+
+  function dureeVideo(f) {
+    return new Promise((ok) => {
+      const v = document.createElement("video");
+      v.preload = "metadata";
+      v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); ok(v.duration); };
+      v.onerror = () => ok(0);
+      v.src = URL.createObjectURL(f);
+    });
+  }
+
+  async function choisir(e) {
+    const x = e.target.files[0];
+    e.target.value = "";
+    if (!x) return;
+    const t = x.type.split("/")[0];
+    if (!["image", "video", "audio"].includes(t)) return alert("Choisis une photo, une vidéo ou un son.");
+    const max = t === "video" ? 25 : 10;
+    if (x.size > max * 1024 * 1024) return alert("Fichier trop lourd (" + max + " Mo maximum).");
+    if (t === "video" && (await dureeVideo(x)) > 61) return alert("Vidéo trop longue (1 minute maximum).");
+    setFichier(x);
+  }
+
+  async function publier(e) {
+    e.preventDefault();
+    setEnvoi(true);
+    let kind = "texte", media_path = null;
+    if (fichier) {
+      const t = fichier.type.split("/")[0];
+      kind = t === "image" ? "photo" : t;
+      const propre = fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60);
+      media_path = user.id + "/" + Date.now() + "-" + propre;
+      const up = await supabase.storage.from("medias").upload(media_path, fichier, { contentType: fichier.type });
+      if (up.error) { setEnvoi(false); return setMsg("Envoi impossible : " + up.error.message); }
+    }
+    const { error } = await supabase.from("posts").insert({
+      title: f.title.trim(), body: f.body.trim() || null, matiere: f.matiere,
+      niveau: meta.niveau, serie: meta.serie, auteur: meta.username, kind, media_path,
+    });
+    setEnvoi(false);
+    if (error) return setMsg(error.message);
+    setF({ title: "", body: "", matiere: "Maths" });
+    setFichier(null); setMsg(""); setOuvert(false);
+    charger();
+  }
+
+  async function aimer(p) {
+    setPosts(posts.map((x) => x.id === p.id ? { ...x, aime: !x.aime, nb_likes: Number(x.nb_likes) + (x.aime ? -1 : 1) } : x));
+    const rep = p.aime
+      ? await supabase.from("post_likes").delete().eq("post_id", p.id).eq("user_id", user.id)
+      : await supabase.from("post_likes").insert({ post_id: p.id });
+    if (rep.error) { setMsg("Action impossible, réessaie."); charger(); }
+  }
+
+  async function supprimer(p) {
+    await supabase.from("posts").delete().eq("id", p.id);
+    if (p.media_path) await supabase.storage.from("medias").remove([p.media_path]);
+    charger();
+  }
+
+  async function signaler(p) {
+    const raison = prompt("Pourquoi signales-tu cette publication ?");
+    if (raison === null) return;
+    const { error } = await supabase.from("post_reports").insert({ post_id: p.id, reason: raison });
+    alert(error ? "Signalement impossible." : "Merci, ton signalement a été envoyé.");
+  }
+
+  async function sauver(p) {
+    setPosts(posts.map((x) => x.id === p.id ? { ...x, sauve: !x.sauve } : x));
+    const rep = p.sauve
+      ? await supabase.from("post_saves").delete().eq("post_id", p.id).eq("user_id", user.id)
+      : await supabase.from("post_saves").insert({ post_id: p.id });
+    if (rep.error) { setMsg("Action impossible, réessaie."); charger(); }
+  }
+
+  async function partager(p) {
+    const texte = p.title + (p.body ? "\n" + p.body : "") + "\n— Parlons Études";
+    if (navigator.share) { try { await navigator.share({ text: texte }); } catch { /* annulé */ } }
+    else { await navigator.clipboard?.writeText(texte); alert("Texte copié !"); }
+  }
+
+  const liste = vue === "suivis" ? posts.filter((p) => suivis.includes(p.user_id)) : vue === "sons" ? posts.filter((p) => p.kind === "audio") : posts;
+
+  return (
+    <div className="page">
+      <div className="top">
+        <button className={vue === "suivis" ? "on" : ""} onClick={() => setVue("suivis")}>Suivis</button>
+        <button className={vue === "pour-toi" ? "on" : ""} onClick={() => setVue("pour-toi")}>Pour toi</button>
+        <button className={vue === "sons" ? "on" : ""} onClick={() => setVue("sons")}>🎵 Sons</button>
+        <button className={vue === "gardes" ? "on" : ""} onClick={() => setVue("gardes")} aria-label="Enregistrés">🔖</button>
+      </div>
+      <button className="publier" onClick={() => setOuvert(!ouvert)}>{ouvert ? "Fermer" : "✏️ Publier une astuce"}</button>
+      {ouvert && (
+        <form className="carte" onSubmit={publier}>
+          <h2>Nouvelle astuce</h2>
+          <input placeholder="Titre (ex. Factoriser vite)" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} minLength={3} maxLength={120} required />
+          <textarea placeholder="Explique en quelques lignes (facultatif)" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} maxLength={1000} />
+          <label className="choix">
+            {fichier ? "✅ " + fichier.name : "📷 Photo, 🎬 vidéo ou 🎵 son (facultatif)"}
+            <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,audio/*" onChange={choisir} hidden />
+          </label>
+          <select value={f.matiere} onChange={(e) => setF({ ...f, matiere: e.target.value })}>
+            {MATIERES.map((m) => <option key={m}>{m}</option>)}
+          </select>
+          <button disabled={envoi}>{envoi ? "Envoi en cours…" : "Publier"}</button>
+        </form>
+      )}
+      {msg && <p className="info">{msg}</p>}
+      {chargement && <><div className="skel" /><div className="skel" /></>}
+      {!chargement && liste.length === 0 && (
+        <div className="vide-carte">
+          <div className="vide-ill" />
+          <h3>{vue === "suivis" || vue === "gardes" ? "Rien ici pour l’instant" : vue === "sons" ? "Pas encore de sons" : "Bienvenue sur Parlons Études !"}</h3>
+          <p>{vue === "suivis" ? "Suis des élèves dans l’onglet Amis pour voir leurs astuces ici." : vue === "gardes" ? "Appuie sur 🔖 sous une astuce pour la retrouver ici." : vue === "sons" ? "Publie un son de cours (mémo vocal, leçon audio) pour lancer la playlist." : "Partage ta première astuce de cours et aide les autres élèves."}</p>
+          {(vue === "pour-toi" || vue === "sons") && <button onClick={() => setOuvert(true)}>Publier ma première astuce</button>}
+        </div>
+      )}
+      <div className="tiktok">
+        {liste.map((p, i) => (
+          <article className="post" key={p.id} style={{ "--accent": DEGRADES[i % DEGRADES.length] }}>
+            <Sentinelle post={p} user={user} />
+            <div className="post-tete">
+              <span className="av">{(p.auteur || "?")[0].toUpperCase()}</span>
+              <div className="qui">
+                <strong>@{p.auteur || "élève"}{p.auteur_prof && <span className="prof" title="Professeur vérifié">✓ Prof</span>}</strong>
+                <small>{depuis(p.created_at)}{p.niveau ? " · " + p.niveau : ""} · 👁 {p.nb_vues}</small>
+              </div>
+              <span className="tag">{p.matiere || "Cours"}</span>
+            </div>
+            <h3 className="astuce">{p.title}</h3>
+            {p.media_path && urls[p.media_path] && (p.kind === "photo"
+              ? <img className="media" src={urls[p.media_path]} alt={p.title} loading="lazy" />
+              : p.kind === "video"
+                ? <video className="media" src={urls[p.media_path]} controls playsInline preload="metadata" />
+                : <audio className="media" controls src={urls[p.media_path]} ref={(el) => { audios.current[p.id] = el; }}
+                    onEnded={() => {
+                      if (vue !== "sons") return;
+                      const n = liste.slice(liste.findIndex((x) => x.id === p.id) + 1).find((x) => x.kind === "audio");
+                      if (n) audios.current[n.id]?.play();
+                    }} />)}
+            {p.body && <p className="corps">{p.body}</p>}
+            <div className="act">
+              <button className={p.aime ? "aime" : ""} onClick={() => aimer(p)} aria-label="J’aime">{p.aime ? "❤️" : "🤍"} {p.nb_likes}</button>
+              <button onClick={() => setCom(com === p.id ? null : p.id)}>💬 {p.nb_comments}</button>
+              <button className={p.sauve ? "aime" : ""} onClick={() => sauver(p)} aria-label="Enregistrer">🔖</button>
+              <button onClick={() => partager(p)} aria-label="Partager">↗️</button>
+              {p.user_id !== user.id && <button onClick={() => signaler(p)} aria-label="Signaler">🚩</button>}
+              {p.user_id === user.id && <button onClick={() => supprimer(p)} aria-label="Supprimer">🗑️</button>}
+            </div>
+            {com === p.id && <Commentaires post={p} user={user} change={charger} />}
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Groupes({ user, ouvrir }) {
+  const [liste, setListe] = useState([]);
+  const [miens, setMiens] = useState([]);
+  const [nom, setNom] = useState("");
+  const [desc, setDesc] = useState("");
+  const [type, setType] = useState("public");
+  const [msg, setMsg] = useState("");
+
+  async function charger() {
+    const { data: g } = await supabase.from("groups").select("*").order("created_at", { ascending: false });
+    const { data: m } = await supabase.from("group_members").select("group_id").eq("user_id", user.id);
+    setListe(g || []);
+    setMiens((m || []).map((x) => x.group_id));
+  }
+  useEffect(() => { charger(); }, []);
+
+  async function creer(e) {
+    e.preventDefault();
+    const { error } = await supabase.from("groups").insert({ name: nom.trim(), description: desc.trim() || null, type });
+    if (error) return setMsg(error.message);
+    setNom(""); setDesc(""); setMsg("");
+    charger();
+  }
+  async function rejoindre(g) {
+    const { error } = await supabase.from("group_members").insert({ group_id: g.id, user_id: user.id, role: "member" });
+    if (error) return setMsg(error.message);
+    ouvrir(g);
+  }
+
+  return (
+    <div className="page">
+      <form className="carte" onSubmit={creer}>
+        <h2>Créer un groupe</h2>
+        <input placeholder="Nom du groupe (ex. Maths Seconde S)" value={nom} onChange={(e) => setNom(e.target.value)} minLength={2} maxLength={60} required />
+        <input placeholder="Description (facultatif)" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={500} />
+        <select value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="public">Public : tout le monde peut rejoindre</option>
+          <option value="prive">Privé : sur invitation</option>
+        </select>
+        <button>Créer</button>
+        {msg && <p className="info">{msg}</p>}
+      </form>
+      <h2>Les groupes</h2>
+      {liste.length === 0 && <p className="vide">Aucun groupe pour l’instant. Crée le premier !</p>}
+      {liste.map((g) => (
+        <div className="carte rang" key={g.id}>
+          <div>
+            <strong>{g.name}</strong><br />
+            <small>{g.type === "public" ? "Public" : "Privé"}{g.description ? " · " + g.description : ""}</small>
+          </div>
+          {miens.includes(g.id)
+            ? <button onClick={() => ouvrir(g)}>Ouvrir</button>
+            : <button onClick={() => rejoindre(g)}>Rejoindre</button>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Discussions({ user, ouvrir }) {
+  const [liste, setListe] = useState(null);
+  useEffect(() => {
+    supabase.from("group_members").select("groups(*)").eq("user_id", user.id)
+      .then(({ data }) => setListe((data || []).map((x) => x.groups).filter(Boolean)));
+  }, []);
+
+  if (!liste) return <p className="vide">Chargement…</p>;
+  return (
+    <div className="page">
+      <h2>Mes discussions</h2>
+      {liste.length === 0 && <p className="vide">Tu n’as rejoint aucun groupe. Va dans l’onglet Groupes pour en rejoindre un.</p>}
+      {liste.map((g) => (
+        <div className="carte rang" key={g.id}>
+          <div>
+            <strong>{g.name}</strong><br />
+            <small>{g.type === "public" ? "Public" : "Privé"}</small>
+          </div>
+          <button onClick={() => ouvrir(g)}>Ouvrir</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function enLigne(p) {
+  return !!p && p.visible && Date.now() - new Date(p.vu_le).getTime() < 150000;
+}
+
+function Amis({ user }) {
+  const [eleves, setEleves] = useState(null);
+  const [suivis, setSuivis] = useState([]);
+  const [stats, setStats] = useState({});
+  const [pres, setPres] = useState({});
+  const [profs, setProfs] = useState([]);
+  const [q, setQ] = useState("");
+  const [erreur, setErreur] = useState("");
+
+  async function charger() {
+    let req = supabase.from("profiles").select("id, username, full_name, niveau, serie").neq("id", user.id).order("username").limit(100);
+    const mot = q.trim().replace(/[%,()*]/g, "");
+    if (mot) req = req.or("username.ilike.%" + mot + "%,full_name.ilike.%" + mot + "%");
+    const { data: p, error } = await req;
+    setErreur(error ? "Impossible de charger les élèves. Réessaie." : "");
+    const ids = (p || []).map((x) => x.id);
+    const { data: s } = await supabase.from("follows").select("followed_id").eq("follower_id", user.id);
+    const { data: st } = ids.length ? await supabase.rpc("stats_profils", { p_ids: ids }) : { data: [] };
+    const { data: pr } = ids.length ? await supabase.from("presence").select("user_id, vu_le, visible").in("user_id", ids) : { data: [] };
+    const { data: tp } = ids.length ? await supabase.from("teacher_profiles").select("user_id").eq("statut", "valide").in("user_id", ids) : { data: [] };
+    setEleves(p || []);
+    setSuivis((s || []).map((x) => x.followed_id));
+    setStats(Object.fromEntries((st || []).map((x) => [x.user_id, x])));
+    setPres(Object.fromEntries((pr || []).map((x) => [x.user_id, x])));
+    setProfs((tp || []).map((x) => x.user_id));
+  }
+  useEffect(() => {
+    const t = setTimeout(charger, 300);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  async function basculer(e) {
+    const suit = suivis.includes(e.id);
+    setSuivis(suit ? suivis.filter((x) => x !== e.id) : [...suivis, e.id]);
+    const rep = suit
+      ? await supabase.from("follows").delete().eq("follower_id", user.id).eq("followed_id", e.id)
+      : await supabase.from("follows").insert({ followed_id: e.id });
+    if (rep.error) { setErreur("Action impossible, réessaie."); charger(); }
+  }
+
+  return (
+    <div className="page">
+      <h2>Mes amis</h2>
+      <input type="search" placeholder="Chercher un élève ou un professeur" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher" />
+      {erreur && <p className="info" role="status">{erreur}</p>}
+      {!eleves && <><div className="skel" /><div className="skel" /></>}
+      {eleves && eleves.length === 0 && <p className="vide">{q ? "Aucun résultat pour cette recherche." : "Aucun autre élève pour l’instant. Invite tes camarades !"}</p>}
+      {(eleves || []).map((e) => (
+        <div className="carte rang ami" key={e.id} data-i={(e.username || "?")[0].toUpperCase()}>
+          <div>
+            <strong>@{e.username}{profs.includes(e.id) && <span className="prof" title="Professeur vérifié">✓ Prof</span>}{enLigne(pres[e.id]) && <span className="en-ligne" title="En ligne" role="img" aria-label="En ligne" />}</strong><br />
+            <small>{e.full_name}{e.niveau ? " · " + e.niveau : ""}{e.serie ? " " + e.serie : ""}</small><br />
+            <small>{stats[e.id]?.abonnes ?? 0} abonné(s) · {stats[e.id]?.publications ?? 0} publication(s)</small>
+          </div>
+          <button className={suivis.includes(e.id) ? "suivi" : ""} onClick={() => basculer(e)}>
+            {suivis.includes(e.id) ? "Suivi" : "Suivre"}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Commentaires({ post, user, change }) {
+  const meta = user.user_metadata || {};
+  const [liste, setListe] = useState(null);
+  const [texte, setTexte] = useState("");
+
+  async function charger() {
+    const { data } = await supabase.from("post_comments").select("*").eq("post_id", post.id).order("created_at").limit(100);
+    setListe(data || []);
+  }
+  useEffect(() => { charger(); }, [post.id]);
+
+  async function envoyer(e) {
+    e.preventDefault();
+    const b = texte.trim();
+    if (!b) return;
+    setTexte("");
+    await supabase.from("post_comments").insert({ post_id: post.id, body: b, auteur: meta.username });
+    charger(); change();
+  }
+  async function supprimer(c) {
+    await supabase.from("post_comments").delete().eq("id", c.id);
+    charger(); change();
+  }
+
+  return (
+    <div className="coms">
+      {liste === null && <small>Chargement…</small>}
+      {liste && liste.length === 0 && <small>Aucun commentaire. Sois le premier !</small>}
+      {(liste || []).map((c) => (
+        <div className="com" key={c.id}>
+          <strong>@{c.auteur || "élève"}</strong> {c.body}
+          {c.user_id === user.id && <button className="petit" onClick={() => supprimer(c)}>Supprimer</button>}
+        </div>
+      ))}
+      <form className="com-form" onSubmit={envoyer}>
+        <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Écris un commentaire" maxLength={500} />
+        <button>OK</button>
+      </form>
+    </div>
+  );
+}
+
+function NouveauMdp({ fin }) {
+  const [mdp, setMdp] = useState("");
+  const [msg, setMsg] = useState("");
+  async function valider(e) {
+    e.preventDefault();
+    const { error } = await supabase.auth.updateUser({ password: mdp });
+    if (error) return setMsg(error.message);
+    fin();
+  }
+  return (
+    <div className="app">
+      <header><h1>Parlons <span>Études</span></h1></header>
+      <form className="carte" onSubmit={valider}>
+        <h2>Nouveau mot de passe</h2>
+        <input type="password" placeholder="Nouveau mot de passe (6 caractères minimum)" minLength={6} value={mdp} onChange={(e) => setMdp(e.target.value)} required />
+        <button>Enregistrer</button>
+        {msg && <p className="info">{msg}</p>}
+      </form>
+    </div>
+  );
+}
+
+function Cloche({ user, onglet, ouvrir }) {
+  const [n, setN] = useState(0);
+  async function compter() {
+    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("lu", false);
+    setN(count || 0);
+  }
+  useEffect(() => {
+    compter();
+    const t = setInterval(compter, 30000);
+    return () => clearInterval(t);
+  }, [onglet]);
+  return <button className="cloche" onClick={ouvrir} aria-label="Notifications">🔔{n > 0 && <b>{n > 9 ? "9+" : n}</b>}</button>;
+}
+
+function Notifs({ user }) {
+  const [liste, setListe] = useState(null);
+  useEffect(() => {
+    supabase.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50)
+      .then(async ({ data }) => {
+        setListe(data || []);
+        if ((data || []).some((x) => !x.lu)) await supabase.from("notifications").update({ lu: true }).eq("user_id", user.id).eq("lu", false);
+      });
+  }, []);
+  if (!liste) return <p className="vide">Chargement…</p>;
+  return (
+    <div className="page">
+      <h2>Notifications</h2>
+      {liste.length === 0 && <p className="vide">Rien pour l’instant. Publie une astuce : tu seras prévenu quand on l’aime ou la commente.</p>}
+      {liste.map((x) => (
+        <div className={"carte notif" + (x.lu ? "" : " neuf")} key={x.id}>
+          <span>{x.texte}</span><small>{depuis(x.created_at)}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Regles({ retour }) {
+  return (
+    <div className="page">
+      <button className="lien" onClick={retour}>← Retour</button>
+      <div className="carte regles">
+        <h2>Règles de la communauté</h2>
+        <ul>
+          <li>Sois respectueux : pas d’insultes, de harcèlement, de moqueries ni de discrimination.</li>
+          <li>Pas de contenu sexuel, violent, haineux ou dangereux.</li>
+          <li>Ne publie pas d’informations privées (numéro de téléphone, adresse, mot de passe), ni de photo ou de vidéo d’une personne sans son accord.</li>
+          <li>Ne publie que ce que tu as le droit de partager : pas de musique, de vidéo ou de texte copiés.</li>
+          <li>Un seul compte par personne, avec ton vrai niveau.</li>
+          <li>Un contenu te gêne ? Appuie sur 🚩. L’équipe peut retirer des publications et suspendre des comptes.</li>
+        </ul>
+        <h3>Confidentialité</h3>
+        <ul>
+          <li>Nous gardons : ton e-mail, ton mot de passe (stocké de façon sécurisée), ton nom, ton nom d’utilisateur, ton niveau, ta série, et ce que tu publies.</li>
+          <li>Les autres élèves voient ton nom, ton nom d’utilisateur, ton niveau et ta série. Ton e-mail n’est jamais montré.</li>
+          <li>Tes publications sont visibles par tous les élèves connectés. Les messages d’un groupe sont visibles par ses membres.</li>
+          <li>Tu peux supprimer tes publications, commentaires et messages à tout moment.</li>
+          <li>Les données sont hébergées chez Supabase et Vercel.</li>
+          <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
+          <li>{CONTACT ? "Pour supprimer ton compte ou poser une question : " + CONTACT + "." : "Pour supprimer ton compte ou poser une question, contacte l’équipe de Parlons Études."}</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Moderation({ retour }) {
+  const [liste, setListe] = useState(null);
+  const [demandes, setDemandes] = useState([]);
+
+  async function charger() {
+    const { data } = await supabase.from("post_reports").select("id, reason, created_at, posts(id, title, body, auteur, kind, media_path)").order("created_at", { ascending: false }).limit(100);
+    setListe(data || []);
+    const { data: d } = await supabase.rpc("demandes_profs");
+    setDemandes(d || []);
+  }
+  useEffect(() => { charger(); }, []);
+
+  async function retirer(r) {
+    if (!r.posts || !confirm("Supprimer cette publication ?")) return;
+    await supabase.from("posts").delete().eq("id", r.posts.id);
+    if (r.posts.media_path) await supabase.storage.from("medias").remove([r.posts.media_path]);
+    charger();
+  }
+  async function ignorer(r) {
+    await supabase.from("post_reports").delete().eq("id", r.id);
+    charger();
+  }
+  async function decider(t, statut) {
+    await supabase.from("teacher_profiles").update({ statut, valide_le: statut === "valide" ? new Date().toISOString() : null }).eq("user_id", t.user_id);
+    charger();
+  }
+
+  if (!liste) return <p className="vide">Chargement…</p>;
+  return (
+    <div className="page">
+      <button className="lien" onClick={retour}>← Retour</button>
+      <h2>Demandes professeur</h2>
+      {demandes.length === 0 && <p className="vide">Aucune demande pour l’instant.</p>}
+      {demandes.map((t) => (
+        <div className="carte mod" key={t.user_id}>
+          <strong>@{t.username} · {t.full_name}</strong>
+          <p>{t.ecole || "Établissement non précisé"} · {t.matieres || "matières non précisées"}</p>
+          <small>{t.email} · {t.statut === "en_attente" ? "en attente" : t.statut}</small>
+          <div className="act-mod">
+            {t.statut !== "valide" && <button onClick={() => decider(t, "valide")}>✓ Valider</button>}
+            {t.statut !== "refuse" && <button className="lien" onClick={() => decider(t, "refuse")}>Refuser</button>}
+          </div>
+        </div>
+      ))}
+      <h2>Signalements</h2>
+      {liste.length === 0 && <p className="vide">Aucun signalement. Tout est calme.</p>}
+      {liste.map((r) => (
+        <div className="carte mod" key={r.id}>
+          <small>{depuis(r.created_at)} · motif : {r.reason || "non précisé"}</small>
+          {r.posts
+            ? <><strong>@{r.posts.auteur} · {r.posts.kind}</strong><p>{r.posts.title}{r.posts.body ? " — " + r.posts.body : ""}</p></>
+            : <p>Publication déjà supprimée.</p>}
+          <div className="act-mod">
+            {r.posts && <button onClick={() => retirer(r)}>Supprimer la publication</button>}
+            <button className="lien" onClick={() => ignorer(r)}>Ignorer</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Dons() {
+  const [copie, setCopie] = useState(false);
+  const wave = DON_WAVE.startsWith("https://") ? DON_WAVE : "";
+  if (!wave && !DON_ORANGE) return null;
+  async function copier() {
+    try {
+      await navigator.clipboard.writeText(DON_ORANGE);
+      setCopie(true);
+      setTimeout(() => setCopie(false), 2000);
+    } catch { /* copie impossible */ }
+  }
+  return (
+    <div className="carte don">
+      <h2>Soutenir Parlons Études</h2>
+      <p>Les dons sont libres et servent à faire vivre et grandir la plateforme. Ils ne donnent aucun avantage.</p>
+      <div className="act-mod">
+        {wave && <a className="bouton-don" href={wave} target="_blank" rel="noopener noreferrer">Donner avec Wave</a>}
+        {DON_ORANGE && <button onClick={copier}>{copie ? "Numéro copié ✓" : "Copier le numéro Orange Money"}</button>}
+      </div>
+      {DON_ORANGE && <small>Orange Money : {DON_ORANGE}</small>}
+    </div>
+  );
+}
+
+function Moi({ user, aller }) {
+  const m = user.user_metadata || {};
+  const [admin, setAdmin] = useState(false);
+  const [stats, setStats] = useState(null);
+  const [visible, setVisible] = useState(false);
+  const [prof, setProf] = useState(null);
+
+  useEffect(() => {
+    supabase.rpc("is_admin").then(({ data }) => setAdmin(data === true));
+    supabase.rpc("stats_profils", { p_ids: [user.id] }).then(({ data }) => setStats((data || [])[0] || null));
+    supabase.from("presence").select("visible").eq("user_id", user.id).maybeSingle().then(({ data }) => setVisible(data?.visible === true));
+    supabase.from("teacher_profiles").select("statut").eq("user_id", user.id).maybeSingle().then(({ data }) => setProf(data?.statut || null));
+  }, []);
+
+  async function basculerPresence() {
+    const v = !visible;
+    setVisible(v);
+    const { error } = await supabase.from("presence").upsert({ user_id: user.id, visible: v, vu_le: new Date().toISOString() }, { onConflict: "user_id" });
+    if (error) setVisible(!v);
+  }
+
+  return (
+    <div className="page">
+      <div className="carte moi">
+        <span className="av grand">{(m.username || "?")[0].toUpperCase()}</span>
+        <h2>{m.full_name}{prof === "valide" && <span className="prof">✓ Prof</span>}</h2>
+        <p>@{m.username}</p>
+        <p>{m.type === "professeur" ? "Professeur" : "Élève"} · {m.niveau} · {m.serie}</p>
+        {prof === "en_attente" && <p className="info">Ton statut de professeur est en attente de validation.</p>}
+        {prof === "refuse" && <p className="info">Ta demande de statut de professeur n’a pas été acceptée.</p>}
+        <div className="stats">
+          <div><b>{stats?.abonnes ?? 0}</b><span>abonnés</span></div>
+          <div><b>{stats?.abonnements ?? 0}</b><span>abonnements</span></div>
+          <div><b>{stats?.publications ?? 0}</b><span>publications</span></div>
+          <div><b>{stats?.j_aime_recus ?? 0}</b><span>J’aime reçus</span></div>
+        </div>
+      </div>
+      <label className="carte reglage">
+        <input type="checkbox" checked={visible} onChange={basculerPresence} />
+        <span>Afficher quand je suis en ligne<small>Si c’est désactivé, personne ne voit si tu es connecté.</small></span>
+      </label>
+      <Dons />
+      {admin && <button onClick={() => aller("mod")}>🛡️ Modération</button>}
+      <button className="lien" onClick={() => aller("regles")}>Règles et confidentialité</button>
+      <button className="lien" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
+    </div>
+  );
+}
+
+const TYPES_FICHIERS = [
+  "image/jpeg", "image/png", "image/webp", "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+
+function Chat({ groupe, user, retour }) {
+  const [msgs, setMsgs] = useState([]);
+  const [urls, setUrls] = useState({});
+  const [texte, setTexte] = useState("");
+  const [rec, setRec] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
+  const fichierRef = useRef(null);
+  const bas = useRef(null);
+
+  async function charger() {
+    const { data } = await supabase.from("messages").select("*, profiles(username)").eq("group_id", groupe.id).order("created_at", { ascending: false }).limit(200);
+    const liste = (data || []).reverse();
+    setMsgs(liste);
+    const o = {};
+    for (const [bucket, champ] of [["audios", "audio_path"], ["fichiers", "file_path"]]) {
+      const chemins = liste.filter((m) => m[champ]).map((m) => m[champ]);
+      if (!chemins.length) continue;
+      const { data: s } = await supabase.storage.from(bucket).createSignedUrls(chemins, 3600);
+      (s || []).forEach((x) => { if (x.signedUrl) o[x.path] = x.signedUrl; });
+    }
+    setUrls(o);
+  }
+
+  useEffect(() => {
+    charger();
+    const canal = supabase.channel("groupe-" + groupe.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: "group_id=eq." + groupe.id }, charger)
+      .subscribe();
+    return () => { supabase.removeChannel(canal); };
+  }, [groupe.id]);
+
+  useEffect(() => { bas.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+
+  async function envoyer(e) {
+    e.preventDefault();
+    const b = texte.trim();
+    if (!b) return;
+    setTexte("");
+    await supabase.from("messages").insert({ group_id: groupe.id, kind: "texte", body: b });
+    charger();
+  }
+
+  async function enregistrer() {
+    if (rec) { rec.stop(); return; }
+    try {
+      const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const r = new MediaRecorder(flux);
+      const morceaux = [];
+      const debut = Date.now();
+      r.ondataavailable = (e) => morceaux.push(e.data);
+      r.onstop = async () => {
+        flux.getTracks().forEach((t) => t.stop());
+        setRec(null);
+        const type = r.mimeType || "audio/mp4";
+        const ext = type.includes("webm") ? "webm" : type.includes("ogg") ? "ogg" : "m4a";
+        const duree = Math.min(120, Math.max(1, Math.round((Date.now() - debut) / 1000)));
+        const chemin = groupe.id + "/" + user.id + "-" + Date.now() + "." + ext;
+        const up = await supabase.storage.from("audios").upload(chemin, new Blob(morceaux, { type }), { contentType: type });
+        if (up.error) return alert("Envoi impossible : " + up.error.message);
+        await supabase.from("messages").insert({ group_id: groupe.id, kind: "audio", audio_path: chemin, duration_seconds: duree });
+        charger();
+      };
+      r.start();
+      setRec(r);
+      setTimeout(() => { if (r.state === "recording") r.stop(); }, 120000);
+    } catch {
+      alert("Autorise le micro pour envoyer un message vocal.");
+    }
+  }
+
+  async function joindre(e) {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!TYPES_FICHIERS.includes(f.type)) return alert("Format non accepté. Choisis une image (JPG, PNG, WebP), un PDF ou un document Word (.docx).");
+    if (f.size > 5 * 1024 * 1024) return alert("Fichier trop lourd (5 Mo maximum).");
+    setEnvoi(true);
+    const propre = f.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+    const chemin = groupe.id + "/" + user.id + "-" + Date.now() + "-" + propre;
+    const up = await supabase.storage.from("fichiers").upload(chemin, f, { contentType: f.type });
+    if (up.error) { setEnvoi(false); return alert("Envoi impossible : " + up.error.message); }
+    await supabase.from("messages").insert({ group_id: groupe.id, kind: "fichier", file_path: chemin, file_name: f.name.slice(0, 120), file_type: f.type, file_size: f.size });
+    setEnvoi(false);
+    charger();
+  }
+
+  async function signaler(m) {
+    const raison = prompt("Pourquoi signales-tu ce message ?");
+    if (raison === null) return;
+    const { error } = await supabase.from("reports").insert({ message_id: m.id, reason: raison });
+    alert(error ? "Signalement impossible." : "Merci, ton signalement a été envoyé.");
+  }
+
+  async function supprimer(m) {
+    await supabase.from("messages").delete().eq("id", m.id);
+    if (m.audio_path) await supabase.storage.from("audios").remove([m.audio_path]);
+    if (m.file_path) await supabase.storage.from("fichiers").remove([m.file_path]);
+    charger();
+  }
+
+  function contenu(m) {
+    if (m.kind === "audio") return urls[m.audio_path] ? <audio controls src={urls[m.audio_path]} /> : "Audio…";
+    if (m.kind === "fichier") {
+      const u = urls[m.file_path];
+      if (!u) return "Fichier…";
+      if (m.file_type && m.file_type.startsWith("image/"))
+        return <a href={u} target="_blank" rel="noopener noreferrer"><img src={u} alt={m.file_name} style={{ maxWidth: "100%", borderRadius: 12, display: "block" }} /></a>;
+      return <a href={u} target="_blank" rel="noopener noreferrer" style={{ color: "inherit", fontWeight: 600 }}>📄 {m.file_name} ({Math.max(1, Math.round((m.file_size || 0) / 1024))} Ko)</a>;
+    }
+    return m.body;
+  }
+
+  return (
+    <div className="chat">
+      <div className="entete">
+        <button className="lien" onClick={retour}>← Retour</button>
+        <strong>{groupe.name}</strong>
+      </div>
+      <div className="fil">
+        {msgs.length === 0 && <p className="vide">Aucun message. Écris ou envoie un vocal !</p>}
+        {msgs.map((m) => (
+          <div key={m.id} className={"bulle " + (m.user_id === user.id ? "moi" : "autre")}>
+            <div className="auteur">{m.profiles?.username || "élève"}</div>
+            {contenu(m)}
+            <div>
+              <button className="petit" onClick={() => signaler(m)}>Signaler</button>
+              {m.user_id === user.id && <button className="petit" onClick={() => supprimer(m)}>Supprimer</button>}
+            </div>
+          </div>
+        ))}
+        <div ref={bas} />
+      </div>
+      <form className="barre" onSubmit={envoyer}>
+        <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Écris un message" />
+        <input type="file" ref={fichierRef} onChange={joindre} accept="image/jpeg,image/png,image/webp,application/pdf,.docx" hidden />
+        <button type="button" disabled={envoi} onClick={() => fichierRef.current.click()} aria-label="Joindre un fichier">{envoi ? "…" : "📎"}</button>
+        <button type="button" onClick={enregistrer}>{rec ? "Arrêter" : "🎤"}</button>
+        <button>Envoyer</button>
+      </form>
+    </div>
+  );
+}
+
+function IA({ session }) {
+  const meta = session.user.user_metadata || {};
+  const [messages, setMessages] = useState([]);
+  const [texte, setTexte] = useState("");
+  const [attente, setAttente] = useState(false);
+  const bas = useRef(null);
+
+  useEffect(() => { bas.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, attente]);
+
+  async function envoyer(e) {
+    e.preventDefault();
+    const question = texte.trim();
+    if (!question || attente) return;
+    const suite = [...messages, { role: "user", content: question }];
+    setMessages(suite);
+    setTexte("");
+    setAttente(true);
+    try {
+      const rep = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({ messages: suite, niveau: meta.niveau, serie: meta.serie }),
+      });
+      const data = await rep.json();
+      if (!rep.ok) throw new Error(data.error || "Erreur");
+      setMessages([...suite, { role: "assistant", content: data.reply }]);
+    } catch {
+      setMessages([...suite, { role: "assistant", content: "Je n’ai pas pu répondre. Vérifie ta connexion et réessaie." }]);
+    }
+    setAttente(false);
+  }
+
+  return (
+    <div className="chat">
+      <div className="entete"><strong>Parlons IA</strong><small>{meta.niveau} · {meta.serie}</small></div>
+      <div className="fil">
+        {messages.length === 0 && <p className="vide">Pose ta question de cours ou d’exercice.</p>}
+        {messages.map((m, i) => (
+          <div key={i} className={"bulle " + (m.role === "user" ? "moi" : "autre")}>{m.content}</div>
+        ))}
+        {attente && <div className="bulle autre">Je réfléchis…</div>}
+        <div ref={bas} />
+      </div>
+      <form className="barre" onSubmit={envoyer}>
+        <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Écris ta question" />
+        <button disabled={attente}>Envoyer</button>
+      </form>
+    </div>
+  );
+}
