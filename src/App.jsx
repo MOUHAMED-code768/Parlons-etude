@@ -120,7 +120,7 @@ function Auth() {
     if (inscription) {
       const { data: libre } = await supabase.rpc("username_libre", { p_nom: profil.username });
       if (libre === false) { setEnvoi(false); return setMsg("Ce nom d’utilisateur est déjà pris. Choisis-en un autre."); }
-      ({ error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: profil } }));
+      ({ error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: profil, emailRedirectTo: window.location.origin } }));
     } else {
       ({ error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }));
     }
