@@ -198,6 +198,7 @@ const DEGRADES = [
   "linear-gradient(160deg,#22c58b,#3b5bfd)",
   "linear-gradient(160deg,#7a3bfd,#ff6b8a)",
 ];
+const PAGE_FIL = 15;
 const MATIERES = ["Maths", "Physique-Chimie", "SVT", "Français", "Philo", "Histoire-Géo", "Anglais", "Autre"];
 
 function depuis(d) {
@@ -242,22 +243,52 @@ function Fil({ user, voir }) {
   const [com, setCom] = useState(null);
   const photos = useAvatars(posts.map((p) => p.user_id));
 
-  async function charger() {
-    const { data, error } = await supabase.rpc("fil_pour_toi", { p_niveau: meta.niveau || "", p_serie: meta.serie || "", p_gardes: vue === "gardes" });
-    const { data: s } = await supabase.from("follows").select("followed_id").eq("follower_id", user.id);
-    if (error) setMsg(error.message);
-    setPosts(data || []);
-    setSuivis((s || []).map((x) => x.followed_id));
-    const chemins = (data || []).map((x) => x.media_path).filter(Boolean);
+  const [fin, setFin] = useState(false);
+  const [plus, setPlus] = useState(false);
+  const v2 = useRef(true);
+  const requete = useRef(0);
+  const basFil = useRef(null);
+
+  // suite = true : charge la page suivante (défilement infini)
+  async function charger(suite = false) {
+    const n = ++requete.current;
+    const decalage = suite ? posts.length : 0;
+    if (suite) setPlus(true);
+    let data = null, error = null;
+    if (v2.current) {
+      ({ data, error } = await supabase.rpc("fil_v2", { p_vue: vue, p_limite: PAGE_FIL, p_decalage: decalage }));
+      // Base pas encore mise à jour : on revient à l'ancien algorithme
+      if (error && (error.code === "PGRST202" || /fil_v2/.test(error.message || ""))) { v2.current = false; error = null; }
+    }
+    if (!v2.current) {
+      if (suite) { setPlus(false); setFin(true); return; }
+      ({ data, error } = await supabase.rpc("fil_pour_toi", { p_niveau: meta.niveau || "", p_serie: meta.serie || "", p_gardes: vue === "gardes", p_limite: 50, p_decalage: 0 }));
+      const { data: s } = await supabase.from("follows").select("followed_id").eq("follower_id", user.id);
+      setSuivis((s || []).map((x) => x.followed_id));
+    }
+    if (n !== requete.current) return; // une requête plus récente a pris le relais
+    if (error) setMsg("Impossible de charger le fil. Vérifie ta connexion.");
+    const lot = data || [];
+    setPosts((avant) => suite ? [...avant, ...lot.filter((x) => !avant.some((p) => p.id === x.id))] : lot);
+    setFin(!v2.current || lot.length < PAGE_FIL);
+    const chemins = lot.map((x) => x.media_path).filter(Boolean);
     if (chemins.length) {
       const { data: sg } = await supabase.storage.from("medias").createSignedUrls(chemins, 3600);
       const o = {};
       (sg || []).forEach((x) => { if (x.signedUrl) o[x.path] = x.signedUrl; });
-      setUrls(o);
+      setUrls((avant) => suite ? { ...avant, ...o } : o);
     }
     setChargement(false);
+    setPlus(false);
   }
-  useEffect(() => { charger(); }, [vue === "gardes"]);
+  useEffect(() => { setChargement(true); setPosts([]); setFin(false); charger(); }, [vue]);
+
+  useEffect(() => {
+    if (fin || plus || chargement || !basFil.current) return;
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) charger(true); }, { rootMargin: "600px" });
+    o.observe(basFil.current);
+    return () => o.disconnect();
+  }, [fin, plus, chargement, posts.length]);
 
   function dureeVideo(f) {
     return new Promise((ok) => {
@@ -339,7 +370,8 @@ function Fil({ user, voir }) {
     else { await navigator.clipboard?.writeText(texte); alert("Texte copié !"); }
   }
 
-  const liste = vue === "suivis" ? posts.filter((p) => suivis.includes(p.user_id)) : vue === "sons" ? posts.filter((p) => p.kind === "audio") : posts;
+  // Avec fil_v2, le tri et le filtrage sont faits côté serveur
+  const liste = v2.current ? posts : vue === "suivis" ? posts.filter((p) => suivis.includes(p.user_id)) : vue === "sons" ? posts.filter((p) => p.kind === "audio") : posts;
 
   return (
     <div className="page">
@@ -387,6 +419,7 @@ function Fil({ user, voir }) {
               </div>
               <span className="tag">{p.matiere || "Cours"}</span>
             </div>
+            {p.raison && <p className="raison">{p.raison}</p>}
             <h3 className="astuce">{p.title}</h3>
             {p.media_path && urls[p.media_path] && (p.kind === "photo"
               ? <img className="media" src={urls[p.media_path]} alt={p.title} loading="lazy" />
@@ -411,6 +444,12 @@ function Fil({ user, voir }) {
           </article>
         ))}
       </div>
+      {!chargement && liste.length > 0 && !fin && (
+        <div ref={basFil} className="plus-fil">
+          {plus ? <div className="skel" /> : <button className="lien" onClick={() => charger(true)}>Voir plus</button>}
+        </div>
+      )}
+      {!chargement && liste.length > 0 && fin && v2.current && <p className="vide">Tu as tout vu 🎉 Reviens plus tard ou publie une astuce !</p>}
     </div>
   );
 }
