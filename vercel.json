@@ -1,7 +1,4 @@
 {
-  "redirects": [
-    { "source": "/:path*", "has": [{ "type": "host", "value": "www.parlonsetudes.com" }], "destination": "https://parlonsetudes.com/:path*", "permanent": true }
-  ],
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
   "crons": [{ "path": "/api/ping", "schedule": "0 8 * * *" }]
 }
