@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.parlonsetude.app",
+      "sha256_cert_fingerprints": [
+        "25:A1:29:27:C6:BE:2C:4F:E7:1C:1E:DE:CF:39:84:D7:EC:6E:E4:2F:FB:49:62:56:B7:67:02:C0:FA:53:F9:D5"
+      ]
+    }
+  }
+]

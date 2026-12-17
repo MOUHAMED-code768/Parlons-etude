@@ -1,0 +1,50 @@
+plugins { id "com.android.application" }
+
+// La clé de signature n'est jamais dans le dépôt : elle est lue depuis signature.properties (ignoré par git).
+def signature = new Properties()
+def fichierSignature = rootProject.file("signature.properties")
+if (fichierSignature.exists()) signature.load(new FileInputStream(fichierSignature))
+
+android {
+    namespace "com.parlonsetude.app"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.parlonsetude.app"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+        manifestPlaceholders = [
+            hote: "www.parlonsetude.com",
+            urlDepart: "https://www.parlonsetude.com/"
+        ]
+    }
+
+    signingConfigs {
+        release {
+            if (fichierSignature.exists()) {
+                storeFile rootProject.file(signature["fichier"])
+                storePassword signature["motDePasse"]
+                keyAlias signature["alias"]
+                keyPassword signature["motDePasse"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0"
+}
