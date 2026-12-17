@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabase.js";
+import { Avatar, useAvatars, urlsAvatars } from "./avatar.jsx";
+import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
 
 const ONGLETS = [
   ["pour-toi", "🏠", "Pour toi"],
@@ -18,6 +20,8 @@ export default function App() {
   const [onglet, setOnglet] = useState("pour-toi");
   const [groupe, setGroupe] = useState(null);
   const [recup, setRecup] = useState(false);
+  const [profilId, setProfilId] = useState(null);
+  const [precedent, setPrecedent] = useState("pour-toi");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -45,8 +49,16 @@ export default function App() {
   if (!session) return <Auth />;
   if (recup) return <NouveauMdp fin={() => setRecup(false)} />;
   const user = session.user;
-  const aller = (o) => { setOnglet(o); setGroupe(null); };
-  const chat = groupe ? <Chat groupe={groupe} user={user} retour={() => setGroupe(null)} /> : null;
+  const aller = (o) => { setOnglet(o); setGroupe(null); setProfilId(null); };
+  const voir = (id) => {
+    if (!id) return;
+    if (id === user.id) return aller("moi");
+    if (onglet !== "profil") setPrecedent(onglet);
+    setProfilId(id);
+    setOnglet("profil");
+    window.scrollTo(0, 0);
+  };
+  const chat = groupe ? <Chat groupe={groupe} user={user} retour={() => setGroupe(null)} voir={voir} /> : null;
 
   return (
     <div className="app">
@@ -55,18 +67,19 @@ export default function App() {
         <Cloche user={user} onglet={onglet} ouvrir={() => aller("notifs")} />
       </header>
       <main>
-        {onglet === "pour-toi" && <Fil user={user} />}
+        {onglet === "pour-toi" && <Fil user={user} voir={voir} />}
         {onglet === "groupes" && (chat || <Groupes user={user} ouvrir={setGroupe} />)}
         {onglet === "discussions" && (chat || <Discussions user={user} ouvrir={setGroupe} />)}
-        {onglet === "amis" && <Amis user={user} />}
+        {onglet === "amis" && <Amis user={user} voir={voir} />}
         {onglet === "moi" && <Moi user={user} aller={aller} />}
         {onglet === "notifs" && <Notifs user={user} />}
+        {onglet === "profil" && profilId && <ProfilEleve key={profilId} id={profilId} user={user} retour={() => { setProfilId(null); setOnglet(precedent); }} />}
         {onglet === "regles" && <Regles retour={() => aller("moi")} />}
         {onglet === "mod" && <Moderation retour={() => aller("moi")} />}
       </main>
       <nav>
         {ONGLETS.map(([id, icone, nom]) => (
-          <button key={id} className={onglet === id ? "on" : ""} onClick={() => aller(id)}>
+          <button key={id} className={onglet === id || (onglet === "profil" && precedent === id) ? "on" : ""} onClick={() => aller(id)}>
             <i>{icone}</i>{nom}
           </button>
         ))}
@@ -213,7 +226,7 @@ function Sentinelle({ post, user }) {
   return <span ref={ref} className="sentinelle" aria-hidden="true" />;
 }
 
-function Fil({ user }) {
+function Fil({ user, voir }) {
   const meta = user.user_metadata || {};
   const [posts, setPosts] = useState([]);
   const [suivis, setSuivis] = useState([]);
@@ -227,6 +240,7 @@ function Fil({ user }) {
   const [envoi, setEnvoi] = useState(false);
   const audios = useRef({});
   const [com, setCom] = useState(null);
+  const photos = useAvatars(posts.map((p) => p.user_id));
 
   async function charger() {
     const { data, error } = await supabase.rpc("fil_pour_toi", { p_niveau: meta.niveau || "", p_serie: meta.serie || "", p_gardes: vue === "gardes" });
@@ -366,9 +380,9 @@ function Fil({ user }) {
           <article className="post" key={p.id} style={{ "--accent": DEGRADES[i % DEGRADES.length] }}>
             <Sentinelle post={p} user={user} />
             <div className="post-tete">
-              <span className="av">{(p.auteur || "?")[0].toUpperCase()}</span>
+              <Avatar nom={p.auteur} url={photos[p.user_id]} onClick={() => voir(p.user_id)} />
               <div className="qui">
-                <strong>@{p.auteur || "élève"}{p.auteur_prof && <span className="prof" title="Professeur vérifié">✓ Prof</span>}</strong>
+                <strong><button type="button" className="nom-lien" onClick={() => voir(p.user_id)}>@{p.auteur || "élève"}</button>{p.auteur_prof && <span className="prof" title="Professeur vérifié">✓ Prof</span>}</strong>
                 <small>{depuis(p.created_at)}{p.niveau ? " · " + p.niveau : ""} · 👁 {p.nb_vues}</small>
               </div>
               <span className="tag">{p.matiere || "Cours"}</span>
@@ -393,7 +407,7 @@ function Fil({ user }) {
               {p.user_id !== user.id && <button onClick={() => signaler(p)} aria-label="Signaler">🚩</button>}
               {p.user_id === user.id && <button onClick={() => supprimer(p)} aria-label="Supprimer">🗑️</button>}
             </div>
-            {com === p.id && <Commentaires post={p} user={user} change={charger} />}
+            {com === p.id && <Commentaires post={p} user={user} change={charger} voir={voir} />}
           </article>
         ))}
       </div>
@@ -489,7 +503,7 @@ function enLigne(p) {
   return !!p && p.visible && Date.now() - new Date(p.vu_le).getTime() < 150000;
 }
 
-function Amis({ user }) {
+function Amis({ user, voir }) {
   const [eleves, setEleves] = useState(null);
   const [suivis, setSuivis] = useState([]);
   const [stats, setStats] = useState({});
@@ -497,12 +511,18 @@ function Amis({ user }) {
   const [profs, setProfs] = useState([]);
   const [q, setQ] = useState("");
   const [erreur, setErreur] = useState("");
+  const [photos, setPhotos] = useState({});
 
   async function charger() {
-    let req = supabase.from("profiles").select("id, username, full_name, niveau, serie").neq("id", user.id).order("username").limit(100);
     const mot = q.trim().replace(/[%,()*]/g, "");
-    if (mot) req = req.or("username.ilike.%" + mot + "%,full_name.ilike.%" + mot + "%");
-    const { data: p, error } = await req;
+    const requete = (champs) => {
+      let req = supabase.from("profiles").select(champs).neq("id", user.id).order("username").limit(100);
+      if (mot) req = req.or("username.ilike.%" + mot + "%,full_name.ilike.%" + mot + "%");
+      return req;
+    };
+    let { data: p, error } = await requete("id, username, full_name, niveau, serie, avatar_path");
+    // Base pas encore mise à jour (colonne avatar_path absente) : on charge sans les photos.
+    if (error && /avatar_path/.test(error.message || "")) ({ data: p, error } = await requete("id, username, full_name, niveau, serie"));
     setErreur(error ? "Impossible de charger les élèves. Réessaie." : "");
     const ids = (p || []).map((x) => x.id);
     const { data: s } = await supabase.from("follows").select("followed_id").eq("follower_id", user.id);
@@ -514,6 +534,8 @@ function Amis({ user }) {
     setStats(Object.fromEntries((st || []).map((x) => [x.user_id, x])));
     setPres(Object.fromEntries((pr || []).map((x) => [x.user_id, x])));
     setProfs((tp || []).map((x) => x.user_id));
+    const chemins = (p || []).map((x) => x.avatar_path).filter(Boolean);
+    if (chemins.length) setPhotos(await urlsAvatars(chemins));
   }
   useEffect(() => {
     const t = setTimeout(charger, 300);
@@ -537,9 +559,10 @@ function Amis({ user }) {
       {!eleves && <><div className="skel" /><div className="skel" /></>}
       {eleves && eleves.length === 0 && <p className="vide">{q ? "Aucun résultat pour cette recherche." : "Aucun autre élève pour l’instant. Invite tes camarades !"}</p>}
       {(eleves || []).map((e) => (
-        <div className="carte rang ami" key={e.id} data-i={(e.username || "?")[0].toUpperCase()}>
+        <div className="carte rang ami" key={e.id}>
+          <Avatar nom={e.username} url={photos[e.avatar_path]} taille="moyen" onClick={() => voir(e.id)} />
           <div>
-            <strong>@{e.username}{profs.includes(e.id) && <span className="prof" title="Professeur vérifié">✓ Prof</span>}{enLigne(pres[e.id]) && <span className="en-ligne" title="En ligne" role="img" aria-label="En ligne" />}</strong><br />
+            <strong><button type="button" className="nom-lien" onClick={() => voir(e.id)}>@{e.username}</button>{profs.includes(e.id) && <span className="prof" title="Professeur vérifié">✓ Prof</span>}{enLigne(pres[e.id]) && <span className="en-ligne" title="En ligne" role="img" aria-label="En ligne" />}</strong><br />
             <small>{e.full_name}{e.niveau ? " · " + e.niveau : ""}{e.serie ? " " + e.serie : ""}</small><br />
             <small>{stats[e.id]?.abonnes ?? 0} abonné(s) · {stats[e.id]?.publications ?? 0} publication(s)</small>
           </div>
@@ -552,10 +575,11 @@ function Amis({ user }) {
   );
 }
 
-function Commentaires({ post, user, change }) {
+function Commentaires({ post, user, change, voir }) {
   const meta = user.user_metadata || {};
   const [liste, setListe] = useState(null);
   const [texte, setTexte] = useState("");
+  const photos = useAvatars((liste || []).map((c) => c.user_id));
 
   async function charger() {
     const { data } = await supabase.from("post_comments").select("*").eq("post_id", post.id).order("created_at").limit(100);
@@ -582,7 +606,8 @@ function Commentaires({ post, user, change }) {
       {liste && liste.length === 0 && <small>Aucun commentaire. Sois le premier !</small>}
       {(liste || []).map((c) => (
         <div className="com" key={c.id}>
-          <strong>@{c.auteur || "élève"}</strong> {c.body}
+          <Avatar nom={c.auteur} url={photos[c.user_id]} taille="mini" onClick={() => voir(c.user_id)} />
+          <button type="button" className="nom-lien" onClick={() => voir(c.user_id)}>@{c.auteur || "élève"}</button> {c.body}
           {c.user_id === user.id && <button className="petit" onClick={() => supprimer(c)}>Supprimer</button>}
         </div>
       ))}
@@ -774,8 +799,20 @@ function Moi({ user, aller }) {
   const [stats, setStats] = useState(null);
   const [visible, setVisible] = useState(false);
   const [prof, setProf] = useState(null);
+  const [profil, setProfil] = useState(null);
+  const [photo, setPhoto] = useState(null);
+  const [edition, setEdition] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  async function chargerProfil() {
+    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    const p = { username: m.username, full_name: m.full_name, niveau: m.niveau, serie: m.serie, ...(data || {}) };
+    setProfil(p);
+    setPhoto(p.avatar_path ? (await urlsAvatars([p.avatar_path]))[p.avatar_path] || null : null);
+  }
 
   useEffect(() => {
+    chargerProfil();
     supabase.rpc("is_admin").then(({ data }) => setAdmin(data === true));
     supabase.rpc("stats_profils", { p_ids: [user.id] }).then(({ data }) => setStats((data || [])[0] || null));
     supabase.from("presence").select("visible").eq("user_id", user.id).maybeSingle().then(({ data }) => setVisible(data?.visible === true));
@@ -789,22 +826,28 @@ function Moi({ user, aller }) {
     if (error) setVisible(!v);
   }
 
+  if (!profil) return <div className="page"><div className="skel" /></div>;
+
+  if (edition) {
+    return (
+      <div className="page">
+        <EditerProfil user={user} profil={profil} photoActuelle={photo} fin={async (ok) => {
+          setEdition(false);
+          if (ok) { setMsg("Profil mis à jour ✓"); await chargerProfil(); }
+        }} />
+      </div>
+    );
+  }
+
   return (
     <div className="page">
-      <div className="carte moi">
-        <span className="av grand">{(m.username || "?")[0].toUpperCase()}</span>
-        <h2>{m.full_name}{prof === "valide" && <span className="prof">✓ Prof</span>}</h2>
-        <p>@{m.username}</p>
-        <p>{m.type === "professeur" ? "Professeur" : "Élève"} · {m.niveau} · {m.serie}</p>
+      <EnteteProfil profil={profil} photo={photo} prof={prof === "valide"} stats={stats} role={m.type === "professeur" ? "Professeur" : "Élève"}>
         {prof === "en_attente" && <p className="info">Ton statut de professeur est en attente de validation.</p>}
         {prof === "refuse" && <p className="info">Ta demande de statut de professeur n’a pas été acceptée.</p>}
-        <div className="stats">
-          <div><b>{stats?.abonnes ?? 0}</b><span>abonnés</span></div>
-          <div><b>{stats?.abonnements ?? 0}</b><span>abonnements</span></div>
-          <div><b>{stats?.publications ?? 0}</b><span>publications</span></div>
-          <div><b>{stats?.j_aime_recus ?? 0}</b><span>J’aime reçus</span></div>
-        </div>
-      </div>
+        <button className="suivre-profil" onClick={() => { setMsg(""); setEdition(true); }}>✏️ Modifier mon profil</button>
+        {!photo && <p className="indice centre">Ajoute une photo pour que tes camarades te reconnaissent.</p>}
+        {msg && <p className="info" role="status">{msg}</p>}
+      </EnteteProfil>
       <label className="carte reglage">
         <input type="checkbox" checked={visible} onChange={basculerPresence} />
         <span>Afficher quand je suis en ligne<small>Si c’est désactivé, personne ne voit si tu es connecté.</small></span>
@@ -822,7 +865,7 @@ const TYPES_FICHIERS = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
 
-function Chat({ groupe, user, retour }) {
+function Chat({ groupe, user, retour, voir }) {
   const [msgs, setMsgs] = useState([]);
   const [urls, setUrls] = useState({});
   const [texte, setTexte] = useState("");
@@ -944,7 +987,7 @@ function Chat({ groupe, user, retour }) {
         {msgs.length === 0 && <p className="vide">Aucun message. Écris ou envoie un vocal !</p>}
         {msgs.map((m) => (
           <div key={m.id} className={"bulle " + (m.user_id === user.id ? "moi" : "autre")}>
-            <div className="auteur">{m.profiles?.username || "élève"}</div>
+            <div className="auteur">{m.user_id === user.id ? (m.profiles?.username || "élève") : <button type="button" className="nom-lien" onClick={() => voir(m.user_id)}>{m.profiles?.username || "élève"}</button>}</div>
             {contenu(m)}
             <div>
               <button className="petit" onClick={() => signaler(m)}>Signaler</button>
