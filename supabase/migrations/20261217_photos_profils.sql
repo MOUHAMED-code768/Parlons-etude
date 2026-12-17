@@ -11,6 +11,12 @@ do $$ begin
   alter table public.profiles add constraint profiles_bio_longueur check (bio is null or char_length(bio) <= 160);
 exception when duplicate_object then null; end $$;
 
+-- La politique « profils_modifier » permet déjà à un élève de modifier sa propre
+-- ligne : on garantit au niveau de la table que la photo est dans SON dossier.
+do $$ begin
+  alter table public.profiles add constraint profiles_avatar_dossier check (avatar_path is null or split_part(avatar_path, '/', 1) = id::text);
+exception when duplicate_object then null; end $$;
+
 -- 2. Modification du profil : uniquement via cette fonction, qui ne touche
 --    que les champs autorisés et uniquement la ligne de l'élève connecté.
 --    (Pas de politique UPDATE large sur profiles : un élève ne peut pas
