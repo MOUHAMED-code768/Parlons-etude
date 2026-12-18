@@ -1026,6 +1026,8 @@ function Chat({ groupe, user, retour, voir }) {
   const [demande, setDemande] = useState(groupe.demande_de || null);
   const [fermee, setFermee] = useState(false);
   const [action, setAction] = useState(false);
+  const [menu, setMenu] = useState(null);
+  const heure = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
   async function chargerDemande() {
     if (!prive) return;
@@ -1176,17 +1178,23 @@ function Chat({ groupe, user, retour, voir }) {
         {groupe.type === "direct" && <small className="prive-indice">🔒 Privé</small>}
       </div>
       <div className="fil">
+        {msgs.length > 0 && !demande && <p className="aide-bulle">Appuie sur un message pour le signaler ou le supprimer.</p>}
         {msgs.length === 0 && !fermee && <p className="vide">{demande ? "Aucun message pour l’instant." : "Aucun message. Écris ou envoie un vocal !"}</p>}
-        {msgs.map((m) => (
-          <div key={m.id} className={"bulle " + (m.user_id === user.id ? "moi" : "autre")}>
-            <div className="auteur">{m.user_id === user.id ? (m.profiles?.username || "élève") : <button type="button" className="nom-lien" onClick={() => voir(m.user_id)}>{m.profiles?.username || "élève"}</button>}</div>
-            {contenu(m)}
-            <div>
-              <button className="petit" onClick={() => signaler(m)}>Signaler</button>
-              {m.user_id === user.id && <button className="petit" onClick={() => supprimer(m)}>Supprimer</button>}
+        {msgs.map((m) => {
+          const moi = m.user_id === user.id;
+          return (
+            <div key={m.id} className={"bulle " + (moi ? "moi" : "autre")} onClick={(e) => { if (!e.target.closest("a,button,audio")) setMenu(menu === m.id ? null : m.id); }}>
+              {!moi && !prive && <div className="auteur"><button type="button" className="nom-lien" onClick={() => voir(m.user_id)}>{m.profiles?.username || "élève"}</button></div>}
+              <div className="contenu-bulle">{contenu(m)}<span className="heure">{heure(m.created_at)}</span></div>
+              {menu === m.id && (
+                <div className="actions-bulle">
+                  {!moi && <button className="petit" onClick={() => signaler(m)}>Signaler</button>}
+                  {moi && <button className="petit" onClick={() => supprimer(m)}>Supprimer</button>}
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
         <div ref={bas} />
       </div>
       {fermee ? (
