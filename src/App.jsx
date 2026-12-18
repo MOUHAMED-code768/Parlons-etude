@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabase.js";
 import { Avatar, useAvatars, urlsAvatars } from "./avatar.jsx";
 import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
+import Accueil from "./Accueil.jsx";
 
 const ONGLETS = [
   ["pour-toi", "🏠", "Pour toi"],
@@ -97,8 +98,42 @@ function erreurAuth(m) {
   return m;
 }
 
+// Écran des visiteurs non connectés : la page d'accueil publique, puis le formulaire.
+// L'écran suit l'adresse (#connexion, #inscription, #regles) pour que le bouton retour marche.
+const ECRANS = ["connexion", "inscription", "regles"];
+const ecranDepuisUrl = () => { const h = window.location.hash.slice(1); return ECRANS.includes(h) ? h : "accueil"; };
+
 function Auth() {
-  const [mode, setMode] = useState("connexion");
+  const [ecran, setEcran] = useState(ecranDepuisUrl);
+  useEffect(() => {
+    const suivre = () => setEcran(ecranDepuisUrl());
+    window.addEventListener("popstate", suivre);
+    window.addEventListener("hashchange", suivre);
+    return () => { window.removeEventListener("popstate", suivre); window.removeEventListener("hashchange", suivre); };
+  }, []);
+  // Chaque écran ouvert depuis l'accueil est marqué dans l'historique : « retour » y revient proprement.
+  const ouvrir = (e) => { window.history.pushState({ parlons: true }, "", "#" + e); setEcran(e); window.scrollTo(0, 0); };
+  const accueil = () => {
+    if (window.history.state?.parlons) return window.history.back();
+    window.history.replaceState(null, "", window.location.pathname);
+    setEcran("accueil");
+    window.scrollTo(0, 0);
+  };
+
+  if (ecran === "accueil") return <Accueil ouvrir={ouvrir} />;
+  if (ecran === "regles") {
+    return (
+      <div className="app">
+        <header><h1>Parlons <span>Études</span></h1></header>
+        <main><Regles retour={accueil} /></main>
+      </div>
+    );
+  }
+  return <Formulaire key={ecran} modeInitial={ecran} accueil={accueil} />;
+}
+
+function Formulaire({ modeInitial, accueil }) {
+  const [mode, setMode] = useState(modeInitial);
   const [f, setF] = useState({ email: "", password: "", username: "", full_name: "", niveau: "Seconde", serie: "Scientifique", type: "eleve", ecole: "", matieres: "" });
   const [msg, setMsg] = useState("");
   const [accepte, setAccepte] = useState(false);
@@ -187,6 +222,7 @@ function Auth() {
           {inscription ? "J’ai déjà un compte" : "Pas de compte ? S’inscrire"}
         </button>
         <button type="button" className="lien" onClick={() => setRegles(true)}>Règles et confidentialité</button>
+        <button type="button" className="lien" onClick={accueil}>← Découvrir Parlons Études</button>
       </form>
     </div>
   );
