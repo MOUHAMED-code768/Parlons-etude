@@ -828,12 +828,21 @@ function Regles({ retour }) {
 function Moderation({ retour }) {
   const [liste, setListe] = useState(null);
   const [demandes, setDemandes] = useState([]);
+  const [messages, setMessages] = useState([]);
 
   async function charger() {
     const { data } = await supabase.from("post_reports").select("id, reason, created_at, posts(id, title, body, auteur, kind, media_path)").order("created_at", { ascending: false }).limit(100);
     setListe(data || []);
     const { data: d } = await supabase.rpc("demandes_profs");
     setDemandes(d || []);
+    const { data: m } = await supabase.rpc("signalements_messages");
+    setMessages(m || []);
+  }
+  async function traiterMessage(r, supprimer) {
+    if (supprimer && !confirm("Supprimer ce message pour tout le monde ?")) return;
+    const { error } = await supabase.rpc("traiter_signalement_message", { p_report: r.id, p_supprimer: supprimer });
+    if (error) alert("Action impossible : " + error.message);
+    charger();
   }
   useEffect(() => { charger(); }, []);
 
@@ -869,8 +878,21 @@ function Moderation({ retour }) {
           </div>
         </div>
       ))}
-      <h2>Signalements</h2>
-      {liste.length === 0 && <p className="vide">Aucun signalement. Tout est calme.</p>}
+      <h2>Messages signalés</h2>
+      {messages.length === 0 && <p className="vide">Aucun message signalé.</p>}
+      {messages.map((r) => (
+        <div className="carte mod" key={r.id}>
+          <small>{depuis(r.created_at)} · motif : {r.reason || "non précisé"}</small>
+          <strong>@{r.auteur || "compte supprimé"} · {r.groupe === "Discussion privée" ? "🔒 message privé" : "groupe « " + (r.groupe || "?") + " »"}</strong>
+          <p>{r.kind === "audio" ? "🎤 Message vocal" : r.kind === "fichier" ? "📎 Fichier : " + (r.file_name || "sans nom") : r.body}</p>
+          <div className="act-mod">
+            <button onClick={() => traiterMessage(r, true)}>Supprimer le message</button>
+            <button className="lien" onClick={() => traiterMessage(r, false)}>Ignorer</button>
+          </div>
+        </div>
+      ))}
+      <h2>Publications signalées</h2>
+      {liste.length === 0 && <p className="vide">Aucune publication signalée.</p>}
       {liste.map((r) => (
         <div className="carte mod" key={r.id}>
           <small>{depuis(r.created_at)} · motif : {r.reason || "non précisé"}</small>
