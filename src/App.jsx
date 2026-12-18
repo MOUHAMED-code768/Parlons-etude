@@ -13,7 +13,7 @@ const ONGLETS = [
   ["moi", "👤", "Moi"],
 ];
 
-const CONTACT = ""; // ← mets ici ton e-mail de contact (affiché dans les règles)
+const CONTACT = "mouhamedsowmboro@gmail.com"; // e-mail de contact (affiché dans les règles)
 const DON_WAVE = ""; // ← lien de paiement Wave, qui commence par https:// (laisse vide pour le masquer)
 const DON_ORANGE = ""; // ← numéro Orange Money à afficher (laisse vide pour le masquer)
 
@@ -818,7 +818,7 @@ function Regles({ retour }) {
           <li>Dans l’appli ou sur le site : onglet « Moi », puis « Supprimer mon compte », écris SUPPRIMER et confirme.</li>
           <li>Sont supprimés définitivement et tout de suite : ton compte, ton profil et ta photo, tes publications, commentaires, j’aime, messages, vocaux et fichiers. Rien n’est conservé.</li>
           <li>Les groupes que tu as créés restent pour leurs autres membres.</li>
-          <li>{CONTACT ? "Pour une question, ou si tu n’arrives plus à te connecter : " + CONTACT + "." : "Si tu n’arrives plus à te connecter, contacte l’équipe de Parlons Études."}</li>
+          <li>Pour une question, une demande de suppression, ou si tu n’arrives plus à te connecter : <a href={"mailto:" + CONTACT}>{CONTACT}</a>.</li>
         </ul>
       </div>
     </div>
