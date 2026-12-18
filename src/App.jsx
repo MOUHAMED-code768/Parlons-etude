@@ -360,13 +360,15 @@ function Fil({ user, voir, cloche }) {
     const lot = data || [];
     setPosts((avant) => suite ? [...avant, ...lot.filter((x) => !avant.some((p) => p.id === x.id))] : lot);
     setFin(!v2.current || lot.length < PAGE_FIL);
-    const chemins = lot.map((x) => x.media_path).filter(Boolean);
+    // Vidéos éducatives hébergées avec le site (dossier public/videos) : lien direct
+    const o = {};
+    lot.forEach((x) => { if (/^\/videos\/[\w.-]+$/.test(x.media_path || "")) o[x.media_path] = x.media_path; });
+    const chemins = lot.map((x) => x.media_path).filter((c) => c && !c.startsWith("/"));
     if (chemins.length) {
       const { data: sg } = await supabase.storage.from("medias").createSignedUrls(chemins, 3600);
-      const o = {};
       (sg || []).forEach((x) => { if (x.signedUrl) o[x.path] = x.signedUrl; });
-      setUrls((avant) => suite ? { ...avant, ...o } : o);
     }
+    setUrls((avant) => suite ? { ...avant, ...o } : o);
     setChargement(false);
     setPlus(false);
   }
@@ -428,7 +430,7 @@ function Fil({ user, voir, cloche }) {
 
   async function supprimer(p) {
     await supabase.from("posts").delete().eq("id", p.id);
-    if (p.media_path) await supabase.storage.from("medias").remove([p.media_path]);
+    if (p.media_path && !p.media_path.startsWith("/")) await supabase.storage.from("medias").remove([p.media_path]);
     setPosts((avant) => avant.filter((x) => x.id !== p.id));
   }
 
@@ -1118,7 +1120,7 @@ function Moderation({ retour }) {
   async function retirer(r) {
     if (!r.posts || !confirm("Supprimer cette publication ?")) return;
     await supabase.from("posts").delete().eq("id", r.posts.id);
-    if (r.posts.media_path) await supabase.storage.from("medias").remove([r.posts.media_path]);
+    if (r.posts.media_path && !r.posts.media_path.startsWith("/")) await supabase.storage.from("medias").remove([r.posts.media_path]);
     charger();
   }
   async function ignorer(r) {
