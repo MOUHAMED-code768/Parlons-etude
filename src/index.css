@@ -225,3 +225,88 @@ button.danger{background:linear-gradient(135deg,#ff6b8a,#ff4d6d);color:#fff}
 .actions-bulle{display:flex;gap:10px;margin-top:4px}
 .actions-bulle button.petit{padding:2px 0 0}
 .aide-bulle{font-size:.7rem;color:var(--gris);text-align:center;margin:0 0 4px;opacity:.7}
+
+/* =====================================================================
+   Design 2 — « simple et marquant » (appli connectée uniquement).
+   Fond nuit uni, surfaces plates, jaune franc pour l'action.
+   Tout est limité à .app : la page d'accueil publique ne change pas.
+   ===================================================================== */
+body:has(.app){background:#070b1f}
+html:has(.app){background:#070b1f}
+.app{--fond:#070b1f;--surface:#11183a;--surface2:#1a2350;--ligne:rgba(255,255,255,.08);--verre:var(--surface);--bord:var(--ligne)}
+.app header{position:sticky;top:0;z-index:9;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;background:rgba(7,11,31,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);margin-bottom:10px}
+.app header::before{width:36px;height:36px}
+.app h1{font-size:1.35rem;font-weight:900;letter-spacing:-.6px}
+.app h1 span{background:none;color:var(--or)}
+.app h2{font-size:1.4rem;font-weight:900;letter-spacing:-.5px;margin:10px 0 2px}
+.app .carte h2{font-size:1.2rem}
+.app .cloche{width:40px;height:40px;min-height:0;background:var(--surface);border:none}
+.app .carte{background:var(--surface);border:1px solid var(--ligne);border-radius:20px;box-shadow:none}
+.app .vide-carte{background:var(--surface);border:1px dashed rgba(255,200,61,.35)}
+
+/* Boutons : jaune plein pour l'action, surface pour le reste */
+.app button{background:var(--or);color:#120d00;font-weight:800}
+.app button.lien{background:var(--surface2);color:#fff;border:none;font-weight:700}
+.app button.suivi{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.25)}
+.app button.danger{background:#ff4d6d;color:#fff}
+.app button.lien.danger,.app .carte.demande button.lien.danger{background:transparent;color:#ff8a9b;border:1.5px solid rgba(255,107,138,.45)}
+.app button.petit,.app button.nom-lien,.app button.av-bouton{min-height:0}
+.app button.petit{background:none;color:rgba(255,255,255,.65);font-weight:700}
+.app button.nom-lien{background:none;color:inherit}
+.app .bouton-fichier,.app .bouton-don{background:var(--or)}
+
+/* Champs */
+.app input,.app select,.app textarea{background:var(--surface2);border:1.5px solid transparent;border-radius:14px}
+.app input:focus,.app select:focus,.app textarea:focus{border-color:var(--or);box-shadow:none}
+.app .choix{background:var(--surface2);border:1.5px dashed rgba(255,255,255,.2)}
+
+/* Onglets « Pour toi / Suivis… » */
+.app .top{background:var(--surface);border:none}
+.app .top button{background:none;color:var(--gris)}
+.app .top button.on{background:var(--or);color:#120d00}
+
+/* Publications : carte blanche franche sur fond nuit */
+.app .post{border-radius:24px;box-shadow:none;padding:20px 18px 12px}
+.app .post::before{height:5px}
+.app .astuce{font-size:1.25rem;font-weight:900;letter-spacing:-.3px;color:#0b1130}
+.app .post .act{border-top:1px solid #eceffa}
+.app .post .act button{background:#f1f3fb;color:#0b1130;font-weight:700}
+.app .post .act button.aime{background:#ffe4ea;color:#c2185b}
+.app .tag{background:#0b1130;color:var(--or)}
+.app .raison{color:#5b4fd6}
+.app .coms .petit{color:#8a93b8}
+
+/* Listes (groupes, amis, discussions) */
+.app .rang{padding:12px 14px;border-radius:18px}
+.app .rang::before{border-radius:14px;background:var(--prime)}
+.app .rang:nth-of-type(3n+2)::before{background:#ff6b8a}
+.app .rang:nth-of-type(3n)::before{background:#22c58b}
+.app .rang button{padding:8px 16px}
+.app .av{background:var(--or)}
+
+/* Profil */
+.app .stats b{font-size:1.3rem;font-weight:900}
+.app .av.grand{width:92px;height:92px;font-size:2.2rem;box-shadow:0 0 0 4px var(--fond),0 0 0 7px var(--or)}
+
+/* Notifications */
+.app .notif.neuf{border-color:var(--or);background:var(--surface2)}
+
+/* Barre d'onglets flottante */
+.app nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;padding:6px;border:1px solid var(--ligne);border-radius:24px;background:rgba(17,24,58,.94);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.app nav button{min-height:52px;background:none;color:var(--gris);font-weight:700;border-radius:18px}
+.app nav button.on{background:var(--or);color:#120d00}
+.app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+
+/* Discussions */
+.app .chat{height:calc(100dvh - 210px)}
+.app .entete{background:var(--surface);border:none;border-radius:18px;padding:8px 12px}
+.app .entete .lien{padding:6px 12px;min-height:36px}
+.app .entete strong{font-size:1.05rem;font-weight:800}
+.app .bulle.moi{background:var(--or);color:#120d00}
+.app .bulle.moi .heure{color:rgba(18,13,0,.55)}
+.app .bulle.moi button.petit{color:rgba(18,13,0,.7)}
+.app .bulle.moi a{color:#120d00}
+.app .bulle.autre{background:var(--surface2)}
+.app .barre{background:var(--surface);border:none;padding:5px}
+.app .barre input{background:transparent}
+.app .barre button[type="button"]{background:var(--surface2);color:#fff}
