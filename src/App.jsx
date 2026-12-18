@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { supabase } from "./supabase.js";
 import { Avatar, useAvatars, urlsAvatars } from "./avatar.jsx";
 import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
@@ -71,7 +72,7 @@ export default function App() {
         <Cloche user={user} onglet={onglet} ouvrir={() => aller("notifs")} />
       </header>
       <main>
-        {onglet === "pour-toi" && <Fil user={user} voir={voir} />}
+        {onglet === "pour-toi" && <Fil user={user} voir={voir} cloche={<Cloche user={user} onglet={onglet} ouvrir={() => aller("notifs")} />} />}
         {onglet === "groupes" && (chat || <Groupes user={user} ouvrir={setGroupe} />)}
         {onglet === "discussions" && (chat || <Discussions user={user} ouvrir={setGroupe} voir={voir} />)}
         {onglet === "amis" && <Amis user={user} voir={voir} />}
@@ -294,7 +295,7 @@ function Sentinelle({ post, user }) {
   return <span ref={ref} className="sentinelle" aria-hidden="true" />;
 }
 
-function Fil({ user, voir }) {
+function Fil({ user, voir, cloche }) {
   const meta = user.user_metadata || {};
   const [posts, setPosts] = useState([]);
   const [suivis, setSuivis] = useState([]);
@@ -306,7 +307,6 @@ function Fil({ user, voir }) {
   const [fichier, setFichier] = useState(null);
   const [urls, setUrls] = useState({});
   const [envoi, setEnvoi] = useState(false);
-  const audios = useRef({});
   const [com, setCom] = useState(null);
   const photos = useAvatars(posts.map((p) => p.user_id));
 
@@ -316,7 +316,6 @@ function Fil({ user, voir }) {
   const v3 = useRef(true);
   const [toast, setToast] = useState("");
   const requete = useRef(0);
-  const basFil = useRef(null);
 
   // suite = true : charge la page suivante (défilement infini)
   async function charger(suite = false) {
@@ -357,12 +356,6 @@ function Fil({ user, voir }) {
   }
   useEffect(() => { setChargement(true); setPosts([]); setFin(false); charger(); }, [vue]);
 
-  useEffect(() => {
-    if (fin || plus || chargement || !basFil.current) return;
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) charger(true); }, { rootMargin: "600px" });
-    o.observe(basFil.current);
-    return () => o.disconnect();
-  }, [fin, plus, chargement, posts.length]);
 
   function dureeVideo(f) {
     return new Promise((ok) => {
@@ -457,90 +450,291 @@ function Fil({ user, voir }) {
     else { await navigator.clipboard?.writeText(texte); alert("Texte copié !"); }
   }
 
-  // Avec fil_v2, le tri et le filtrage sont faits côté serveur
+  // Avec fil_v2 / v3, le tri et le filtrage sont faits côté serveur
   const liste = v2.current ? posts : vue === "suivis" ? posts.filter((p) => suivis.includes(p.user_id)) : vue === "sons" ? posts.filter((p) => p.kind === "audio") : posts;
 
+  // Diapositive à l'écran (une seule publication à la fois, comme TikTok)
+  const [actif, setActif] = useState(null);
+  const [muet, setMuet] = useState(false);
+  const [menu, setMenu] = useState(null);
+  const defil = useRef(null);
+  const ids = liste.map((p) => p.id).join(",");
+
+  useEffect(() => {
+    supabase.from("follows").select("followed_id").eq("follower_id", user.id)
+      .then(({ data }) => setSuivis((data || []).map((x) => x.followed_id)));
+  }, []);
+  useEffect(() => { if (defil.current) defil.current.scrollTop = 0; setActif(null); }, [vue]);
+
+  useEffect(() => {
+    const racine = defil.current;
+    if (!racine) return;
+    const o = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) setActif(e.target.dataset.id); });
+    }, { root: racine, threshold: 0.6 });
+    racine.querySelectorAll(".diapo[data-id]").forEach((el) => o.observe(el));
+    return () => o.disconnect();
+  }, [ids, chargement]);
+
+  // Précharge la suite quand il reste 3 publications
+  useEffect(() => {
+    const i = liste.findIndex((p) => p.id === actif);
+    if (i >= 0 && i >= liste.length - 3 && !fin && !plus && !chargement) charger(true);
+  }, [actif, fin, plus, chargement, ids]);
+
+  // Flèches du clavier (ordinateur)
+  useEffect(() => {
+    const touche = (e) => {
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || !defil.current) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        defil.current.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * defil.current.clientHeight, behavior: "smooth" });
+      }
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, []);
+
+  function suivant(p) {
+    const i = liste.findIndex((x) => x.id === p.id);
+    const n = liste[i + 1];
+    if (n) defil.current?.querySelector('[data-id="' + n.id + '"]')?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function suivre(p) {
+    setSuivis((s) => [...s, p.user_id]);
+    const { error } = await supabase.from("follows").insert({ followed_id: p.user_id });
+    if (error && error.code !== "23505") { setSuivis((s) => s.filter((x) => x !== p.user_id)); setMsg("Action impossible, réessaie."); }
+  }
+
+  const actions = { aimer, sauver, partager, suivre, suivant, commenter: (p) => setCom(p.id), plus: (p) => setMenu(p) };
+  const postCom = com && posts.find((p) => p.id === com);
+  const titreVide = vue === "suivis" || vue === "gardes" ? "Rien ici pour l’instant" : vue === "sons" ? "Pas encore de sons" : "Bienvenue sur Parlons Études !";
+
   return (
-    <div className="page">
-      <div className="top">
-        <button className={vue === "suivis" ? "on" : ""} onClick={() => setVue("suivis")}>Suivis</button>
-        <button className={vue === "pour-toi" ? "on" : ""} onClick={() => setVue("pour-toi")}>Pour toi</button>
-        <button className={vue === "sons" ? "on" : ""} onClick={() => setVue("sons")}>🎵 Sons</button>
-        <button className={vue === "gardes" ? "on" : ""} onClick={() => setVue("gardes")} aria-label="Enregistrés">🔖</button>
-      </div>
-      <button className="publier" onClick={() => setOuvert(!ouvert)}>{ouvert ? "Fermer" : "✏️ Publier une astuce"}</button>
-      {ouvert && (
-        <form className="carte" onSubmit={publier}>
-          <h2>Nouvelle astuce</h2>
-          <input placeholder="Titre (ex. Factoriser vite)" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} minLength={3} maxLength={120} required />
-          <textarea placeholder="Explique en quelques lignes (facultatif)" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} maxLength={1000} />
-          <label className="choix">
-            {fichier ? "✅ " + fichier.name : "📷 Photo, 🎬 vidéo ou 🎵 son (facultatif)"}
-            <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,audio/*" onChange={choisir} hidden />
-          </label>
-          <select value={f.matiere} onChange={(e) => setF({ ...f, matiere: e.target.value })}>
-            {MATIERES.map((m) => <option key={m}>{m}</option>)}
-          </select>
-          <button disabled={envoi}>{envoi ? "Envoi en cours…" : "Publier"}</button>
-        </form>
-      )}
-      {msg && <p className="info">{msg}</p>}
-      {toast && <div className="toast" role="status">{toast}</div>}
-      {chargement && <><div className="skel" /><div className="skel" /></>}
-      {!chargement && liste.length === 0 && (
-        <div className="vide-carte">
-          <div className="vide-ill" />
-          <h3>{vue === "suivis" || vue === "gardes" ? "Rien ici pour l’instant" : vue === "sons" ? "Pas encore de sons" : "Bienvenue sur Parlons Études !"}</h3>
-          <p>{vue === "suivis" ? "Suis des élèves dans l’onglet Amis pour voir leurs astuces ici." : vue === "gardes" ? "Appuie sur 🔖 sous une astuce pour la retrouver ici." : vue === "sons" ? "Publie un son de cours (mémo vocal, leçon audio) pour lancer la playlist." : "Partage ta première astuce de cours et aide les autres élèves."}</p>
-          {(vue === "pour-toi" || vue === "sons") && <button onClick={() => setOuvert(true)}>Publier ma première astuce</button>}
+    <div className="tt">
+      <div className="tt-haut">
+        {cloche}
+        <div className="tt-onglets" role="tablist">
+          <button className={vue === "suivis" ? "on" : ""} onClick={() => setVue("suivis")}>Suivis</button>
+          <button className={vue === "pour-toi" ? "on" : ""} onClick={() => setVue("pour-toi")}>Pour toi</button>
+          <button className={vue === "sons" ? "on" : ""} onClick={() => setVue("sons")}>Sons</button>
+          <button className={vue === "gardes" ? "on" : ""} onClick={() => setVue("gardes")} aria-label="Enregistrés">🔖</button>
         </div>
-      )}
-      <div className="tiktok">
-        {liste.map((p, i) => (
-          <article className="post" key={p.id} style={{ "--accent": DEGRADES[i % DEGRADES.length] }}>
-            <Sentinelle post={p} user={user} />
-            <div className="post-tete">
-              <Avatar nom={p.auteur} url={photos[p.user_id]} onClick={() => voir(p.user_id)} />
-              <div className="qui">
-                <strong><button type="button" className="nom-lien" onClick={() => voir(p.user_id)}>@{p.auteur || "élève"}</button>{p.auteur_prof && <span className="prof" title="Professeur vérifié">✓ Prof</span>}</strong>
-                <small>{depuis(p.created_at)}{p.niveau ? " · " + p.niveau : ""} · 👁 {p.nb_vues}</small>
-              </div>
-              <span className="tag">{p.matiere || "Cours"}</span>
+        <button className="tt-publier" onClick={() => setOuvert(true)} aria-label="Publier une astuce">＋</button>
+      </div>
+
+      <div className="tt-defil" ref={defil}>
+        {chargement && <section className="diapo tt-centre"><div className="tt-roue" aria-label="Chargement" /></section>}
+        {!chargement && liste.length === 0 && (
+          <section className="diapo tt-centre">
+            <div className="vide-carte">
+              <div className="vide-ill" />
+              <h3>{titreVide}</h3>
+              <p>{vue === "suivis" ? "Suis des élèves dans l’onglet Amis pour voir leurs astuces ici." : vue === "gardes" ? "Appuie sur 🔖 sous une astuce pour la retrouver ici." : vue === "sons" ? "Publie un son de cours (mémo vocal, leçon audio) pour lancer la playlist." : "Partage ta première astuce de cours et aide les autres élèves."}</p>
+              {(vue === "pour-toi" || vue === "sons") && <button onClick={() => setOuvert(true)}>Publier ma première astuce</button>}
             </div>
-            {p.raison && <p className="raison">{p.raison}</p>}
-            <h3 className="astuce">{p.title}</h3>
-            {p.media_path && urls[p.media_path] && (p.kind === "photo"
-              ? <img className="media" src={urls[p.media_path]} alt={p.title} loading="lazy" />
-              : p.kind === "video"
-                ? <video className="media" src={urls[p.media_path]} controls playsInline preload="metadata" onEnded={() => marquerFini(p.id)} />
-                : <audio className="media" controls src={urls[p.media_path]} ref={(el) => { audios.current[p.id] = el; }}
-                    onEnded={() => {
-                      marquerFini(p.id);
-                      if (vue !== "sons") return;
-                      const n = liste.slice(liste.findIndex((x) => x.id === p.id) + 1).find((x) => x.kind === "audio");
-                      if (n) audios.current[n.id]?.play();
-                    }} />)}
-            {p.body && <p className="corps">{p.body}</p>}
-            <div className="act">
-              <button className={p.aime ? "aime" : ""} onClick={() => aimer(p)} aria-label="J’aime">{p.aime ? "❤️" : "🤍"} {p.nb_likes}</button>
-              <button onClick={() => setCom(com === p.id ? null : p.id)}>💬 {p.nb_comments}</button>
-              <button className={p.sauve ? "aime" : ""} onClick={() => sauver(p)} aria-label="Enregistrer">🔖</button>
-              <button onClick={() => partager(p)} aria-label="Partager">↗️</button>
-              {p.user_id !== user.id && vue !== "gardes" && <button onClick={() => pasInteresse(p)} aria-label="Pas intéressé" title="Pas intéressé">🙅</button>}
-              {p.user_id !== user.id && <button onClick={() => signaler(p)} aria-label="Signaler">🚩</button>}
-              {p.user_id === user.id && <button onClick={() => supprimer(p)} aria-label="Supprimer">🗑️</button>}
-            </div>
-            {com === p.id && <Commentaires post={p} user={user} change={(delta) => compterCommentaire(p, delta)} voir={voir} />}
-          </article>
+          </section>
+        )}
+        {!chargement && liste.map((p, i) => (
+          <Diapo key={p.id} p={p} i={i} url={p.media_path ? urls[p.media_path] : null} actif={actif === p.id}
+            muet={muet} setMuet={setMuet} photo={photos[p.user_id]} moi={p.user_id === user.id}
+            suivi={suivis.includes(p.user_id)} vue={vue} user={user} voir={voir} actions={actions} />
         ))}
+        {!chargement && liste.length > 0 && plus && <section className="diapo tt-centre"><div className="tt-roue" aria-label="Chargement" /></section>}
+        {!chargement && liste.length > 0 && fin && (
+          <section className="diapo tt-centre">
+            <div className="tt-fin">
+              <b>🎉</b>
+              <h3>Tu as tout vu</h3>
+              <p>Reviens plus tard, ou partage toi aussi une astuce.</p>
+              <button onClick={() => setOuvert(true)}>✏️ Publier une astuce</button>
+              <button className="lien" onClick={() => { setChargement(true); setPosts([]); setFin(false); charger(); if (defil.current) defil.current.scrollTop = 0; }}>↻ Revoir le fil</button>
+            </div>
+          </section>
+        )}
       </div>
-      {!chargement && liste.length > 0 && !fin && (
-        <div ref={basFil} className="plus-fil">
-          {plus ? <div className="skel" /> : <button className="lien" onClick={() => charger(true)}>Voir plus</button>}
-        </div>
+
+      {(toast || msg) && <div className="toast" role="status" onClick={() => setMsg("")}>{toast || msg}</div>}
+
+      {ouvert && (
+        <Feuille fermer={() => setOuvert(false)}>
+          <form onSubmit={publier}>
+            <h2>Nouvelle astuce</h2>
+            <input placeholder="Titre (ex. Factoriser vite)" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} minLength={3} maxLength={120} required />
+            <textarea placeholder="Explique en quelques lignes (facultatif)" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} maxLength={1000} />
+            <label className="choix">
+              {fichier ? "✅ " + fichier.name : "📷 Photo, 🎬 vidéo ou 🎵 son (facultatif)"}
+              <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,audio/*" onChange={choisir} hidden />
+            </label>
+            <select value={f.matiere} onChange={(e) => setF({ ...f, matiere: e.target.value })}>
+              {MATIERES.map((m) => <option key={m}>{m}</option>)}
+            </select>
+            <button disabled={envoi}>{envoi ? "Envoi en cours…" : "Publier"}</button>
+          </form>
+        </Feuille>
       )}
-      {!chargement && liste.length > 0 && fin && v2.current && <p className="vide">Tu as tout vu 🎉 Reviens plus tard ou publie une astuce !</p>}
+
+      {postCom && (
+        <Feuille fermer={() => setCom(null)} titre={postCom.nb_comments + " commentaire" + (Number(postCom.nb_comments) > 1 ? "s" : "")}>
+          <Commentaires post={postCom} user={user} change={(delta) => compterCommentaire(postCom, delta)} voir={voir} />
+        </Feuille>
+      )}
+
+      {menu && (
+        <Feuille fermer={() => setMenu(null)}>
+          <div className="tt-menu">
+            {menu.user_id !== user.id && vue !== "gardes" && <button onClick={() => { pasInteresse(menu); setMenu(null); }}>🙅 Pas intéressé</button>}
+            {menu.user_id !== user.id && <button onClick={() => { signaler(menu); setMenu(null); }}>🚩 Signaler</button>}
+            {menu.user_id === user.id && <button className="danger" onClick={() => { if (confirm("Supprimer cette publication ?")) supprimer(menu); setMenu(null); }}>🗑️ Supprimer</button>}
+            <button onClick={() => { partager(menu); setMenu(null); }}>↗️ Partager</button>
+            <button className="lien" onClick={() => setMenu(null)}>Annuler</button>
+          </div>
+        </Feuille>
+      )}
     </div>
+  );
+}
+
+// Panneau qui monte du bas de l'écran (commentaires, publier, options)
+function Feuille({ fermer, titre, children }) {
+  useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") fermer(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+  return createPortal(
+    <div className="tt-voile" onClick={fermer}>
+      <div className="tt-feuille" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <div className="tt-feuille-tete">
+          <span className="tt-poignee" />
+          {titre && <b>{titre}</b>}
+          <button className="tt-fermer" onClick={fermer} aria-label="Fermer">✕</button>
+        </div>
+        <div className="tt-feuille-corps">{children}</div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+const ICONES_MATIERE = { Maths: "📐", "Physique-Chimie": "⚗️", SVT: "🧬", Français: "📖", Philo: "💭", "Histoire-Géo": "🌍", Anglais: "🇬🇧" };
+
+// Une publication en plein écran
+function Diapo({ p, i, url, actif, muet, setMuet, photo, moi, suivi, vue, user, voir, actions }) {
+  const media = useRef(null);
+  const clic = useRef(null);
+  const [pause, setPause] = useState(false);
+  const [prog, setProg] = useState(0);
+  const [coeur, setCoeur] = useState(0);
+  const [long, setLong] = useState(false);
+  const joue = (p.kind === "video" || p.kind === "audio") && url;
+
+  // Lecture automatique de la publication à l'écran, pause des autres
+  useEffect(() => {
+    const m = media.current;
+    if (!m) return;
+    if (actif) {
+      setPause(false);
+      m.play()?.catch(() => {
+        // Le navigateur refuse le son sans geste de l'élève : on lance en muet
+        if (!m.muted) { m.muted = true; setMuet(true); m.play().catch(() => setPause(true)); } else setPause(true);
+      });
+    } else {
+      m.pause();
+      try { m.currentTime = 0; } catch { /* pas encore chargé */ }
+      setProg(0);
+    }
+  }, [actif, url]);
+
+  function temps() {
+    const m = media.current;
+    if (!m || !m.duration) return;
+    setProg(m.currentTime / m.duration);
+    if (m.currentTime >= m.duration - 0.6) marquerFini(p.id);
+  }
+
+  // Un appui : pause / lecture (ou active le son). Deux appuis : j'aime.
+  function toucher() {
+    if (clic.current) {
+      clearTimeout(clic.current); clic.current = null;
+      setCoeur((c) => c + 1);
+      if (!p.aime) actions.aimer(p);
+      return;
+    }
+    clic.current = setTimeout(() => {
+      clic.current = null;
+      const m = media.current;
+      if (!m) return;
+      if (muet) { m.muted = false; setMuet(false); if (m.paused) m.play().catch(() => {}); setPause(false); return; }
+      if (m.paused) { m.play().catch(() => {}); setPause(false); } else { m.pause(); setPause(true); }
+    }, 260);
+  }
+
+  const texte = !(p.media_path && url) || p.kind === "texte";
+  const desc = (texte ? "" : p.title) + (p.body && !texte ? " — " + p.body : "");
+
+  return (
+    <article className={"diapo tt-" + (texte ? "texte" : p.kind)} data-id={p.id} style={{ "--accent": DEGRADES[i % DEGRADES.length] }}>
+      <Sentinelle post={p} user={user} />
+      <div className="tt-scene" onClick={toucher}>
+        {texte && (
+          <div className="tt-carte-texte">
+            <span className="tt-matiere-ico" aria-hidden="true">{ICONES_MATIERE[p.matiere] || "💡"}</span>
+            <h2 className="tt-grand">{p.title}</h2>
+            {p.body && <p className="tt-corps">{p.body}</p>}
+          </div>
+        )}
+        {!texte && p.kind === "photo" && <>
+          <img className="tt-flou" src={url} alt="" aria-hidden="true" />
+          <img className="tt-photo" src={url} alt={p.title} />
+        </>}
+        {!texte && p.kind === "video" && (
+          <video ref={media} className="tt-video" src={url} playsInline loop muted={muet} preload={actif ? "auto" : "metadata"} onTimeUpdate={temps} />
+        )}
+        {!texte && p.kind === "audio" && <>
+          <div className="tt-son">
+            <div className={"tt-disque" + (actif && !pause ? " tourne" : "")}><span>{ICONES_MATIERE[p.matiere] || "🎵"}</span></div>
+            <h2 className="tt-grand">{p.title}</h2>
+          </div>
+          <audio ref={media} src={url} loop={vue !== "sons"} muted={muet} preload={actif ? "auto" : "none"} onTimeUpdate={temps}
+            onEnded={() => { marquerFini(p.id); actions.suivant(p); }} />
+        </>}
+        {joue && pause && <span className="tt-play" aria-hidden="true">▶</span>}
+        {coeur > 0 && <span key={coeur} className="tt-coeur" aria-hidden="true">❤️</span>}
+      </div>
+
+      {joue && muet && actif && (
+        <button className="tt-muet" onClick={() => { const m = media.current; if (m) { m.muted = false; m.play().catch(() => {}); } setMuet(false); setPause(false); }}>🔇 Touche pour le son</button>
+      )}
+
+      <div className="tt-actions">
+        <div className="tt-av">
+          <Avatar nom={p.auteur} url={photo} onClick={() => voir(p.user_id)} />
+          {!moi && !suivi && <button className="tt-suivre" onClick={() => actions.suivre(p)} aria-label={"Suivre @" + (p.auteur || "élève")}>+</button>}
+        </div>
+        <button className={"tt-btn" + (p.aime ? " aime" : "")} onClick={() => actions.aimer(p)} aria-label="J’aime"><i>{p.aime ? "❤️" : "🤍"}</i><span>{p.nb_likes}</span></button>
+        <button className="tt-btn" onClick={() => actions.commenter(p)} aria-label="Commentaires"><i>💬</i><span>{p.nb_comments}</span></button>
+        <button className={"tt-btn" + (p.sauve ? " garde" : "")} onClick={() => actions.sauver(p)} aria-label="Enregistrer"><i>🔖</i><span>{p.sauve ? "Gardé" : "Garder"}</span></button>
+        <button className="tt-btn" onClick={() => actions.partager(p)} aria-label="Partager"><i>↗️</i><span>Partager</span></button>
+        <button className="tt-btn" onClick={() => actions.plus(p)} aria-label="Plus d’options"><i>⋯</i></button>
+      </div>
+
+      <div className="tt-infos">
+        <div className="tt-qui">
+          <button type="button" className="tt-nom" onClick={() => voir(p.user_id)}>@{p.auteur || "élève"}</button>
+          {p.auteur_prof && <span className="prof" title="Professeur vérifié">✓ Prof</span>}
+        </div>
+        <div className="tt-meta"><span className="tt-tag">{p.matiere || "Cours"}</span>{depuis(p.created_at)}{p.niveau ? " · " + p.niveau : ""} · 👁 {p.nb_vues}</div>
+        {desc && (
+          <p className={"tt-desc" + (long ? " ouvert" : "")} onClick={() => setLong(!long)}>
+            {desc}{!long && desc.length > 90 && <b> plus</b>}
+          </p>
+        )}
+        {p.raison && <div className="tt-raison">✨ {p.raison}</div>}
+      </div>
+      {joue && <div className="tt-prog"><span style={{ width: prog * 100 + "%" }} /></div>}
+    </article>
   );
 }
 
