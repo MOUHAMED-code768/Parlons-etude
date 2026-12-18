@@ -1,0 +1,8 @@
+{
+  "name": "parlons-etudes-videos",
+  "private": true,
+  "description": "Générateur des vidéos éducatives (voir README.md)",
+  "dependencies": {
+    "katex": "^0.16.47"
+  }
+}
