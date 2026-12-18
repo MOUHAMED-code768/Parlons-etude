@@ -248,20 +248,48 @@ function depuis(d) {
 }
 
 const dejaVus = new Set();
+// Publications écoutées / regardées jusqu'au bout (signal fort pour l'algorithme)
+const finis = new Set();
+function marquerFini(id) { finis.add(id); }
 
+// Mesure le temps passé sur chaque publication (comme TikTok) :
+// le chrono tourne tant qu'au moins 60 % de la publication est à l'écran,
+// et le temps est envoyé quand elle sort de l'écran (ou quand on quitte l'appli).
 function Sentinelle({ post, user }) {
   const ref = useRef(null);
   useEffect(() => {
-    if (post.user_id === user.id || dejaVus.has(post.id) || !ref.current) return;
-    const o = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
+    const article = ref.current?.parentElement;
+    if (post.user_id === user.id || !article) return;
+    let debut = 0;
+    const arreter = () => {
+      if (!debut) return;
+      const ms = Date.now() - debut;
+      debut = 0;
+      if (ms >= 250) supabase.rpc("signal_vue", { p_post: post.id, p_duree_ms: Math.round(ms), p_fini: finis.has(post.id) }).then(() => {});
+    };
+    const demarrer = () => {
+      if (debut || document.visibilityState === "hidden") return;
+      debut = Date.now();
+      if (!dejaVus.has(post.id)) {
         dejaVus.add(post.id);
         supabase.from("post_views").insert({ post_id: post.id }).then(() => {});
-        o.disconnect();
       }
-    }, { threshold: 0.6 });
-    o.observe(ref.current);
-    return () => o.disconnect();
+    };
+    let visible = false;
+    const o = new IntersectionObserver(([e]) => {
+      visible = e.intersectionRatio >= 0.6 || (e.isIntersecting && e.intersectionRect.height >= window.innerHeight * 0.6);
+      if (visible) demarrer(); else arreter();
+    }, { threshold: [0, 0.6, 1] });
+    o.observe(article);
+    const page = () => { if (document.visibilityState === "hidden") arreter(); else if (visible) demarrer(); };
+    document.addEventListener("visibilitychange", page);
+    window.addEventListener("pagehide", arreter);
+    return () => {
+      arreter();
+      o.disconnect();
+      document.removeEventListener("visibilitychange", page);
+      window.removeEventListener("pagehide", arreter);
+    };
   }, [post.id]);
   return <span ref={ref} className="sentinelle" aria-hidden="true" />;
 }
@@ -285,6 +313,8 @@ function Fil({ user, voir }) {
   const [fin, setFin] = useState(false);
   const [plus, setPlus] = useState(false);
   const v2 = useRef(true);
+  const v3 = useRef(true);
+  const [toast, setToast] = useState("");
   const requete = useRef(0);
   const basFil = useRef(null);
 
@@ -294,7 +324,12 @@ function Fil({ user, voir }) {
     const decalage = suite ? posts.length : 0;
     if (suite) setPlus(true);
     let data = null, error = null;
-    if (v2.current) {
+    if (v3.current) {
+      // Algorithme v3 : chaque page est recalculée en excluant ce qui est déjà affiché
+      ({ data, error } = await supabase.rpc("fil_v3", { p_vue: vue, p_limite: PAGE_FIL, p_exclure: suite ? posts.map((p) => p.id) : [] }));
+      if (error && (error.code === "PGRST202" || /fil_v3/.test(error.message || ""))) { v3.current = false; error = null; }
+    }
+    if (!v3.current && v2.current) {
       ({ data, error } = await supabase.rpc("fil_v2", { p_vue: vue, p_limite: PAGE_FIL, p_decalage: decalage }));
       // Base pas encore mise à jour : on revient à l'ancien algorithme
       if (error && (error.code === "PGRST202" || /fil_v2/.test(error.message || ""))) { v2.current = false; error = null; }
@@ -385,7 +420,20 @@ function Fil({ user, voir }) {
   async function supprimer(p) {
     await supabase.from("posts").delete().eq("id", p.id);
     if (p.media_path) await supabase.storage.from("medias").remove([p.media_path]);
-    charger();
+    setPosts((avant) => avant.filter((x) => x.id !== p.id));
+  }
+
+  // « Pas intéressé » : la publication disparaît et l'algorithme en tient compte
+  async function pasInteresse(p) {
+    setPosts((avant) => avant.filter((x) => x.id !== p.id));
+    const { error } = await supabase.rpc("pas_interesse", { p_post: p.id, p_valeur: true });
+    setToast(error ? "Action impossible, réessaie." : "C’est noté : tu verras moins de publications comme celle-ci.");
+    setTimeout(() => setToast(""), 3000);
+  }
+
+  // Nouveau commentaire : on met juste le compteur à jour (sans recharger tout le fil)
+  function compterCommentaire(p, delta) {
+    setPosts((avant) => avant.map((x) => x.id === p.id ? { ...x, nb_comments: Math.max(0, Number(x.nb_comments) + delta) } : x));
   }
 
   async function signaler(p) {
@@ -437,6 +485,7 @@ function Fil({ user, voir }) {
         </form>
       )}
       {msg && <p className="info">{msg}</p>}
+      {toast && <div className="toast" role="status">{toast}</div>}
       {chargement && <><div className="skel" /><div className="skel" /></>}
       {!chargement && liste.length === 0 && (
         <div className="vide-carte">
@@ -463,9 +512,10 @@ function Fil({ user, voir }) {
             {p.media_path && urls[p.media_path] && (p.kind === "photo"
               ? <img className="media" src={urls[p.media_path]} alt={p.title} loading="lazy" />
               : p.kind === "video"
-                ? <video className="media" src={urls[p.media_path]} controls playsInline preload="metadata" />
+                ? <video className="media" src={urls[p.media_path]} controls playsInline preload="metadata" onEnded={() => marquerFini(p.id)} />
                 : <audio className="media" controls src={urls[p.media_path]} ref={(el) => { audios.current[p.id] = el; }}
                     onEnded={() => {
+                      marquerFini(p.id);
                       if (vue !== "sons") return;
                       const n = liste.slice(liste.findIndex((x) => x.id === p.id) + 1).find((x) => x.kind === "audio");
                       if (n) audios.current[n.id]?.play();
@@ -476,10 +526,11 @@ function Fil({ user, voir }) {
               <button onClick={() => setCom(com === p.id ? null : p.id)}>💬 {p.nb_comments}</button>
               <button className={p.sauve ? "aime" : ""} onClick={() => sauver(p)} aria-label="Enregistrer">🔖</button>
               <button onClick={() => partager(p)} aria-label="Partager">↗️</button>
+              {p.user_id !== user.id && vue !== "gardes" && <button onClick={() => pasInteresse(p)} aria-label="Pas intéressé" title="Pas intéressé">🙅</button>}
               {p.user_id !== user.id && <button onClick={() => signaler(p)} aria-label="Signaler">🚩</button>}
               {p.user_id === user.id && <button onClick={() => supprimer(p)} aria-label="Supprimer">🗑️</button>}
             </div>
-            {com === p.id && <Commentaires post={p} user={user} change={charger} voir={voir} />}
+            {com === p.id && <Commentaires post={p} user={user} change={(delta) => compterCommentaire(p, delta)} voir={voir} />}
           </article>
         ))}
       </div>
@@ -710,12 +761,12 @@ function Commentaires({ post, user, change, voir }) {
     const b = texte.trim();
     if (!b) return;
     setTexte("");
-    await supabase.from("post_comments").insert({ post_id: post.id, body: b, auteur: meta.username });
-    charger(); change();
+    const { error } = await supabase.from("post_comments").insert({ post_id: post.id, body: b, auteur: meta.username });
+    charger(); if (!error) change(1);
   }
   async function supprimer(c) {
-    await supabase.from("post_comments").delete().eq("id", c.id);
-    charger(); change();
+    const { error } = await supabase.from("post_comments").delete().eq("id", c.id);
+    charger(); if (!error) change(-1);
   }
 
   return (

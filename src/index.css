@@ -441,3 +441,6 @@ body:has(.accueil),html:has(.accueil){background:#070b1f}
 }
 @media (min-width:860px){.acc-sticker.s1{left:-16%}.acc-sticker.s2{right:-16%}.acc-sticker.s3{left:-10%}}
 @media (prefers-reduced-motion:reduce){.acc-bande div,.acc-sticker,.acc-sur span{animation:none}}
+
+/* Petit message flottant (ex. « Pas intéressé ») */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);background:#ffd23f;color:#0b1130;font-weight:600;font-size:14px;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center}
