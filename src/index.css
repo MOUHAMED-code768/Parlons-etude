@@ -310,3 +310,35 @@ html:has(.app){background:#070b1f}
 .app .barre{background:var(--surface);border:none;padding:5px}
 .app .barre input{background:transparent}
 .app .barre button[type="button"]{background:var(--surface2);color:#fff}
+
+/* Design 2 — page d'accueil publique, même style que l'appli */
+body:has(.accueil),html:has(.accueil){background:#070b1f}
+.accueil{--surface:#11183a;--surface2:#1a2350;--ligne:rgba(255,255,255,.08);--verre:var(--surface);--bord:var(--ligne)}
+.accueil .carte{background:var(--surface);border:1px solid var(--ligne);border-radius:22px;box-shadow:none}
+.accueil button{background:var(--or);color:#120d00;font-weight:800}
+.accueil button.lien{background:var(--surface2);color:#fff;border:none}
+.acc-barre{position:sticky;top:0;z-index:5;margin:0 -18px 8px;padding:10px 18px;background:rgba(7,11,31,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.acc-marque{font-weight:900;letter-spacing:-.6px}
+.acc-marque span{background:none;color:var(--or)}
+.acc-heros{padding:54px 4px 40px}
+.acc-sur{color:#120d00;background:var(--or);border:none;font-weight:800}
+.acc-heros h1{font-size:clamp(2.6rem,11vw,4.6rem);font-weight:900;letter-spacing:-2px;line-height:.98}
+.acc-heros h1 span{background:none;color:var(--or)}
+.acc-intro{color:#c3cbe6}
+.acc-actions button{padding:16px 28px;font-size:1.02rem}
+.acc-puces li,.acc-matieres li{background:var(--surface);border:1px solid var(--ligne);color:#fff}
+.acc-section{margin-top:56px}
+.acc-section>h2,.acc-final h2{font-size:clamp(1.6rem,6vw,2.3rem);font-weight:900;letter-spacing:-.8px}
+.acc-icone{background:var(--or);color:#120d00}
+.acc-num{background:var(--or);color:#120d00;font-weight:900}
+.acc-appli{background:var(--or);border:none;color:#120d00;padding:34px 22px}
+.acc-appli h2,.acc-appli p,.acc-appli .indice{color:#120d00}
+.acc-appli .indice{opacity:.75}
+.acc-bouton{background:#070b1f;color:#fff}
+.acc-faq summary::after{color:var(--or)}
+.acc-final{margin-top:64px;padding:38px 20px;border-radius:26px;background:var(--surface)}
+.acc-final button{padding:16px 30px;font-size:1.05rem}
+.acc-pied{border-top:1px solid var(--ligne)}
+.acc-marque b{font-weight:inherit}
+.accueil .acc-appli{background:var(--or);border:none;color:#120d00}
+.accueil .acc-appli>h2{color:#120d00}

@@ -30,7 +30,7 @@ export default function Accueil({ ouvrir }) {
   return (
     <div className="accueil">
       <div className="acc-barre">
-        <span className="acc-marque">Parlons <span>Études</span></span>
+        <span className="acc-marque"><b>Parlons <span>Études</span></b></span>
         <button className="lien" onClick={() => ouvrir("connexion")}>Se connecter</button>
       </div>
 
