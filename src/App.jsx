@@ -7,12 +7,28 @@ import Accueil from "./Accueil.jsx";
 import { BoutonEcrire, SupprimerCompte, repondreDemande, bloquer } from "./Prives.jsx";
 
 const ONGLETS = [
-  ["pour-toi", "🏠", "Pour toi"],
-  ["groupes", "📚", "Groupes"],
-  ["discussions", "💬", "Discussions"],
-  ["amis", "👥", "Amis"],
-  ["moi", "👤", "Moi"],
+  ["pour-toi", "Pour toi"],
+  ["groupes", "Groupes"],
+  ["discussions", "Discussions"],
+  ["amis", "Amis"],
+  ["moi", "Moi"],
 ];
+
+// Icônes au trait de la barre du bas (remplacent les emojis)
+const TRACES = {
+  "pour-toi": <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9v11h5v-6h4v6h5V9" /></>,
+  groupes: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /><path d="M9 7h7" /></>,
+  discussions: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></>,
+  amis: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2" /></>,
+  moi: <><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5" /></>,
+};
+function IconeOnglet({ id }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {TRACES[id]}
+    </svg>
+  );
+}
 
 const CONTACT = "mouhamedsowmboro@gmail.com"; // e-mail de contact (affiché dans les règles)
 const DON_WAVE = ""; // ← lien de paiement Wave, qui commence par https:// (laisse vide pour le masquer)
@@ -83,9 +99,9 @@ export default function App() {
         {onglet === "mod" && <Moderation retour={() => aller("moi")} />}
       </main>
       <nav>
-        {ONGLETS.map(([id, icone, nom]) => (
+        {ONGLETS.map(([id, nom]) => (
           <button key={id} className={onglet === id || (onglet === "profil" && precedent === id) ? "on" : ""} onClick={() => aller(id)}>
-            <i>{icone}</i>{nom}
+            <IconeOnglet id={id} />{nom}
           </button>
         ))}
       </nav>
