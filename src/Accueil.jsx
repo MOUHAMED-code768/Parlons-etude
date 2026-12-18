@@ -26,35 +26,74 @@ const QUESTIONS = [
   { q: "Mes informations sont-elles protégées ?", r: "Ton e-mail n'est jamais montré aux autres élèves. Les règles et la politique de confidentialité expliquent ce qui est gardé et comment supprimer tes contenus." },
 ];
 
+// Petit aperçu de l'appli dans un téléphone (décoratif).
+function Telephone() {
+  return (
+    <div className="acc-scene" aria-hidden="true">
+      <div className="acc-tel">
+        <div className="acc-tel-ecran">
+          <div className="acc-tel-tete"><i className="acc-logo" /> Parlons <b>Études</b></div>
+          <div className="acc-tel-onglets"><span>Suivis</span><span className="on">Pour toi</span><span>Sons</span></div>
+          <div className="acc-tel-post">
+            <div className="acc-tel-qui"><i>A</i><span><b>@awa.sow</b><small>Terminale S</small></span><em>Maths</em></div>
+            <strong>Dériver un produit</strong>
+            <code>(uv)′ = u′v + uv′</code>
+            <div className="acc-tel-act"><span>❤️ 24</span><span>💬 6</span><span>🔖</span></div>
+          </div>
+          <div className="acc-tel-bulles">
+            <p className="autre">On révise la philo ce soir ?</p>
+            <p className="moi">Oui ! J'envoie mon plan 📎</p>
+          </div>
+        </div>
+      </div>
+      <span className="acc-sticker s1">🎤 Vocal · 0:42</span>
+      <span className="acc-sticker s2">✅ Prof vérifié</span>
+      <span className="acc-sticker s3">🔥 Bac 2026</span>
+    </div>
+  );
+}
+
+const COULEURS_FONCTIONS = ["jaune", "bleu", "rose", "sombre", "vert", "sombre"];
+
 export default function Accueil({ ouvrir }) {
+  const bande = [...MATIERES, ...MATIERES];
   return (
     <div className="accueil">
+      <div className="acc-lueurs" aria-hidden="true"><i /><i /><i /></div>
       <div className="acc-barre">
         <span className="acc-marque"><b>Parlons <span>Études</span></b></span>
         <button className="lien" onClick={() => ouvrir("connexion")}>Se connecter</button>
       </div>
 
       <section className="acc-heros">
-        <p className="acc-sur">Le réseau social des lycéens du Sénégal</p>
-        <h1>Révise avec <span>toute ta classe</span></h1>
-        <p className="acc-intro">
-          Parlons Études réunit élèves et professeurs de Seconde, Première et Terminale pour partager des astuces de cours,
-          réviser en groupe et s'entraider avant les compositions et le Bac.
-        </p>
-        <div className="acc-actions">
-          <button onClick={() => ouvrir("inscription")}>Rejoins-nous, c'est gratuit</button>
-          <button className="lien" onClick={() => ouvrir("connexion")}>J'ai déjà un compte</button>
+        <div className="acc-heros-texte">
+          <p className="acc-sur"><span>●</span> Le réseau social des lycéens du Sénégal</p>
+          <h1>Révise avec <span className="acc-surligne">toute ta classe<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 60 4, 140 4, 296 12" /></svg></span></h1>
+          <p className="acc-intro">
+            Parlons Études réunit élèves et professeurs de Seconde, Première et Terminale pour partager des astuces de cours,
+            réviser en groupe et s'entraider avant les compositions et le Bac.
+          </p>
+          <div className="acc-actions">
+            <button onClick={() => ouvrir("inscription")}>Rejoins-nous, c'est gratuit →</button>
+            <button className="lien" onClick={() => ouvrir("connexion")}>J'ai déjà un compte</button>
+          </div>
+          <ul className="acc-puces" aria-label="Classes concernées">
+            <li>Seconde</li><li>Première</li><li>Terminale</li><li>Séries S &amp; L</li>
+          </ul>
         </div>
-        <ul className="acc-puces" aria-label="Classes concernées">
-          <li>Seconde</li><li>Première</li><li>Terminale</li><li>Séries S &amp; L</li>
-        </ul>
+        <Telephone />
       </section>
 
+      <div className="acc-bande" aria-hidden="true">
+        <div>{bande.map((m, i) => <span key={i}>{m} <b>✦</b></span>)}</div>
+      </div>
+
       <section className="acc-section" aria-labelledby="titre-fonctions">
+        <p className="acc-kicker">Fonctionnalités</p>
         <h2 id="titre-fonctions">Tout pour réviser ensemble</h2>
-        <div className="acc-grille">
-          {FONCTIONS.map((f) => (
-            <article key={f.titre} className="carte acc-fonction">
+        <div className="acc-bento">
+          {FONCTIONS.map((f, i) => (
+            <article key={f.titre} className={"acc-tuile " + COULEURS_FONCTIONS[i]}>
               <span className="acc-icone" aria-hidden="true">{f.icone}</span>
               <h3>{f.titre}</h3>
               <p>{f.texte}</p>
@@ -64,11 +103,12 @@ export default function Accueil({ ouvrir }) {
       </section>
 
       <section className="acc-section" aria-labelledby="titre-etapes">
+        <p className="acc-kicker">En 3 étapes</p>
         <h2 id="titre-etapes">Comment ça marche</h2>
         <ol className="acc-etapes">
           {ETAPES.map((e) => (
-            <li key={e.n} className="carte">
-              <span className="acc-num" aria-hidden="true">{e.n}</span>
+            <li key={e.n}>
+              <span className="acc-num" aria-hidden="true">0{e.n}</span>
               <div><h3>{e.titre}</h3><p>{e.texte}</p></div>
             </li>
           ))}
@@ -76,27 +116,33 @@ export default function Accueil({ ouvrir }) {
       </section>
 
       <section className="acc-section" aria-labelledby="titre-matieres">
+        <p className="acc-kicker">Programme sénégalais</p>
         <h2 id="titre-matieres">Toutes tes matières du lycée</h2>
         <p className="acc-texte">
           Des maths à la philo, retrouve des explications adaptées au programme sénégalais, que tu sois en série scientifique ou littéraire.
         </p>
         <ul className="acc-matieres">
-          {MATIERES.map((m) => <li key={m}>{m}</li>)}
+          {MATIERES.map((m, i) => <li key={m} className={"m" + (i % 5)}>{m}</li>)}
         </ul>
       </section>
 
-      <section className="acc-section carte acc-appli" aria-labelledby="titre-appli">
-        <h2 id="titre-appli">📱 L'application Android</h2>
-        <p>Installe Parlons Études sur ton téléphone : plein écran, icône sur l'écran d'accueil, et toujours à jour.</p>
-        <a className="acc-bouton" href="/parlons-etudes.apk" download>Télécharger l'appli (APK)</a>
-        <p className="indice">Android demandera d'autoriser l'installation depuis ton navigateur : c'est normal pour une appli hors Play Store.</p>
+      <section className="acc-section acc-appli" aria-labelledby="titre-appli">
+        <div>
+          <p className="acc-kicker">Android</p>
+          <h2 id="titre-appli">L'appli dans ta poche</h2>
+          <p>Installe Parlons Études sur ton téléphone : plein écran, icône sur l'écran d'accueil, et toujours à jour.</p>
+          <a className="acc-bouton" href="/parlons-etudes.apk" download>Télécharger l'appli (APK)</a>
+          <p className="indice">Android demandera d'autoriser l'installation depuis ton navigateur : c'est normal pour une appli hors Play Store.</p>
+        </div>
+        <span className="acc-appli-icone" aria-hidden="true" />
       </section>
 
       <section className="acc-section" aria-labelledby="titre-faq">
+        <p className="acc-kicker">FAQ</p>
         <h2 id="titre-faq">Questions fréquentes</h2>
         <div className="acc-faq">
           {QUESTIONS.map((x) => (
-            <details key={x.q} className="carte">
+            <details key={x.q}>
               <summary>{x.q}</summary>
               <p>{x.r}</p>
             </details>
@@ -105,11 +151,13 @@ export default function Accueil({ ouvrir }) {
       </section>
 
       <section className="acc-final">
-        <h2>Prêt à réviser autrement ?</h2>
-        <button onClick={() => ouvrir("inscription")}>Créer mon compte gratuit</button>
+        <h2>Prêt à réviser <span>autrement</span> ?</h2>
+        <p>Gratuit, pour les élèves comme pour les professeurs.</p>
+        <button onClick={() => ouvrir("inscription")}>Créer mon compte gratuit →</button>
       </section>
 
       <footer className="acc-pied">
+        <span className="acc-marque"><b>Parlons <span>Études</span></b></span>
         <button className="lien" onClick={() => ouvrir("regles")}>Règles et confidentialité</button>
         <p>© {new Date().getFullYear()} Parlons Études · parlonsetude.com</p>
       </footer>
