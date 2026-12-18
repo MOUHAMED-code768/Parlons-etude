@@ -1,4 +1,4 @@
-// Messages privés entre amis et suppression de compte.
+// Messages privés (entre amis, ou par demande de message) et suppression de compte.
 // Côté base : fonctions ouvrir_discussion et supprimer_mon_compte
 // (supabase/migrations/20261218_messages_prives_suppression_compte.sql).
 import { useState } from "react";
@@ -17,19 +17,28 @@ function erreurLisible(error) {
 export async function ouvrirDiscussion(ami) {
   const { data, error } = await supabase.rpc("ouvrir_discussion", { p_ami: ami.id });
   if (error || !data) throw new Error(erreurLisible(error));
-  return { id: data, type: "direct", name: "Discussion privée", titre: "@" + ami.username, autreId: ami.id };
+  const { data: g } = await supabase.from("groups").select("demande_de").eq("id", data).maybeSingle();
+  return { id: data, type: "direct", name: "Discussion privée", titre: "@" + ami.username, autreId: ami.id, demande_de: g?.demande_de || null };
 }
 
-// Bouton « Écrire » d'un profil : visible seulement entre amis (abonnement réciproque).
+// Accepter / refuser une demande de message (fonctions accepter_demande, refuser_demande).
+export async function repondreDemande(groupeId, accepter) {
+  const { error } = await supabase.rpc(accepter ? "accepter_demande" : "refuser_demande", { p_groupe: groupeId });
+  if (error) throw new Error(erreurLisible(error));
+}
+
+// Bloque un élève (il ne pourra plus t'écrire).
+export async function bloquer(moiId, autreId) {
+  const { error } = await supabase.from("blocks").insert({ blocker_id: moiId, blocked_id: autreId });
+  if (error && error.code !== "23505") throw new Error(erreurLisible(error));
+}
+
+// Bouton « Écrire » d'un profil. Entre amis (abonnement réciproque) la discussion est ouverte ;
+// sinon le premier message part comme une demande que l'autre accepte ou refuse.
 export function BoutonEcrire({ ami, suit, meSuit, ecrire }) {
   const [msg, setMsg] = useState("");
   const [envoi, setEnvoi] = useState(false);
   if (!ecrire) return null;
-  if (!(suit && meSuit)) {
-    return suit
-      ? <p className="indice centre">Vous pourrez discuter en privé quand @{ami.username} te suivra aussi.</p>
-      : null;
-  }
   async function ouvrir() {
     setMsg(""); setEnvoi(true);
     try { ecrire(await ouvrirDiscussion(ami)); }
@@ -39,6 +48,7 @@ export function BoutonEcrire({ ami, suit, meSuit, ecrire }) {
   return (
     <>
       <button className="suivre-profil ecrire" onClick={ouvrir} disabled={envoi}>{envoi ? "Un instant…" : "💬 Écrire"}</button>
+      {!(suit && meSuit) && <p className="indice centre">Vous ne vous suivez pas tous les deux : si vous n’avez jamais discuté, ton premier message sera une demande que @{ami.username} pourra accepter.</p>}
       {msg && <p className="info" role="status">{msg}</p>}
     </>
   );

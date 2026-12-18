@@ -3,7 +3,7 @@ import { supabase } from "./supabase.js";
 import { Avatar, useAvatars, urlsAvatars } from "./avatar.jsx";
 import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
 import Accueil from "./Accueil.jsx";
-import { BoutonEcrire, SupprimerCompte } from "./Prives.jsx";
+import { BoutonEcrire, SupprimerCompte, repondreDemande, bloquer } from "./Prives.jsx";
 
 const ONGLETS = [
   ["pour-toi", "🏠", "Pour toi"],
@@ -571,29 +571,37 @@ function Discussions({ user, ouvrir, voir }) {
   }, []);
 
   if (!liste) return <p className="vide">Chargement…</p>;
-  const prives = liste.filter((g) => g.type === "direct");
+  const directs = liste.filter((g) => g.type === "direct");
+  const recues = directs.filter((g) => g.demande_de && g.demande_de !== user.id);
+  const prives = directs.filter((g) => !recues.includes(g));
   const groupes = liste.filter((g) => g.type !== "direct");
   const ouvrirPrive = (g) => {
     const a = autres[g.id];
     ouvrir({ ...g, titre: a ? "@" + a.username : "Compte supprimé", autreId: a?.id });
   };
+  const ligne = (g, sousTitre, bouton) => {
+    const a = autres[g.id];
+    return (
+      <div className="carte rang ami" key={g.id}>
+        <Avatar nom={a?.username || "?"} url={a ? photos[a.id] : null} taille="moyen" onClick={a ? () => voir(a.id) : undefined} />
+        <div>
+          <strong>{a ? "@" + a.username : "Compte supprimé"}</strong><br />
+          <small>{sousTitre || a?.full_name || "Discussion privée"}</small>
+        </div>
+        <button onClick={() => ouvrirPrive(g)}>{bouton}</button>
+      </div>
+    );
+  };
   return (
     <div className="page">
+      {recues.length > 0 && <>
+        <h2>Demandes de message <span className="compteur">{recues.length}</span></h2>
+        <p className="indice">Ces élèves veulent t’écrire. Lis leur message, puis accepte, refuse ou bloque.</p>
+        {recues.map((g) => ligne(g, "veut t’envoyer un message", "Voir"))}
+      </>}
       <h2>Messages privés</h2>
-      {prives.length === 0 && <p className="vide">Pour écrire à un ami, ouvre son profil et appuie sur « 💬 Écrire ». Vous devez vous suivre l’un l’autre.</p>}
-      {prives.map((g) => {
-        const a = autres[g.id];
-        return (
-          <div className="carte rang ami" key={g.id}>
-            <Avatar nom={a?.username || "?"} url={a ? photos[a.id] : null} taille="moyen" onClick={a ? () => voir(a.id) : undefined} />
-            <div>
-              <strong>{a ? "@" + a.username : "Compte supprimé"}</strong><br />
-              <small>{a?.full_name || "Discussion privée"}</small>
-            </div>
-            <button onClick={() => ouvrirPrive(g)}>Ouvrir</button>
-          </div>
-        );
-      })}
+      {prives.length === 0 && <p className="vide">Pour écrire à un élève, ouvre son profil et appuie sur « 💬 Écrire ». Si vous ne vous suivez pas tous les deux, ton premier message sera une demande.</p>}
+      {prives.map((g) => ligne(g, g.demande_de ? "⏳ demande envoyée, en attente" : null, "Ouvrir"))}
       <h2>Mes groupes</h2>
       {groupes.length === 0 && <p className="vide">Tu n’as rejoint aucun groupe. Va dans l’onglet Groupes pour en rejoindre un.</p>}
       {groupes.map((g) => (
@@ -810,7 +818,7 @@ function Regles({ retour }) {
           <li>Tu peux supprimer tes publications, commentaires et messages à tout moment.</li>
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
-          <li>Les messages privés ne sont possibles qu’entre amis (vous vous suivez l’un l’autre). Ils ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
+          <li>Tu peux écrire en privé à n’importe quel élève. Si vous ne vous suivez pas tous les deux, ton premier message est une demande : un seul message, en texte, que l’autre peut accepter, refuser ou bloquer. Les messages privés ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
           <li>Tu peux bloquer un élève : il ne pourra plus t’écrire.</li>
         </ul>
         <h3 id="suppression">Supprimer ton compte</h3>
@@ -1014,8 +1022,21 @@ function Chat({ groupe, user, retour, voir }) {
   const [envoi, setEnvoi] = useState(false);
   const fichierRef = useRef(null);
   const bas = useRef(null);
+  const prive = groupe.type === "direct";
+  const [demande, setDemande] = useState(groupe.demande_de || null);
+  const [fermee, setFermee] = useState(false);
+  const [action, setAction] = useState(false);
+
+  async function chargerDemande() {
+    if (!prive) return;
+    const { data, error } = await supabase.from("groups").select("demande_de").eq("id", groupe.id).maybeSingle();
+    if (error) return;
+    if (!data) { setFermee(true); return; }
+    setDemande(data.demande_de || null);
+  }
 
   async function charger() {
+    chargerDemande();
     const { data } = await supabase.from("messages").select("*, profiles(username)").eq("group_id", groupe.id).order("created_at", { ascending: false }).limit(200);
     const liste = (data || []).reverse();
     setMsgs(liste);
@@ -1037,6 +1058,32 @@ function Chat({ groupe, user, retour, voir }) {
     return () => { supabase.removeChannel(canal); };
   }, [groupe.id]);
 
+  // Tant qu'une demande est en attente, on vérifie régulièrement si elle a été acceptée.
+  useEffect(() => {
+    if (!demande) return;
+    const t = setInterval(chargerDemande, 15000);
+    return () => clearInterval(t);
+  }, [demande]);
+
+  async function repondre(accepter) {
+    if (!accepter && !confirm("Refuser cette demande ? La conversation sera effacée.")) return;
+    setAction(true);
+    try {
+      await repondreDemande(groupe.id, accepter);
+      if (accepter) { setDemande(null); charger(); } else retour();
+    } catch (e) { alert(e.message); }
+    setAction(false);
+  }
+  async function bloquerAuteur() {
+    if (!groupe.autreId || !confirm("Bloquer " + groupe.titre + " ? Il ne pourra plus t’écrire.")) return;
+    setAction(true);
+    try {
+      await bloquer(user.id, groupe.autreId);
+      await repondreDemande(groupe.id, false);
+      retour();
+    } catch (e) { alert(e.message); setAction(false); }
+  }
+
   useEffect(() => { bas.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
   async function envoyer(e) {
@@ -1044,7 +1091,8 @@ function Chat({ groupe, user, retour, voir }) {
     const b = texte.trim();
     if (!b) return;
     setTexte("");
-    await supabase.from("messages").insert({ group_id: groupe.id, kind: "texte", body: b });
+    const { error } = await supabase.from("messages").insert({ group_id: groupe.id, kind: "texte", body: b });
+    if (error) { setTexte(b); alert(error.message || "Envoi impossible."); }
     charger();
   }
 
@@ -1128,7 +1176,7 @@ function Chat({ groupe, user, retour, voir }) {
         {groupe.type === "direct" && <small className="prive-indice">🔒 Privé</small>}
       </div>
       <div className="fil">
-        {msgs.length === 0 && <p className="vide">Aucun message. Écris ou envoie un vocal !</p>}
+        {msgs.length === 0 && !fermee && <p className="vide">{demande ? "Aucun message pour l’instant." : "Aucun message. Écris ou envoie un vocal !"}</p>}
         {msgs.map((m) => (
           <div key={m.id} className={"bulle " + (m.user_id === user.id ? "moi" : "autre")}>
             <div className="auteur">{m.user_id === user.id ? (m.profiles?.username || "élève") : <button type="button" className="nom-lien" onClick={() => voir(m.user_id)}>{m.profiles?.username || "élève"}</button>}</div>
@@ -1141,13 +1189,33 @@ function Chat({ groupe, user, retour, voir }) {
         ))}
         <div ref={bas} />
       </div>
-      <form className="barre" onSubmit={envoyer}>
-        <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Écris un message" />
-        <input type="file" ref={fichierRef} onChange={joindre} accept="image/jpeg,image/png,image/webp,application/pdf,.docx" hidden />
-        <button type="button" disabled={envoi} onClick={() => fichierRef.current.click()} aria-label="Joindre un fichier">{envoi ? "…" : "📎"}</button>
-        <button type="button" onClick={enregistrer}>{rec ? "Arrêter" : "🎤"}</button>
-        <button>Envoyer</button>
-      </form>
+      {fermee ? (
+        <div className="carte demande"><p>Cette conversation n’existe plus : la demande a été refusée.</p></div>
+      ) : demande && demande !== user.id ? (
+        <div className="carte demande">
+          <p><strong>{groupe.titre}</strong> veut t’écrire. Il ne pourra pas t’envoyer d’autre message tant que tu n’as pas accepté.</p>
+          <div className="act-mod">
+            <button disabled={action} onClick={() => repondre(true)}>Accepter</button>
+            <button className="lien" disabled={action} onClick={() => repondre(false)}>Refuser</button>
+            <button className="lien danger" disabled={action} onClick={bloquerAuteur}>🚫 Bloquer</button>
+          </div>
+        </div>
+      ) : demande && msgs.some((m) => m.user_id === user.id) ? (
+        <div className="carte demande"><p>⏳ Demande envoyée. Tu pourras continuer la discussion quand {groupe.titre} l’aura acceptée.</p></div>
+      ) : (
+        <>
+          {demande && <p className="indice demande-indice">Vous ne vous suivez pas tous les deux : ton premier message sera une demande. Un seul message, en texte.</p>}
+          <form className="barre" onSubmit={envoyer}>
+            <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder={demande ? "Présente-toi en un message" : "Écris un message"} maxLength={demande ? 500 : undefined} />
+            {!demande && <>
+              <input type="file" ref={fichierRef} onChange={joindre} accept="image/jpeg,image/png,image/webp,application/pdf,.docx" hidden />
+              <button type="button" disabled={envoi} onClick={() => fichierRef.current.click()} aria-label="Joindre un fichier">{envoi ? "…" : "📎"}</button>
+              <button type="button" onClick={enregistrer}>{rec ? "Arrêter" : "🎤"}</button>
+            </>}
+            <button>Envoyer</button>
+          </form>
+        </>
+      )}
     </div>
   );
 }
