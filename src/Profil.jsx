@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
+import { BoutonEcrire } from "./Prives.jsx";
 import { Avatar, urlsAvatars, preparerPhoto } from "./avatar.jsx";
 
 const NIVEAUX = ["Seconde", "Première", "Terminale"];
@@ -49,7 +50,7 @@ export function EnteteProfil({ profil, photo, prof, stats, enLigneMaintenant, ro
   );
 }
 
-export function ProfilEleve({ id, user, retour }) {
+export function ProfilEleve({ id, user, retour, ecrire }) {
   const [profil, setProfil] = useState(undefined);
   const [photo, setPhoto] = useState(null);
   const [stats, setStats] = useState(null);
@@ -58,6 +59,8 @@ export function ProfilEleve({ id, user, retour }) {
   const [suit, setSuit] = useState(false);
   const [posts, setPosts] = useState(null);
   const [msg, setMsg] = useState("");
+  const [meSuit, setMeSuit] = useState(false);
+  const [bloque, setBloque] = useState(false);
 
   useEffect(() => {
     let actif = true;
@@ -67,12 +70,14 @@ export function ProfilEleve({ id, user, retour }) {
       if (error || !p) { setProfil(null); return; }
       setProfil(p);
       if (p.avatar_path) urlsAvatars([p.avatar_path]).then((o) => actif && setPhoto(o[p.avatar_path] || null));
-      const [st, tp, pr, f, ps] = await Promise.all([
+      const [st, tp, pr, f, ps, r, bl] = await Promise.all([
         supabase.rpc("stats_profils", { p_ids: [id] }),
         supabase.from("teacher_profiles").select("statut").eq("user_id", id).eq("statut", "valide").maybeSingle(),
         supabase.from("presence").select("vu_le, visible").eq("user_id", id).maybeSingle(),
         supabase.from("follows").select("followed_id").eq("follower_id", user.id).eq("followed_id", id).maybeSingle(),
         supabase.from("posts").select("id, title, matiere, kind, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(30),
+        supabase.from("follows").select("follower_id").eq("follower_id", id).eq("followed_id", user.id).maybeSingle(),
+        supabase.from("blocks").select("blocked_id").eq("blocker_id", user.id).eq("blocked_id", id).maybeSingle(),
       ]);
       if (!actif) return;
       setStats((st.data || [])[0] || null);
@@ -80,6 +85,8 @@ export function ProfilEleve({ id, user, retour }) {
       setPres(pr.data || null);
       setSuit(!!f.data);
       setPosts(ps.data || []);
+      setMeSuit(!!r.data);
+      setBloque(!!bl.data);
     })();
     return () => { actif = false; };
   }, [id]);
@@ -98,6 +105,17 @@ export function ProfilEleve({ id, user, retour }) {
     }
   }
 
+  async function basculerBlocage() {
+    if (!bloque && !window.confirm("Bloquer @" + profil.username + " ? Vous ne verrez plus vos publications respectives et il ne pourra plus t’écrire.")) return;
+    const avant = bloque;
+    setBloque(!avant);
+    const rep = avant
+      ? await supabase.from("blocks").delete().eq("blocker_id", user.id).eq("blocked_id", id)
+      : await supabase.from("blocks").insert({ blocked_id: id });
+    if (rep.error) { setBloque(avant); setMsg("Action impossible, réessaie."); }
+    else setMsg(avant ? "@" + profil.username + " est débloqué." : "@" + profil.username + " est bloqué.");
+  }
+
   const icone = { photo: "📷", video: "🎬", audio: "🎵" };
 
   return (
@@ -108,8 +126,10 @@ export function ProfilEleve({ id, user, retour }) {
       {profil && (
         <>
           <EnteteProfil profil={profil} photo={photo} prof={prof} stats={stats} enLigneMaintenant={enLigne(pres)}>
-            <button className={"suivre-profil" + (suit ? " suivi" : "")} onClick={basculer}>{suit ? "Suivi ✓" : "Suivre"}</button>
+            {!bloque && <button className={"suivre-profil" + (suit ? " suivi" : "")} onClick={basculer}>{suit ? "Suivi ✓" : "Suivre"}</button>}
+            {!bloque && <BoutonEcrire ami={profil} suit={suit} meSuit={meSuit} ecrire={ecrire} />}
             {msg && <p className="info" role="status">{msg}</p>}
+            <button className="lien bloquer" onClick={basculerBlocage}>{bloque ? "Débloquer" : "🚫 Bloquer"}</button>
           </EnteteProfil>
           <h2>Publications</h2>
           {posts === null && <div className="skel" />}

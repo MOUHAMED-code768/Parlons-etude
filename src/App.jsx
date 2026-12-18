@@ -3,6 +3,7 @@ import { supabase } from "./supabase.js";
 import { Avatar, useAvatars, urlsAvatars } from "./avatar.jsx";
 import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
 import Accueil from "./Accueil.jsx";
+import { BoutonEcrire, SupprimerCompte } from "./Prives.jsx";
 
 const ONGLETS = [
   ["pour-toi", "🏠", "Pour toi"],
@@ -59,6 +60,8 @@ export default function App() {
     setOnglet("profil");
     window.scrollTo(0, 0);
   };
+  // Ouvre une conversation privée depuis un profil : on bascule sur l'onglet Discussions.
+  const ecrire = (g) => { setProfilId(null); setOnglet("discussions"); setGroupe(g); window.scrollTo(0, 0); };
   const chat = groupe ? <Chat groupe={groupe} user={user} retour={() => setGroupe(null)} voir={voir} /> : null;
 
   return (
@@ -70,11 +73,11 @@ export default function App() {
       <main>
         {onglet === "pour-toi" && <Fil user={user} voir={voir} />}
         {onglet === "groupes" && (chat || <Groupes user={user} ouvrir={setGroupe} />)}
-        {onglet === "discussions" && (chat || <Discussions user={user} ouvrir={setGroupe} />)}
+        {onglet === "discussions" && (chat || <Discussions user={user} ouvrir={setGroupe} voir={voir} />)}
         {onglet === "amis" && <Amis user={user} voir={voir} />}
         {onglet === "moi" && <Moi user={user} aller={aller} />}
         {onglet === "notifs" && <Notifs user={user} />}
-        {onglet === "profil" && profilId && <ProfilEleve key={profilId} id={profilId} user={user} retour={() => { setProfilId(null); setOnglet(precedent); }} />}
+        {onglet === "profil" && profilId && <ProfilEleve key={profilId} id={profilId} user={user} ecrire={ecrire} retour={() => { setProfilId(null); setOnglet(precedent); }} />}
         {onglet === "regles" && <Regles retour={() => aller("moi")} />}
         {onglet === "mod" && <Moderation retour={() => aller("moi")} />}
       </main>
@@ -499,7 +502,7 @@ function Groupes({ user, ouvrir }) {
   const [msg, setMsg] = useState("");
 
   async function charger() {
-    const { data: g } = await supabase.from("groups").select("*").order("created_at", { ascending: false });
+    const { data: g } = await supabase.from("groups").select("*").neq("type", "direct").order("created_at", { ascending: false });
     const { data: m } = await supabase.from("group_members").select("group_id").eq("user_id", user.id);
     setListe(g || []);
     setMiens((m || []).map((x) => x.group_id));
@@ -549,19 +552,51 @@ function Groupes({ user, ouvrir }) {
   );
 }
 
-function Discussions({ user, ouvrir }) {
+function Discussions({ user, ouvrir, voir }) {
   const [liste, setListe] = useState(null);
+  const [autres, setAutres] = useState({});
+  const photos = useAvatars(Object.values(autres).map((a) => a.id));
+
   useEffect(() => {
-    supabase.from("group_members").select("groups(*)").eq("user_id", user.id)
-      .then(({ data }) => setListe((data || []).map((x) => x.groups).filter(Boolean)));
+    (async () => {
+      const { data } = await supabase.from("group_members").select("groups(*)").eq("user_id", user.id);
+      const groupes = (data || []).map((x) => x.groups).filter(Boolean);
+      const prives = groupes.filter((g) => g.type === "direct").map((g) => g.id);
+      if (prives.length) {
+        const { data: m } = await supabase.from("group_members").select("group_id, profiles(id, username, full_name)").in("group_id", prives).neq("user_id", user.id);
+        setAutres(Object.fromEntries((m || []).filter((x) => x.profiles).map((x) => [x.group_id, x.profiles])));
+      }
+      setListe(groupes);
+    })();
   }, []);
 
   if (!liste) return <p className="vide">Chargement…</p>;
+  const prives = liste.filter((g) => g.type === "direct");
+  const groupes = liste.filter((g) => g.type !== "direct");
+  const ouvrirPrive = (g) => {
+    const a = autres[g.id];
+    ouvrir({ ...g, titre: a ? "@" + a.username : "Compte supprimé", autreId: a?.id });
+  };
   return (
     <div className="page">
-      <h2>Mes discussions</h2>
-      {liste.length === 0 && <p className="vide">Tu n’as rejoint aucun groupe. Va dans l’onglet Groupes pour en rejoindre un.</p>}
-      {liste.map((g) => (
+      <h2>Messages privés</h2>
+      {prives.length === 0 && <p className="vide">Pour écrire à un ami, ouvre son profil et appuie sur « 💬 Écrire ». Vous devez vous suivre l’un l’autre.</p>}
+      {prives.map((g) => {
+        const a = autres[g.id];
+        return (
+          <div className="carte rang ami" key={g.id}>
+            <Avatar nom={a?.username || "?"} url={a ? photos[a.id] : null} taille="moyen" onClick={a ? () => voir(a.id) : undefined} />
+            <div>
+              <strong>{a ? "@" + a.username : "Compte supprimé"}</strong><br />
+              <small>{a?.full_name || "Discussion privée"}</small>
+            </div>
+            <button onClick={() => ouvrirPrive(g)}>Ouvrir</button>
+          </div>
+        );
+      })}
+      <h2>Mes groupes</h2>
+      {groupes.length === 0 && <p className="vide">Tu n’as rejoint aucun groupe. Va dans l’onglet Groupes pour en rejoindre un.</p>}
+      {groupes.map((g) => (
         <div className="carte rang" key={g.id}>
           <div>
             <strong>{g.name}</strong><br />
@@ -775,7 +810,15 @@ function Regles({ retour }) {
           <li>Tu peux supprimer tes publications, commentaires et messages à tout moment.</li>
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
-          <li>{CONTACT ? "Pour supprimer ton compte ou poser une question : " + CONTACT + "." : "Pour supprimer ton compte ou poser une question, contacte l’équipe de Parlons Études."}</li>
+          <li>Les messages privés ne sont possibles qu’entre amis (vous vous suivez l’un l’autre). Ils ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
+          <li>Tu peux bloquer un élève : il ne pourra plus t’écrire.</li>
+        </ul>
+        <h3 id="suppression">Supprimer ton compte</h3>
+        <ul>
+          <li>Dans l’appli ou sur le site : onglet « Moi », puis « Supprimer mon compte », écris SUPPRIMER et confirme.</li>
+          <li>Sont supprimés définitivement et tout de suite : ton compte, ton profil et ta photo, tes publications, commentaires, j’aime, messages, vocaux et fichiers. Rien n’est conservé.</li>
+          <li>Les groupes que tu as créés restent pour leurs autres membres.</li>
+          <li>{CONTACT ? "Pour une question, ou si tu n’arrives plus à te connecter : " + CONTACT + "." : "Si tu n’arrives plus à te connecter, contacte l’équipe de Parlons Études."}</li>
         </ul>
       </div>
     </div>
@@ -931,6 +974,7 @@ function Moi({ user, aller }) {
       {admin && <button onClick={() => aller("mod")}>🛡️ Modération</button>}
       <button className="lien" onClick={() => aller("regles")}>Règles et confidentialité</button>
       <button className="lien" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
+      <SupprimerCompte user={user} />
     </div>
   );
 }
@@ -1056,7 +1100,10 @@ function Chat({ groupe, user, retour, voir }) {
     <div className="chat">
       <div className="entete">
         <button className="lien" onClick={retour}>← Retour</button>
-        <strong>{groupe.name}</strong>
+        {groupe.autreId
+          ? <button type="button" className="nom-lien" onClick={() => voir(groupe.autreId)}><strong>{groupe.titre}</strong></button>
+          : <strong>{groupe.titre || groupe.name}</strong>}
+        {groupe.type === "direct" && <small className="prive-indice">🔒 Privé</small>}
       </div>
       <div className="fil">
         {msgs.length === 0 && <p className="vide">Aucun message. Écris ou envoie un vocal !</p>}
