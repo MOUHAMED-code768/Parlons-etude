@@ -41,6 +41,28 @@ des compteurs, des courbes qui se tracent et des sous-titres. Pas de formule : o
   `aligner.py` (Whisper) cale alors chaque phrase sur l'enregistrement. Exemple : `histoires/2026-12-19-cheikh-anta-diop.cjs`.
 - `./generer-histoires.sh outils/videos/histoires/AAAA-MM-JJ.cjs [slug…]` puis `apercu.sh` et `publier.cjs` comme pour les fiches.
 
+## Portraits « récit illustré » (une personnalité tous les 3 jours)
+Récit illustré d'une personnalité (~1 min 30) : décors dessinés, halo doré, titre doré, révélation du nom, sous-titres mot à mot.
+Modèle complet : `histoires/2026-12-19-cheikh-anta-diop-illustre.cjs`. Briques : `illus.cjs` (ciels, personnages `perso()`,
+lieux, objets, cartes d'Afrique) ; moteur : `illustre.cjs`.
+
+Procédure :
+1. `git checkout main && git pull`, puis `node outils/videos/catalogue.cjs` : ne jamais refaire une personnalité déjà traitée.
+2. Choisir une personnalité qui parle aux élèves d'Afrique de l'Ouest (Sénégal d'abord, puis Afrique, puis monde) :
+   scientifiques, écrivains, résistants, artistes, sportifs, entrepreneurs. Varier d'une fois à l'autre.
+   Éviter les personnalités politiques vivantes et les sujets qui divisent.
+3. Script ~200–230 mots, style récit : accroche choc (1 phrase), lieu + date, enfance, obstacle, révélation du nom
+   (« Il s'appelle … »), réussite, héritage, phrase finale qui revient au début. Phrases très courtes.
+   Faits **exacts et prudents** : dates et lieux sûrs seulement ; si un point est discuté, le dire (« selon ses biographes »).
+4. Écrire `histoires/AAAA-MM-JJ-<nom>.cjs` sur le modèle : une scène par moment, décors variés, `voix: "voix-externes/<slug>.ogg"`.
+   Phrases écrites comme elles se prononcent ; *mot* = mot en jaune dans les sous-titres.
+5. `./outils/videos/generer-illustre.sh outils/videos/histoires/AAAA-MM-JJ-<nom>.cjs <slug>` (voix Piper si aucun
+   enregistrement n'est fourni ; une voix Fish Audio déposée dans `voix-externes/<slug>.ogg` est utilisée à la place).
+   Regarder `travail/apercu-<slug>.png` et quelques images (personnage coupé, texte qui déborde → corriger et refaire).
+6. Commit sur `main`, push, attendre que `https://www.parlonsetude.com/videos/<slug>.mp4` réponde en `video/mp4`,
+   puis exécuter sur Supabase le SQL de `node outils/videos/publier.cjs outils/videos/histoires/AAAA-MM-JJ-<nom>.cjs`.
+7. Donner en fin de session : le lien de la vidéo, une légende TikTok (2 phrases + 5 hashtags) à copier.
+
 ## Poids
 ~1,5 Mo par vidéo, soit ~7,5 Mo par jour (~225 Mo par mois) dans le dépôt. Au-delà de quelques mois, il faudra
 déplacer les vidéos vers un stockage dédié (Supabase Storage ou autre).
