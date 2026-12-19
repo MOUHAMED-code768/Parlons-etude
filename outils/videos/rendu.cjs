@@ -10,7 +10,8 @@ const FPS = 30, slug = process.argv[2];
     '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-shortest', require('path').join(__dirname, '../../public/videos', slug + '.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = Math.round(duree * FPS);
   for (let i = 0; i < n; i++) {
-    await p.evaluate((t) => window.rendre(t), i / FPS);
+    // rendre puis attendre deux images d'affichage : sinon de grands calques peuvent sortir à moitié dessinés
+    await p.evaluate((t) => { window.rendre(t); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, i / FPS);
     const img = await p.screenshot({ type: 'jpeg', quality: 90, scale: 'css' });
     if (!ff.stdin.write(img)) await new Promise((r) => ff.stdin.once('drain', r));
   }

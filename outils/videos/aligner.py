@@ -2,6 +2,7 @@
 #   python3 aligner.py <voix.(wav|ogg)> <phrases.json> <sortie.json>
 # phrases.json : ["phrase 1", "phrase 2", ...] (texte exact du script)
 # sortie.json  : [{"i": début, "o": fin}, ...] en secondes, une entrée par phrase.
+# sortie.mots.json : pour chaque phrase, [{"m": mot tel qu'écrit, "i": début}] (sous-titres mot à mot).
 # Whisper (modèle small) donne l'heure de chaque mot ; on aligne ses mots sur ceux du script (difflib),
 # donc les noms propres mal transcrits ne gênent pas.
 import sys, json, re, unicodedata, difflib, whisper
@@ -35,4 +36,20 @@ for k in range(len(phrases)):
 for k in range(1, len(sortie)):  # jamais de chevauchement
     sortie[k]["i"] = max(sortie[k]["i"], sortie[k - 1]["o"])
 json.dump(sortie, open(fsortie, "w"))
+# Heure de chaque mot affiché (mot = morceau entre espaces, ponctuation comprise) ; mots non reconnus : interpolés
+pos = 0; mots = []
+for k, p in enumerate(phrases):
+    liste = []
+    for tok in p.split():
+        n = [norm(x) for m in re.findall(r"[\w']+", tok) for x in m.split("'") if norm(x)]
+        h = next((heure[pos + j] for j in range(len(n)) if heure[pos + j]), None)
+        liste.append({"m": tok, "i": round(h[0], 2) if h else None}); pos += len(n)
+    a, b = sortie[k]["i"], sortie[k]["o"]
+    for j, x in enumerate(liste):  # interpolation linéaire pour les trous
+        if x["i"] is None:
+            av = next((liste[q]["i"] for q in range(j - 1, -1, -1) if liste[q]["i"] is not None), a)
+            ap = next((liste[q]["i"] for q in range(j + 1, len(liste)) if liste[q]["i"] is not None), b)
+            x["i"] = round(av + (ap - av) * 0.5, 2)
+    liste[0]["i"] = min(liste[0]["i"], a); mots.append(liste)
+json.dump(mots, open(fsortie.replace(".json", ".mots.json"), "w"), ensure_ascii=False)
 couverts = sum(1 for h in heure if h); print(f"{couverts}/{len(heure)} mots calés, {len(phrases)} phrases")
