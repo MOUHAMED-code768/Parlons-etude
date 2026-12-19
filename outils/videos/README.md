@@ -30,6 +30,14 @@ Chaque jour, 5 nouvelles vidéos (~1 min, format vertical 720×1280) sont géné
    `https://www.parlonsetude.com/videos/<slug>.mp4` réponde (code 200 ou 206).
 6. Exécuter sur Supabase le SQL donné par `node outils/videos/publier.cjs outils/videos/sujets/AAAA-MM-JJ.cjs`.
 
+## Vidéos « histoire » (méthode, motivation)
+Autre format : une idée racontée par une voix, avec des pictogrammes lumineux sur fond nuit (élèves, bureau, projecteur),
+des compteurs, des courbes qui se tracent et des sous-titres. Pas de formule : on raconte une histoire courte
+(deux élèves, deux méthodes) qui mène à une leçon. Ambiance musicale grave (`ambiance: "sombre"` dans `mix.py`).
+- `histoires/AAAA-MM-JJ.cjs` : les histoires (voir `histoires/2026-12-19.cjs`), `pictos.cjs` : les pictogrammes.
+- `histoire.cjs` : construit la page animée et le minutage (format décrit en tête du fichier).
+- `./generer-histoires.sh outils/videos/histoires/AAAA-MM-JJ.cjs [slug…]` puis `apercu.sh` et `publier.cjs` comme pour les fiches.
+
 ## Poids
 ~1,5 Mo par vidéo, soit ~7,5 Mo par jour (~225 Mo par mois) dans le dépôt. Au-delà de quelques mois, il faudra
 déplacer les vidéos vers un stockage dédié (Supabase Storage ou autre).
