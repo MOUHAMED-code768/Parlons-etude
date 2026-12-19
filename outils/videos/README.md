@@ -36,6 +36,9 @@ des compteurs, des courbes qui se tracent et des sous-titres. Pas de formule : o
 (deux élèves, deux méthodes) qui mène à une leçon. Ambiance musicale grave (`ambiance: "sombre"` dans `mix.py`).
 - `histoires/AAAA-MM-JJ.cjs` : les histoires (voir `histoires/2026-12-19.cjs`), `pictos.cjs` : les pictogrammes.
 - `histoire.cjs` : construit la page animée et le minutage (format décrit en tête du fichier).
+- Voix enregistrée ailleurs (ex. Fish Audio) : déposer l'audio dans `voix-externes/<nom>.ogg` et ajouter
+  `voix: "voix-externes/<nom>.ogg"` à l'histoire ; ses phrases doivent être exactement le script lu.
+  `aligner.py` (Whisper) cale alors chaque phrase sur l'enregistrement. Exemple : `histoires/2026-12-19-cheikh-anta-diop.cjs`.
 - `./generer-histoires.sh outils/videos/histoires/AAAA-MM-JJ.cjs [slug…]` puis `apercu.sh` et `publier.cjs` comme pour les fiches.
 
 ## Poids

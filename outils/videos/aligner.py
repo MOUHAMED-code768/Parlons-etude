@@ -1,0 +1,38 @@
+# Cale les phrases d'un script sur une voix enregistrée (voix externe, ex. Fish Audio).
+#   python3 aligner.py <voix.(wav|ogg)> <phrases.json> <sortie.json>
+# phrases.json : ["phrase 1", "phrase 2", ...] (texte exact du script)
+# sortie.json  : [{"i": début, "o": fin}, ...] en secondes, une entrée par phrase.
+# Whisper (modèle small) donne l'heure de chaque mot ; on aligne ses mots sur ceux du script (difflib),
+# donc les noms propres mal transcrits ne gênent pas.
+import sys, json, re, unicodedata, difflib, whisper
+
+def norm(m):
+    m = unicodedata.normalize("NFD", m.lower())
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in m if unicodedata.category(c) != "Mn"))
+
+audio, fphrases, fsortie = sys.argv[1:4]
+phrases = json.load(open(fphrases))
+r = whisper.load_model("small").transcribe(audio, language="fr", word_timestamps=True, fp16=False)
+mots_w = [(norm(w["word"]), w["start"], w["end"]) for s in r["segments"] for w in s["words"]]
+mots_w = [m for m in mots_w if m[0]]
+mots_s = []  # (mot normalisé, n° de phrase)
+for k, p in enumerate(phrases):
+    for m in re.findall(r"[\w']+", p):
+        for x in m.split("'"):
+            if norm(x): mots_s.append((norm(x), k))
+mw = mots_w  # Whisper écrit les nombres en chiffres, comme le script
+sm = difflib.SequenceMatcher(None, [m for m, _ in mots_s], [m for m, _, _ in mw], autojunk=False)
+heure = [None] * len(mots_s)
+for bloc in sm.get_matching_blocks():
+    for j in range(bloc.size): heure[bloc.a + j] = mw[bloc.b + j][1:]
+sortie = []
+for k in range(len(phrases)):
+    h = [heure[i] for i, (_, kk) in enumerate(mots_s) if kk == k and heure[i]]
+    if not h: raise SystemExit(f"phrase {k} introuvable dans la voix : {phrases[k]}")
+    idx = [i for i, (_, kk) in enumerate(mots_s) if kk == k]
+    avant = next(n for n, i in enumerate(idx) if heure[i])  # mots du début non reconnus (noms propres…)
+    sortie.append({"i": round(max(h[0][0] - 0.35 * avant, 0), 2), "o": round(h[-1][1], 2)})
+for k in range(1, len(sortie)):  # jamais de chevauchement
+    sortie[k]["i"] = max(sortie[k]["i"], sortie[k - 1]["o"])
+json.dump(sortie, open(fsortie, "w"))
+couverts = sum(1 for h in heure if h); print(f"{couverts}/{len(heure)} mots calés, {len(phrases)} phrases")

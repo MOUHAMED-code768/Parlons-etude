@@ -2,6 +2,11 @@
 // des courbes qui se tracent et des sous-titres. Même chaîne que les fiches : textes → tts.py → mix.py → rendu.cjs.
 //   node histoire.cjs textes <fichier>        → textes.json (phrases à faire lire)
 //   node histoire.cjs <fichier> <slug>        → <slug>.html + <slug>.json (dossier courant = travail/)
+//   node histoire.cjs phrases <fichier> <slug> → <slug>.phrases.json (pour aligner.py, voix externe)
+//
+// Voix externe (enregistrée ailleurs, ex. Fish Audio) : mettre voix: "voix-externes/<nom>.ogg" dans l'histoire,
+// puis python3 ../aligner.py <voix> <slug>.phrases.json <slug>.temps.json avant de construire (voir generer-histoires.sh).
+// Le texte des phrases doit être exactement le script lu par la voix.
 //
 // Une histoire = { slug, post, plans: [ { dit: [phrase | {dit, st}], el: [élément...] } ] }
 //   phrase : texte lu (écrit comme il se prononce) ; st : sous-titre affiché si différent (chiffres, <b>mot</b>).
@@ -16,28 +21,38 @@ const BRICO = (() => { try { return require.resolve("@fontsource-variable/bricol
 const [, , a1, a2, a3] = process.argv;
 if (a1 === "textes") {
   const H = require(path.resolve(a2)), o = {};
-  for (const h of H) o[h.slug] = [...h.plans.flatMap((p) => p.dit.map(lu)), FIN.dit];
+  for (const h of H.filter((x) => !x.voix)) o[h.slug] = [...h.plans.flatMap((p) => p.dit.map(lu)), FIN.dit];
   fs.writeFileSync("textes.json", JSON.stringify(o, null, 1)); console.log("textes.json écrit"); process.exit(0);
 }
+if (a1 === "phrases") {
+  const h = require(path.resolve(a2)).find((x) => x.slug === a3);
+  fs.writeFileSync(a3 + ".phrases.json", JSON.stringify(h.plans.flatMap((p) => p.dit.map(lu)), null, 1)); console.log(a3 + ".phrases.json écrit"); process.exit(0);
+}
 const h = require(path.resolve(a1)).find((x) => x.slug === a2); if (!h) throw new Error("histoire inconnue " + a2);
-const D = JSON.parse(fs.readFileSync("durees.json", "utf8"));
+const D = h.voix ? {} : JSON.parse(fs.readFileSync("durees.json", "utf8"));
 const duree = (t) => { if (!D[t]) throw new Error("pas de voix pour : " + t); return D[t].d; };
 function lu(x) { return typeof x === "string" ? x : x.dit; }
 const rnd = (x) => Math.round(x * 100) / 100;
 
 const voix = [], pops = [], plans = [], soustitres = [];
 let T = 0.4;
-for (const p of [...h.plans, finPlan()]) {
+const ext = !!h.voix, DEC = 0.4, temps = ext ? JSON.parse(fs.readFileSync(h.slug + ".temps.json", "utf8")) : null;
+if (ext) voix.push({ t: DEC, f: path.resolve(__dirname, h.voix) });
+let g = 0;
+for (const p of [...h.plans, finPlan(ext)]) {
   const S = T, debut = [];
   let t = S + 0.25;
   for (const x of p.dit) {
-    debut.push(t); voix.push({ t, f: D[lu(x)].f });
-    const d = duree(lu(x));
+    let d;
+    if (ext) { t = Math.max(t, DEC + temps[g].i); d = temps[g].o - temps[g].i; g++; }
+    else { voix.push({ t, f: D[lu(x)].f }); d = duree(lu(x)); }
+    debut.push(t);
     soustitres.push({ i: t, o: t + d + 0.3, h: typeof x === "string" ? x : x.st || x.dit });
     t += d + (p.pause ?? 0.35);
   }
-  const o = t + (p.attente ?? 0.5);
-  const quand = (q = 0, d = 0) => (q >= debut.length ? o : debut[q]) + d;
+  let o = t + (p.attente ?? 0.5);
+  if (ext && g < temps.length && p.dit.length) o = Math.max(Math.min(o, DEC + temps[g].i - 0.25), debut[debut.length - 1] + 0.5);
+  const quand = (q = 0, d = 0) => (!debut.length ? S + 0.25 : q >= debut.length ? o : debut[q]) + d;
   const els = (p.el || []).map((e) => {
     const i = quand(e.p, e.d); if (e.anim !== "fondu" && !e.sansSon) pops.push(i);
     const st = [`left:${e.x}px`, `top:${e.y}px`, e.l ? `width:${e.l}px` : "", e.z ? `z-index:${e.z}` : ""].join(";");
@@ -49,12 +64,13 @@ for (const p of [...h.plans, finPlan()]) {
   plans.push({ i: S, o, h: els.join("\n") });
   T = o;
 }
+for (let k = 0; k + 1 < soustitres.length; k++) soustitres[k].o = Math.min(soustitres[k].o, soustitres[k + 1].i);
 const DUREE = rnd(T + 0.6);
 fs.writeFileSync(h.slug + ".json", JSON.stringify({ duree: DUREE, voix, pops: [...new Set(pops.map(rnd))].sort((x, y) => x - y), ambiance: h.ambiance || "sombre" }));
 
-function finPlan() {
+function finPlan(ext) {
   const logo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect x='8' y='66' width='70' height='40' rx='6' fill='%233b5bfd'/%3E%3Crect x='14' y='72' width='58' height='28' rx='3' fill='%23eaf0ff'/%3E%3Crect x='40' y='72' width='3' height='28' fill='%236a8bff'/%3E%3Cg transform='rotate(35 88 40)'%3E%3Crect x='80' y='6' width='16' height='62' rx='3' fill='%23ffc83d'/%3E%3Crect x='80' y='6' width='16' height='10' rx='3' fill='%23ff6b8a'/%3E%3Cpolygon points='80,68 96,68 88,88' fill='%23f5d6a8'/%3E%3Cpolygon points='85,80 91,80 88,88' fill='%23222'/%3E%3C/g%3E%3Cpolygon points='30,8 34,18 45,19 37,26 39,37 30,31 21,37 23,26 15,19 26,18' fill='%23ffc83d'/%3E%3C/svg%3E";
-  return { dit: [{ dit: FIN.dit, st: "Enregistre 🔖 et partage à ta classe !" }], attente: 1.2, el: [
+  return { dit: ext ? [] : [{ dit: FIN.dit, st: "Enregistre 🔖 et partage à ta classe !" }], attente: ext ? 3.4 : 1.2, el: [
     { h: `<img src="${logo}" style="width:100%">`, x: 540, y: 640, l: 240, anim: "pop" },
     { h: `Parlons <b>Études</b>`, x: 540, y: 860, cls: "marque", anim: "monte", d: 0.3 },
     { h: `parlonsetude.com`, x: 540, y: 1000, cls: "site", anim: "pop", d: 0.7 },
