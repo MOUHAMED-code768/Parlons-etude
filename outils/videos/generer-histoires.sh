@@ -8,6 +8,7 @@ cd "$ICI"
 [ -d node_modules/katex ] || npm install --silent --no-audit --no-fund
 [ -d ../../node_modules/@fontsource-variable/inter ] || (cd ../.. && npm install --silent --no-audit --no-fund)
 python3 -c "import sherpa_onnx, soundfile, scipy" 2>/dev/null || pip install -q -r requirements.txt
+grep -q "voix:" "$FICHIER" && { python3 -c "import whisper" 2>/dev/null || pip install -q openai-whisper; }
 command -v ffmpeg >/dev/null || (apt-get install -y -qq ffmpeg >/dev/null)
 mkdir -p travail/voix ../../public/videos
 if [ ! -d travail/voix/vits-piper-fr_FR-siwis-medium ]; then
@@ -18,6 +19,12 @@ cd travail
 node ../histoire.cjs textes "$FICHIER"
 python3 ../tts.py
 for s in $SLUGS; do
+  # Voix externe (champ voix) : caler les phrases du script sur l'enregistrement
+  V=$(node -e 'const h=require(process.argv[1]).find(x=>x.slug===process.argv[2]);console.log(h.voix||"")' "$FICHIER" "$s")
+  if [ -n "$V" ]; then
+    node ../histoire.cjs phrases "$FICHIER" "$s"
+    python3 ../aligner.py "../$V" "$s.phrases.json" "$s.temps.json"
+  fi
   node ../histoire.cjs "$FICHIER" "$s"
   python3 ../mix.py "$s"
   node ../rendu.cjs "$s"
