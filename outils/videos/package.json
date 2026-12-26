@@ -3,6 +3,7 @@
   "private": true,
   "description": "Générateur des vidéos éducatives (voir README.md)",
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
     "@fontsource/cinzel": "^5.3.1",
     "@fontsource/montserrat": "^5.3.1",
     "katex": "^0.16.47"

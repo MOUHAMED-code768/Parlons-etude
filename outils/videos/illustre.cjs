@@ -65,7 +65,8 @@ const htmlSous = sous.map((s, k) => {
   const o = Math.min(s.fin || Infinity, k + 1 < sous.length ? sous[k + 1].i : Infinity, s.i + 3.2);
   let cle = s.mots.findIndex((m) => m.m.includes("*"));
   if (cle < 0) { let best = -1, L = 4; s.mots.forEach((m, j) => { const w = nu(m.m).replace(/[^\p{L}\d]/gu, ""); if (w.length > L && !VIDES.has(w.toLowerCase())) { L = w.length; best = j; } }); cle = best; }
-  const txt = s.mots.map((m, j) => j === cle ? `<b>${nu(m.m)}</b>` : nu(m.m)).join(" ");
+  const coul = ["v", "j", "r"][k % 3];
+  const txt = s.mots.map((m, j) => j === cle ? `<b class="${coul}">${nu(m.m)}</b>` : nu(m.m)).join(" ");
   return `<div class="st" data-in="${rnd(s.i)}" data-out="${rnd(o)}">${txt}</div>`;
 }).join("\n");
 fs.writeFileSync(h.slug + ".json", JSON.stringify({ duree: DUREE, voix: [{ t: DEC, f: path.resolve(__dirname, h.voix) }], pops: [...new Set(pops.map(rnd))].sort((a, b) => a - b), ambiance: h.ambiance || "sombre" }));
@@ -75,13 +76,14 @@ function finCarte() {
   return [`<div class="el plein" style="inset:0;--tx:0;--ty:0" data-in="0" data-anim="aucune" data-op="1">${I.plein(I.ciel("nuit") + I.bokeh(22, 11) + I.vignette())}</div>`,
     `<div class="el centre" style="left:540px;top:820px" data-in="${rnd(T + 0.2)}" data-anim="pop" data-op="1"><div class="marque">Parlons <b>Études</b></div></div>`,
     `<div class="el centre" style="left:540px;top:960px" data-in="${rnd(T + 0.6)}" data-anim="pop" data-op="1"><div class="site">parlonsetude.com</div></div>`,
-    `<div class="el centre" style="left:540px;top:1090px" data-in="${rnd(T + 1)}" data-anim="monte" data-op="1"><div class="appel">Abonne-toi pour d'autres histoires</div></div>`].join("");
+    `<div class="el centre" style="left:540px;top:1090px" data-in="${rnd(T + 1)}" data-anim="monte" data-op="1"><div class="appel">${h.style === "serie" ? "Abonne-toi pour la suite !" : "Abonne-toi pour d'autres histoires"}</div></div>`].join("");
 }
 
 const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>
 @font-face{font-family:Cinzel;font-weight:700;src:url("${F("@fontsource/cinzel/files/cinzel-latin-700-normal.woff2")}") format("woff2")}
 @font-face{font-family:Cinzel;font-weight:900;src:url("${F("@fontsource/cinzel/files/cinzel-latin-900-normal.woff2")}") format("woff2")}
 @font-face{font-family:Montserrat;font-weight:900;src:url("${F("@fontsource/montserrat/files/montserrat-latin-900-normal.woff2")}") format("woff2")}
+@font-face{font-family:Bebas;font-weight:400;src:url("${F("@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2")}") format("woff2")}
 @font-face{font-family:Inter;font-weight:100 900;src:url("${F("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")}") format("woff2")}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
@@ -100,12 +102,26 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 .st{position:absolute;left:50px;right:50px;top:1010px;text-align:center;font:900 80px/1.05 Montserrat;text-transform:uppercase;color:#fff;
   -webkit-text-stroke:12px #000;paint-order:stroke fill;letter-spacing:1px}
 .st b{color:#ffc83d}
+/* Style « série » (épisodes, sous-titres en haut, contours dessin animé) */
+body.serie .st{top:250px;font:400 118px/1 Bebas;letter-spacing:2px;-webkit-text-stroke:14px #0c0a12}
+body.serie .st b{display:inline-block;padding:0 4px;background:linear-gradient(90deg,#00853f 0 33%,#fdef42 33% 66%,#e31b23 66%) bottom/100% 12px no-repeat;padding-bottom:14px}
+body.serie .st b.v{color:#2fd37a}body.serie .st b.j{color:#ffd23f}body.serie .st b.r{color:#ff4b3e}
+body.serie .el.centre:not(.sansContour)>svg,body.serie .el.bas:not(.sansContour)>svg{filter:drop-shadow(4px 0 0 #120e18) drop-shadow(-4px 0 0 #120e18) drop-shadow(0 4px 0 #120e18) drop-shadow(0 -4px 0 #120e18)}
+body.serie .titre{font:400 92px/1.02 Bebas;letter-spacing:2px;color:#fff;text-shadow:0 5px 0 #120e18,0 8px 18px rgba(0,0,0,.8)}
+.serie-nom{font:400 104px/1 Bebas;color:#fff;text-align:center;letter-spacing:3px;white-space:nowrap;-webkit-text-stroke:10px #120e18;paint-order:stroke fill}
+.serie-nom b{color:#ffd23f}
+.episode{font:400 72px Bebas;color:#120e18;background:#ffd23f;padding:6px 36px;border-radius:14px;letter-spacing:3px;white-space:nowrap}
+.citation{font:400 120px/1.02 Bebas;color:#fff;text-align:center;width:960px;-webkit-text-stroke:12px #120e18;paint-order:stroke fill}
+.citation b{color:#ff4b3e}
+.bulle{display:flex;align-items:center;gap:22px;background:#fff;border-radius:40px;padding:22px 40px;font:800 50px Inter;color:#1d1d2b;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.bulle i{width:70px;height:70px;border-radius:50%;background:#2e6fe0;display:inline-block}
+.horloge{font:400 260px Bebas;color:#ff3b2e;background:#1a0d0d;border:14px solid #3a3a44;border-radius:30px;padding:0 50px;letter-spacing:12px;text-shadow:0 0 30px rgba(255,60,40,.8);white-space:nowrap}
 .marque{font:900 96px Cinzel;color:#fff;white-space:nowrap}.marque b{color:#ffc83d}
 .site{font:900 56px Montserrat;color:#1b1400;background:#ffc83d;padding:16px 44px;border-radius:999px;white-space:nowrap}
 .appel{font:900 40px Montserrat;color:#e8e8f0;white-space:nowrap}
 .filigrane{position:absolute;bottom:120px;left:0;right:0;text-align:center;font:900 30px Montserrat;color:rgba(255,255,255,.55);letter-spacing:2px}
 .filigrane b{color:rgba(255,200,61,.8)}
-</style></head><body>
+</style></head><body class="${h.style || ""}">
 ${plans.join("\n")}
 ${titres.join("\n")}
 ${htmlSous}
