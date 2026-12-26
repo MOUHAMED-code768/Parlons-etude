@@ -37,7 +37,7 @@ module.exports = [
         fond: [fond(I.ciel("couchant"), I.soleil(540, 1150, 110)), ray(540, 1150, 2800, 2), { h: rizieres, plein: true }, { h: I.kase(), x: 160, y: 1240, l: 260, ancre: "bas", anim: "aucune" }, bok(3), vig],
         el: [P(ALINE, 360, 1520, 230, { anim: "marche", dx: -260, halo: true }), ...[0, 1, 2].map((k) => P(COLON, 720 + k * 120, 1460 - k * 20, 190, { d: 0.6 + k * 0.15 }))] },
       { zoom: [1.04, 1], origine: "50% 50%",
-        dit: ["Les héros du *Sénégal*.", "Épisode 1."],
+        dit: ["Les héros de l'*Afrique*.", "Épisode 1."],
         fond: [fond(I.ciel("sombre")), ray(540, 1100, 3000, 6, "#ff6b5e", 0.18), bok(5, "#ffd0c0"), vig],
         el: [obj(I.carteAfrique(Object.keys(I.CARTES.afrique)), 540, 1080, 900, { anim: "fondu", op: 0.9, cls: "sansContour" }), P({ ...ALINE, ombre: true }, 540, 1520, 300, { halo: true, d: 0.2 }),
           txt("LES HÉROS<br>DE L'<b>AFRIQUE</b>", "serie-nom", 540, 560, { d: 0.1 }), txt("ÉPISODE 1", "episode", 540, 1640, { p: 1 })] },
