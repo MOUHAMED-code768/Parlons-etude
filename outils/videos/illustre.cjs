@@ -106,7 +106,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 body.serie .st{top:250px;font:400 118px/1 Bebas;letter-spacing:2px;-webkit-text-stroke:14px #0c0a12}
 body.serie .st b{display:inline-block;padding:0 4px;background:linear-gradient(90deg,#00853f 0 33%,#fdef42 33% 66%,#e31b23 66%) bottom/100% 12px no-repeat;padding-bottom:14px}
 body.serie .st b.v{color:#2fd37a}body.serie .st b.j{color:#ffd23f}body.serie .st b.r{color:#ff4b3e}
-body.serie .el.centre:not(.sansContour)>svg,body.serie .el.bas:not(.sansContour)>svg{filter:drop-shadow(4px 0 0 #120e18) drop-shadow(-4px 0 0 #120e18) drop-shadow(0 4px 0 #120e18) drop-shadow(0 -4px 0 #120e18)}
+body.serie .el.centre:not(.sansContour)>svg :is(path,rect,circle,ellipse):not([stroke]):not([opacity]),body.serie .el.bas:not(.sansContour)>svg :is(path,rect,circle,ellipse):not([stroke]):not([opacity]){stroke:#120e18;stroke-width:4px;stroke-linejoin:round}
 body.serie .titre{font:400 92px/1.02 Bebas;letter-spacing:2px;color:#fff;text-shadow:0 5px 0 #120e18,0 8px 18px rgba(0,0,0,.8)}
 .serie-nom{font:400 104px/1 Bebas;color:#fff;text-align:center;letter-spacing:3px;white-space:nowrap;-webkit-text-stroke:10px #120e18;paint-order:stroke fill}
 .serie-nom b{color:#ffd23f}
