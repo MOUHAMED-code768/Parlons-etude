@@ -583,3 +583,17 @@ body:has(.tt){overflow:hidden;overscroll-behavior:none}
 .jour span{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--gris)}
 .jour span::first-letter{text-transform:uppercase}
 .app .barre button[type="button"]{min-width:44px;min-height:44px}
+
+/* Non lus et notifications */
+.pastille{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:#d92d4b;color:#fff;font-size:.72rem;font-weight:800;line-height:1}
+.app nav button{position:relative}
+nav .pastille{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+.app button.notif{display:flex;width:100%;text-align:left;font-weight:500;font-size:1rem;color:var(--texte);background:var(--surface);border:1px solid var(--ligne);border-radius:18px;box-shadow:none}
+.app button.notif.neuf{border-color:var(--or);background:var(--surface2)}
+.carte.push{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+.carte.push p{font-size:.88rem}
+.carte.push button{flex:none}
+.pub-media{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:14px;margin:10px 0;background:#000}
+audio.pub-media{background:none}
+.pub-texte{white-space:pre-wrap;color:inherit}
+.acc-section .acc-matieres+.acc-bouton{margin-top:22px}

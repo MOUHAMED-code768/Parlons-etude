@@ -6,6 +6,7 @@ import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
 import Accueil from "./Accueil.jsx";
 import { BoutonEcrire, SupprimerCompte, repondreDemande, bloquer } from "./Prives.jsx";
 import { Vocal } from "./Vocal.jsx";
+import { ReglagePush, rafraichirPush, couperPush } from "./Push.jsx";
 import Appels, { BoutonsAppel } from "./Appels.jsx";
 
 const ONGLETS = [
@@ -66,6 +67,36 @@ export default function App() {
     return () => clearInterval(t);
   }, [session?.user?.id]);
 
+  // Messages non lus : { id du groupe: { nb, dernier } }
+  const [nonLus, setNonLus] = useState({});
+  const [publication, setPublication] = useState(null);
+  const uid = session?.user?.id;
+  async function compterNonLus() {
+    if (document.visibilityState === "hidden") return;
+    const { data, error } = await supabase.rpc("non_lus");
+    if (!error) setNonLus(Object.fromEntries((data || []).map((x) => [x.group_id, x])));
+  }
+  useEffect(() => {
+    if (!uid) return;
+    setNonLus({});
+    compterNonLus();
+    rafraichirPush();
+    const t = setInterval(compterNonLus, 20000);
+    document.addEventListener("visibilitychange", compterNonLus);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", compterNonLus); };
+  }, [uid]);
+
+  // Notification touchée : « discussion.<id> », « profil.<id> », « publication.<id> », « appel » ou « notifs ».
+  const suivreLien = useRef(null);
+  useEffect(() => {
+    if (!uid) return;
+    const lien = new URLSearchParams(window.location.search).get("ouvrir");
+    if (lien) { window.history.replaceState(null, "", window.location.pathname); suivreLien.current?.(lien); }
+    const recu = (e) => { if (typeof e.data?.ouvrir === "string") suivreLien.current?.(e.data.ouvrir); };
+    navigator.serviceWorker?.addEventListener("message", recu);
+    return () => navigator.serviceWorker?.removeEventListener("message", recu);
+  }, [uid]);
+
   if (session === undefined) return <p className="vide">Chargement…</p>;
   if (!session) return <Auth />;
   if (recup) return <NouveauMdp fin={() => setRecup(false)} />;
@@ -81,7 +112,19 @@ export default function App() {
   };
   // Ouvre une conversation privée depuis un profil : on bascule sur l'onglet Discussions.
   const ecrire = (g) => { setProfilId(null); setOnglet("discussions"); setGroupe(g); window.scrollTo(0, 0); };
-  const chat = groupe ? <Chat groupe={groupe} user={user} retour={() => setGroupe(null)} voir={voir} /> : null;
+  suivreLien.current = async (lien) => {
+    const [type, id] = lien.split(".");
+    if (type === "notifs") return aller("notifs");
+    if (!/^[0-9a-f-]{36}$/.test(id || "")) return;
+    if (type === "profil") voir(id);
+    else if (type === "publication") setPublication(id);
+    else if (type === "discussion") {
+      const g = await discussionAvec(user.id, id);
+      if (g) ecrire(g); else voir(id);
+    }
+  };
+  const totalNonLus = Object.values(nonLus).reduce((n, x) => n + x.nb, 0);
+  const chat = groupe ? <Chat key={groupe.id} groupe={groupe} user={user} retour={() => setGroupe(null)} voir={voir} lu={compterNonLus} /> : null;
 
   return (
     <div className="app">
@@ -92,10 +135,10 @@ export default function App() {
       <main>
         {onglet === "pour-toi" && <Fil user={user} voir={voir} cloche={<Cloche user={user} onglet={onglet} ouvrir={() => aller("notifs")} />} />}
         {onglet === "groupes" && (chat || <Groupes user={user} ouvrir={setGroupe} />)}
-        {onglet === "discussions" && (chat || <Discussions user={user} ouvrir={setGroupe} voir={voir} />)}
+        {onglet === "discussions" && (chat || <Discussions user={user} ouvrir={setGroupe} voir={voir} nonLus={nonLus} />)}
         {onglet === "amis" && <Amis user={user} voir={voir} />}
         {onglet === "moi" && <Moi user={user} aller={aller} />}
-        {onglet === "notifs" && <Notifs user={user} />}
+        {onglet === "notifs" && <Notifs user={user} suivre={(l) => suivreLien.current(l)} />}
         {onglet === "profil" && profilId && <ProfilEleve key={profilId} id={profilId} user={user} ecrire={ecrire} retour={() => { setProfilId(null); setOnglet(precedent); }} />}
         {onglet === "regles" && <Regles retour={() => aller("moi")} />}
         {onglet === "mod" && <Moderation retour={() => aller("moi")} />}
@@ -104,9 +147,11 @@ export default function App() {
         {ONGLETS.map(([id, nom]) => (
           <button key={id} className={onglet === id || (onglet === "profil" && precedent === id) ? "on" : ""} onClick={() => aller(id)}>
             <IconeOnglet id={id} />{nom}
+            {id === "discussions" && totalNonLus > 0 && <b className="pastille" aria-label={totalNonLus + " non lus"}>{totalNonLus > 99 ? "99+" : totalNonLus}</b>}
           </button>
         ))}
       </nav>
+      {publication && <Publication id={publication} user={user} voir={(id) => { setPublication(null); voir(id); }} fermer={() => setPublication(null)} />}
       <Appels user={user} />
     </div>
   );
@@ -818,7 +863,7 @@ function Groupes({ user, ouvrir }) {
   );
 }
 
-function Discussions({ user, ouvrir, voir }) {
+function Discussions({ user, ouvrir, voir, nonLus }) {
   const [liste, setListe] = useState(null);
   const [autres, setAutres] = useState({});
   const photos = useAvatars(Object.values(autres).map((a) => a.id));
@@ -837,10 +882,14 @@ function Discussions({ user, ouvrir, voir }) {
   }, []);
 
   if (!liste) return <p className="vide">Chargement…</p>;
-  const directs = liste.filter((g) => g.type === "direct");
+  // La discussion la plus récente d'abord.
+  const date = (g) => nonLus[g.id]?.dernier || g.created_at || "";
+  const triee = [...liste].sort((a, b) => date(b).localeCompare(date(a)));
+  const pastille = (g) => nonLus[g.id]?.nb > 0 && <b className="pastille" aria-label={nonLus[g.id].nb + " non lus"}>{nonLus[g.id].nb > 99 ? "99+" : nonLus[g.id].nb}</b>;
+  const directs = triee.filter((g) => g.type === "direct");
   const recues = directs.filter((g) => g.demande_de && g.demande_de !== user.id);
   const prives = directs.filter((g) => !recues.includes(g));
-  const groupes = liste.filter((g) => g.type !== "direct");
+  const groupes = triee.filter((g) => g.type !== "direct");
   const ouvrirPrive = (g) => {
     const a = autres[g.id];
     ouvrir({ ...g, titre: a ? "@" + a.username : "Compte supprimé", autreId: a?.id });
@@ -851,7 +900,7 @@ function Discussions({ user, ouvrir, voir }) {
       <div className="carte rang ami" key={g.id}>
         <Avatar nom={a?.username || "?"} url={a ? photos[a.id] : null} taille="moyen" onClick={a ? () => voir(a.id) : undefined} />
         <div>
-          <strong>{a ? "@" + a.username : "Compte supprimé"}</strong><br />
+          <strong>{a ? "@" + a.username : "Compte supprimé"}</strong>{pastille(g)}<br />
           <small>{sousTitre || a?.full_name || "Discussion privée"}</small>
         </div>
         <button onClick={() => ouvrirPrive(g)}>{bouton}</button>
@@ -860,6 +909,7 @@ function Discussions({ user, ouvrir, voir }) {
   };
   return (
     <div className="page">
+      <ReglagePush discret />
       {recues.length > 0 && <>
         <h2>Demandes de message <span className="compteur">{recues.length}</span></h2>
         <p className="indice">Ces élèves veulent t’écrire. Lis leur message, puis accepte, refuse ou bloque.</p>
@@ -873,7 +923,7 @@ function Discussions({ user, ouvrir, voir }) {
       {groupes.map((g) => (
         <div className="carte rang" key={g.id}>
           <div>
-            <strong>{g.name}</strong><br />
+            <strong>{g.name}</strong>{pastille(g)}<br />
             <small>{g.type === "public" ? "Public" : "Privé"}</small>
           </div>
           <button onClick={() => ouvrir(g)}>Ouvrir</button>
@@ -1039,7 +1089,58 @@ function Cloche({ user, onglet, ouvrir }) {
   return <button className="cloche" onClick={ouvrir} aria-label="Notifications">🔔{n > 0 && <b>{n > 9 ? "9+" : n}</b>}</button>;
 }
 
-function Notifs({ user }) {
+// Retrouve la conversation privée existante avec un élève (sans en créer).
+async function discussionAvec(moi, autre) {
+  const paire = [moi, autre].sort().join(":");
+  const [{ data: g }, { data: p }] = await Promise.all([
+    supabase.from("groups").select("id, type, name, demande_de").eq("paire", paire).maybeSingle(),
+    supabase.from("profiles").select("username").eq("id", autre).maybeSingle(),
+  ]);
+  return g && p ? { ...g, titre: "@" + p.username, autreId: autre } : null;
+}
+
+// Une seule publication avec ses commentaires (ouverte depuis une notification).
+function Publication({ id, user, voir, fermer }) {
+  const [p, setP] = useState(undefined);
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    let actif = true;
+    setP(undefined); setUrl(null);
+    (async () => {
+      const { data } = await supabase.from("posts").select("*").eq("id", id).maybeSingle();
+      if (!actif) return;
+      setP(data || null);
+      const c = data?.media_path;
+      if (!c) return;
+      if (c.startsWith("/")) return setUrl(c);
+      const { data: s } = await supabase.storage.from("medias").createSignedUrl(c, 3600);
+      if (actif) setUrl(s?.signedUrl || null);
+    })();
+    return () => { actif = false; };
+  }, [id]);
+  return (
+    <Feuille fermer={fermer} titre={p?.title || "Publication"}>
+      {p === undefined && <p>Chargement…</p>}
+      {p === null && <p>Cette publication n’existe plus.</p>}
+      {p && <>
+        {p.body && <p className="pub-texte">{p.body}</p>}
+        {url && p.kind === "photo" && <img className="pub-media" src={url} alt={p.title} />}
+        {url && p.kind === "video" && <video className="pub-media" src={url} controls playsInline />}
+        {url && p.kind === "audio" && <audio className="pub-media" src={url} controls />}
+        <Commentaires post={p} user={user} change={() => {}} voir={voir} />
+      </>}
+    </Feuille>
+  );
+}
+
+// Où mène une notification quand on appuie dessus.
+function lienNotif(x) {
+  if (x.post_id) return "publication." + x.post_id;
+  if (!x.actor_id) return null;
+  return (x.kind === "follow" ? "profil." : "discussion.") + x.actor_id;
+}
+
+function Notifs({ user, suivre }) {
   const [liste, setListe] = useState(null);
   useEffect(() => {
     supabase.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50)
@@ -1052,11 +1153,12 @@ function Notifs({ user }) {
   return (
     <div className="page">
       <h2>Notifications</h2>
+      <ReglagePush />
       {liste.length === 0 && <p className="vide">Rien pour l’instant. Publie une astuce : tu seras prévenu quand on l’aime ou la commente.</p>}
       {liste.map((x) => (
-        <div className={"carte notif" + (x.lu ? "" : " neuf")} key={x.id}>
+        <button type="button" className={"carte notif" + (x.lu ? "" : " neuf")} key={x.id} disabled={!lienNotif(x)} onClick={() => suivre(lienNotif(x))}>
           <span>{x.texte}</span><small>{depuis(x.created_at)}</small>
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -1083,6 +1185,7 @@ function Regles({ retour }) {
           <li>Tes publications sont visibles par tous les élèves connectés. Les messages d’un groupe sont visibles par ses membres.</li>
           <li>Tu peux supprimer tes publications, commentaires et messages à tout moment.</li>
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
+          <li>Si tu actives les notifications, elles passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Le contenu de tes messages privés n’y figure pas. Tu peux les couper à tout moment.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
           <li>Tu peux écrire en privé à n’importe quel élève. Si vous ne vous suivez pas tous les deux, ton premier message est une demande : un seul message, en texte, que l’autre peut accepter, refuser ou bloquer. Les messages privés ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
           <li>Tu peux bloquer un élève : il ne pourra plus t’écrire ni t’appeler.</li>
@@ -1268,10 +1371,11 @@ function Moi({ user, aller }) {
         <input type="checkbox" checked={visible} onChange={basculerPresence} />
         <span>Afficher quand je suis en ligne<small>Si c’est désactivé, personne ne voit si tu es connecté.</small></span>
       </label>
+      <ReglagePush />
       <Dons />
       {admin && <button onClick={() => aller("mod")}>🛡️ Modération</button>}
       <button className="lien" onClick={() => aller("regles")}>Règles et confidentialité</button>
-      <button className="lien" onClick={() => supabase.auth.signOut()}>Se déconnecter</button>
+      <button className="lien" onClick={async () => { await couperPush(); supabase.auth.signOut(); }}>Se déconnecter</button>
       <SupprimerCompte user={user} />
     </div>
   );
@@ -1291,7 +1395,7 @@ function jour(d) {
   return x.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: x.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
 }
 
-function Chat({ groupe, user, retour, voir }) {
+function Chat({ groupe, user, retour, voir, lu }) {
   const [msgs, setMsgs] = useState([]);
   const [urls, setUrls] = useState({});
   const liens = useRef(new Map()); // liens déjà signés : un nouveau message ne coupe pas un vocal en cours
@@ -1333,6 +1437,15 @@ function Chat({ groupe, user, retour, voir }) {
     }
     setUrls(o);
   }
+
+  // Discussion lue : à l'ouverture, à chaque nouveau message et au retour sur l'appli.
+  const dernierRecu = msgs.filter((m) => m.user_id !== user.id).at(-1)?.id;
+  useEffect(() => {
+    const marquer = () => { if (document.visibilityState === "visible") supabase.rpc("marquer_lu", { p_groupe: groupe.id }).then(() => lu?.()); };
+    marquer();
+    document.addEventListener("visibilitychange", marquer);
+    return () => document.removeEventListener("visibilitychange", marquer);
+  }, [groupe.id, dernierRecu]);
 
   useEffect(() => {
     charger();
