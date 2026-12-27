@@ -572,3 +572,14 @@ body:has(.tt){overflow:hidden;overscroll-behavior:none}
 .app .appel .appel-bloquer{position:relative;z-index:2;background:none;color:#fff;font-size:.85rem;min-height:40px;padding:6px 14px}
 .app .chat .entete .nom-lien{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app .chat .entete .lien,.appel-boutons{flex:none}
+
+/* Discussions : vocaux et séparation des jours */
+.vocal{display:flex;align-items:center;gap:10px;width:min(230px,60vw)}
+.app .vocal button{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;background:#120d00;color:var(--or)}
+.app .bulle.autre .vocal button{background:var(--or);color:#120d00}
+.app .vocal input{color:inherit;flex:1;min-width:0;height:24px;margin:0;padding:0;border:none;background:none;box-shadow:none;accent-color:currentColor}
+.vocal small{flex:none;min-width:30px;color:inherit;font-variant-numeric:tabular-nums}
+.jour{text-align:center;margin:10px 0 6px;font-size:.75rem}
+.jour span{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--gris)}
+.jour span::first-letter{text-transform:uppercase}
+.app .barre button[type="button"]{min-width:44px;min-height:44px}

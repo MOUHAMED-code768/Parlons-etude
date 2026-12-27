@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Fragment } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "./supabase.js";
 import { Avatar, useAvatars, urlsAvatars } from "./avatar.jsx";
 import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
 import Accueil from "./Accueil.jsx";
 import { BoutonEcrire, SupprimerCompte, repondreDemande, bloquer } from "./Prives.jsx";
+import { Vocal } from "./Vocal.jsx";
 import Appels, { BoutonsAppel } from "./Appels.jsx";
 
 const ONGLETS = [
@@ -1281,9 +1282,20 @@ const TYPES_FICHIERS = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
 
+// « Aujourd'hui », « Hier » ou la date, pour séparer les jours dans une discussion.
+function jour(d) {
+  const x = new Date(d), hier = new Date();
+  if (x.toDateString() === hier.toDateString()) return "Aujourd’hui";
+  hier.setDate(hier.getDate() - 1);
+  if (x.toDateString() === hier.toDateString()) return "Hier";
+  return x.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: x.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+}
+
 function Chat({ groupe, user, retour, voir }) {
   const [msgs, setMsgs] = useState([]);
   const [urls, setUrls] = useState({});
+  const liens = useRef(new Map()); // liens déjà signés : un nouveau message ne coupe pas un vocal en cours
+  const [chrono, setChrono] = useState(0);
   const [texte, setTexte] = useState("");
   const [rec, setRec] = useState(null);
   const [envoi, setEnvoi] = useState(false);
@@ -1312,9 +1324,12 @@ function Chat({ groupe, user, retour, voir }) {
     const o = {};
     for (const [bucket, champ] of [["audios", "audio_path"], ["fichiers", "file_path"]]) {
       const chemins = liste.filter((m) => m[champ]).map((m) => m[champ]);
-      if (!chemins.length) continue;
-      const { data: s } = await supabase.storage.from(bucket).createSignedUrls(chemins, 3600);
-      (s || []).forEach((x) => { if (x.signedUrl) o[x.path] = x.signedUrl; });
+      const manquants = chemins.filter((c) => !(liens.current.get(c)?.expire > Date.now()));
+      if (manquants.length) {
+        const { data: s } = await supabase.storage.from(bucket).createSignedUrls(manquants, 3600);
+        (s || []).forEach((x) => { if (x.signedUrl) liens.current.set(x.path, { url: x.signedUrl, expire: Date.now() + 3000000 }); });
+      }
+      chemins.forEach((c) => { const l = liens.current.get(c); if (l) o[c] = l.url; });
     }
     setUrls(o);
   }
@@ -1333,6 +1348,15 @@ function Chat({ groupe, user, retour, voir }) {
     const t = setInterval(chargerDemande, 15000);
     return () => clearInterval(t);
   }, [demande]);
+
+  // Durée affichée pendant l'enregistrement d'un vocal.
+  useEffect(() => {
+    if (!rec) return;
+    const debut = Date.now();
+    setChrono(0);
+    const t = setInterval(() => setChrono(Math.floor((Date.now() - debut) / 1000)), 500);
+    return () => clearInterval(t);
+  }, [rec]);
 
   async function repondre(accepter) {
     if (!accepter && !confirm("Refuser cette demande ? La conversation sera effacée.")) return;
@@ -1417,6 +1441,7 @@ function Chat({ groupe, user, retour, voir }) {
   }
 
   async function supprimer(m) {
+    if (!confirm("Supprimer ce message pour tout le monde ?")) return;
     await supabase.from("messages").delete().eq("id", m.id);
     if (m.audio_path) await supabase.storage.from("audios").remove([m.audio_path]);
     if (m.file_path) await supabase.storage.from("fichiers").remove([m.file_path]);
@@ -1424,7 +1449,7 @@ function Chat({ groupe, user, retour, voir }) {
   }
 
   function contenu(m) {
-    if (m.kind === "audio") return urls[m.audio_path] ? <audio controls src={urls[m.audio_path]} /> : "Audio…";
+    if (m.kind === "audio") return urls[m.audio_path] ? <Vocal src={urls[m.audio_path]} duree={m.duration_seconds} /> : "Vocal…";
     if (m.kind === "fichier") {
       const u = urls[m.file_path];
       if (!u) return "Fichier…";
@@ -1448,10 +1473,13 @@ function Chat({ groupe, user, retour, voir }) {
       <div className="fil">
         {msgs.length > 0 && !demande && <p className="aide-bulle">Appuie sur un message pour le signaler ou le supprimer.</p>}
         {msgs.length === 0 && !fermee && <p className="vide">{demande ? "Aucun message pour l’instant." : "Aucun message. Écris ou envoie un vocal !"}</p>}
-        {msgs.map((m) => {
+        {msgs.map((m, i) => {
           const moi = m.user_id === user.id;
+          const j = jour(m.created_at);
           return (
-            <div key={m.id} className={"bulle " + (moi ? "moi" : "autre")} onClick={(e) => { if (!e.target.closest("a,button,audio")) setMenu(menu === m.id ? null : m.id); }}>
+            <Fragment key={m.id}>
+            {(i === 0 || jour(msgs[i - 1].created_at) !== j) && <p className="jour"><span>{j}</span></p>}
+            <div className={"bulle " + (moi ? "moi" : "autre")} onClick={(e) => { if (!e.target.closest("a,button,input")) setMenu(menu === m.id ? null : m.id); }}>
               {!moi && !prive && <div className="auteur"><button type="button" className="nom-lien" onClick={() => voir(m.user_id)}>{m.profiles?.username || "élève"}</button></div>}
               <div className="contenu-bulle">{contenu(m)}<span className="heure">{heure(m.created_at)}</span></div>
               {menu === m.id && (
@@ -1461,6 +1489,7 @@ function Chat({ groupe, user, retour, voir }) {
                 </div>
               )}
             </div>
+            </Fragment>
           );
         })}
         <div ref={bas} />
@@ -1482,13 +1511,13 @@ function Chat({ groupe, user, retour, voir }) {
         <>
           {demande && <p className="indice demande-indice">Vous ne vous suivez pas tous les deux : ton premier message sera une demande. Un seul message, en texte.</p>}
           <form className="barre" onSubmit={envoyer}>
-            <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder={demande ? "Présente-toi en un message" : "Écris un message"} maxLength={demande ? 500 : undefined} />
+            <input value={texte} disabled={!!rec} onChange={(e) => setTexte(e.target.value)} placeholder={rec ? "🔴 Enregistrement… " + Math.floor(chrono / 60) + ":" + String(chrono % 60).padStart(2, "0") : demande ? "Présente-toi en un message" : "Écris un message"} maxLength={demande ? 500 : undefined} />
             {!demande && <>
               <input type="file" ref={fichierRef} onChange={joindre} accept="image/jpeg,image/png,image/webp,application/pdf,.docx" hidden />
-              <button type="button" disabled={envoi} onClick={() => fichierRef.current.click()} aria-label="Joindre un fichier">{envoi ? "…" : "📎"}</button>
-              <button type="button" onClick={enregistrer}>{rec ? "Arrêter" : "🎤"}</button>
+              <button type="button" disabled={envoi || !!rec} onClick={() => fichierRef.current.click()} aria-label="Joindre un fichier">{envoi ? "…" : "📎"}</button>
+              {(rec || !texte.trim()) && <button type="button" onClick={enregistrer} aria-label={rec ? "Arrêter et envoyer le vocal" : "Enregistrer un message vocal"}>{rec ? "Envoyer" : "🎤"}</button>}
             </>}
-            <button>Envoyer</button>
+            {(demande || (!rec && texte.trim())) && <button className="envoi">Envoyer</button>}
           </form>
         </>
       )}
