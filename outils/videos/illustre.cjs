@@ -116,6 +116,18 @@ body.serie .titre{font:400 92px/1.02 Bebas;letter-spacing:2px;color:#fff;text-sh
 .bulle{display:flex;align-items:center;gap:22px;background:#fff;border-radius:40px;padding:22px 40px;font:800 50px Inter;color:#1d1d2b;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .bulle i{width:70px;height:70px;border-radius:50%;background:#2e6fe0;display:inline-block}
 .horloge{font:400 260px Bebas;color:#ff3b2e;background:#1a0d0d;border:14px solid #3a3a44;border-radius:30px;padding:0 50px;letter-spacing:12px;text-shadow:0 0 30px rgba(255,60,40,.8);white-space:nowrap}
+.carte-leg{width:780px;height:1130px;border-radius:34px;background:linear-gradient(160deg,#f7dc8a,#c8962e 45%,#f2cd6a);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 80px rgba(255,200,90,.35)}
+.carte-leg .in{width:100%;height:100%;border-radius:22px;background:#13203d;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.carte-leg .haut{width:100%;display:flex;justify-content:space-between;align-items:center;padding:26px 34px;font:900 46px Cinzel;color:#f2d27a;box-sizing:border-box}
+.carte-leg .badge{font:400 44px Bebas;color:#2a1a00;background:#f2c449;border-radius:10px;padding:4px 18px;letter-spacing:2px}
+.carte-leg .img{width:100%;height:470px;background:radial-gradient(circle at 50% 60%,#ffd77a 0 26%,#e8902e 27% 60%,#7a3a12);position:relative;overflow:hidden;border-top:5px solid #f2c449;border-bottom:5px solid #f2c449}
+.carte-leg .img svg{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:340px}
+.carte-leg .nom{font:900 74px Cinzel;color:#f6e2a8;margin-top:22px;white-space:nowrap}
+.carte-leg .sur{font:700 40px Cinzel;color:#f2c449;margin-top:4px;white-space:nowrap}
+.carte-leg .stats{width:100%;padding:26px 44px 0;box-sizing:border-box}
+.carte-leg .ligne{display:flex;align-items:center;height:72px;font:400 52px Bebas;color:#fff;letter-spacing:1px}
+.carte-leg .ligne span{width:270px}.carte-leg .ligne em{flex:1;height:26px;border-radius:13px;background:#0a1226;margin:0 22px}.carte-leg .ligne b{width:56px;text-align:right;font-weight:400}
+.jauge{width:330px;height:26px;border-radius:13px;background:linear-gradient(90deg,#e63b2e,#ffcf5a)}
 .marque{font:900 96px Cinzel;color:#fff;white-space:nowrap}.marque b{color:#ffc83d}
 .site{font:900 56px Montserrat;color:#1b1400;background:#ffc83d;padding:16px 44px;border-radius:999px;white-space:nowrap}
 .appel{font:900 40px Montserrat;color:#e8e8f0;white-space:nowrap}
@@ -144,6 +156,7 @@ window.rendre = (t) => {
       let tr = "";
       if (a === "pop") tr = "scale(" + (0.4 + 0.6 * rebond(k)) + ")";
       else if (a === "monte") tr = "translateY(" + (1 - doux(k)) * 70 + "px)";
+      else if (a === "remplit") { tr = "scaleX(" + doux((t - ei) / 0.9) + ")"; e.style.transformOrigin = "0 50%"; }
       else if (a === "tombe") tr = "translateY(" + (rebond(k) - 1) * 160 + "px)";
       else if (a === "marche") tr = "translateX(" + (1 - doux(k)) * (+e.dataset.dx || -300) + "px) translateY(" + (-Math.abs(Math.sin((t - ei) * 7)) * 10 * (1 - c01(k))) + "px)";
       if (e.dataset.tourne) tr += " rotate(" + (t * +e.dataset.tourne) + "deg)";
