@@ -544,3 +544,31 @@ body:has(.tt){overflow:hidden;overscroll-behavior:none}
 .app .tt-av .av-bouton.photo{background:#22308f}
 .tt-feuille .com-form input{flex:1}
 .tt-voile .tt-menu button{border-radius:14px}
+
+/* Appels audio et vidéo */
+.appel-boutons{display:flex;gap:6px}
+.app .appel-boutons button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff}
+.app .appel-boutons svg{width:21px;height:21px}
+.appel{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:24px;padding:calc(72px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#1a2768,#070b1f);color:#fff;outline:none;overflow:hidden}
+.appel-qui{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.appel-qui .av{width:120px;height:120px;font-size:3rem;margin-bottom:12px}
+.appel-qui strong{font-size:1.5rem;font-weight:800}
+.appel-qui>span:last-child{color:#dfe5ff;font-variant-numeric:tabular-nums;max-width:32ch}
+.appel.avec-image .appel-qui,.appel.avec-image .appel-bloquer{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.appel.avec-image .appel-qui{gap:0}
+.appel.avec-image .appel-qui strong{font-size:1.1rem}
+.appel.avec-image{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+.appel-distant{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.appel-local{position:absolute;z-index:3;top:calc(16px + env(safe-area-inset-top,0px));right:14px;width:104px;height:140px;object-fit:cover;border-radius:16px;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.appel-local.miroir{transform:scaleX(-1)}
+.appel-actions{position:relative;z-index:2;margin-top:auto;display:flex;justify-content:center;gap:22px}
+.appel-actions>div{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:76px}
+.appel-actions small{color:#fff}
+.app .appel .rond{display:grid;place-items:center;width:64px;height:64px;padding:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}
+.app .appel .rond.coupe{background:#fff;color:#0b1130}
+.app .appel .rond.vert{background:#168a4a}
+.app .appel .rond.rouge{background:#d92d4b}
+.app .appel .rond.rouge svg{transform:rotate(135deg)}
+.app .appel .appel-bloquer{position:relative;z-index:2;background:none;color:#fff;font-size:.85rem;min-height:40px;padding:6px 14px}
+.app .chat .entete .nom-lien{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .chat .entete .lien,.appel-boutons{flex:none}

@@ -5,6 +5,7 @@ import { Avatar, useAvatars, urlsAvatars } from "./avatar.jsx";
 import { ProfilEleve, EditerProfil, EnteteProfil } from "./Profil.jsx";
 import Accueil from "./Accueil.jsx";
 import { BoutonEcrire, SupprimerCompte, repondreDemande, bloquer } from "./Prives.jsx";
+import Appels, { BoutonsAppel } from "./Appels.jsx";
 
 const ONGLETS = [
   ["pour-toi", "Pour toi"],
@@ -105,6 +106,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <Appels user={user} />
     </div>
   );
 }
@@ -1082,7 +1084,9 @@ function Regles({ retour }) {
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
           <li>Tu peux écrire en privé à n’importe quel élève. Si vous ne vous suivez pas tous les deux, ton premier message est une demande : un seul message, en texte, que l’autre peut accepter, refuser ou bloquer. Les messages privés ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
-          <li>Tu peux bloquer un élève : il ne pourra plus t’écrire.</li>
+          <li>Tu peux bloquer un élève : il ne pourra plus t’écrire ni t’appeler.</li>
+          <li>Les appels audio et vidéo sont possibles seulement entre élèves qui se suivent l’un l’autre. Ils ne sont pas enregistrés. Nous gardons 30 jours qui a appelé qui et quand. Pendant un appel, vos deux appareils se connectent directement : l’adresse IP de chacun peut être visible par l’autre.</li>
+          <li>Pendant un appel vidéo, ne filme personne sans son accord et n’enregistre pas l’écran. Si un appel te met mal à l’aise, raccroche, bloque l’élève et parles-en à un adulte de confiance.</li>
         </ul>
         <h3 id="suppression">Supprimer ton compte</h3>
         <ul>
@@ -1439,6 +1443,7 @@ function Chat({ groupe, user, retour, voir }) {
           ? <button type="button" className="nom-lien" onClick={() => voir(groupe.autreId)}><strong>{groupe.titre}</strong></button>
           : <strong>{groupe.titre || groupe.name}</strong>}
         {groupe.type === "direct" && <small className="prive-indice">🔒 Privé</small>}
+        {prive && groupe.autreId && !demande && !fermee && <BoutonsAppel ami={{ id: groupe.autreId, username: groupe.titre.replace(/^@/, "") }} />}
       </div>
       <div className="fil">
         {msgs.length > 0 && !demande && <p className="aide-bulle">Appuie sur un message pour le signaler ou le supprimer.</p>}
