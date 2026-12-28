@@ -29,10 +29,16 @@ for bloc in sm.get_matching_blocks():
 sortie = []
 for k in range(len(phrases)):
     h = [heure[i] for i, (_, kk) in enumerate(mots_s) if kk == k and heure[i]]
-    if not h: raise SystemExit(f"phrase {k} introuvable dans la voix : {phrases[k]}")
+    if not h:  # phrase non reconnue : placée entre ses voisines
+        print(f"phrase {k} non reconnue, interpolée : {phrases[k]}"); sortie.append(None); continue
     idx = [i for i, (_, kk) in enumerate(mots_s) if kk == k]
     avant = next(n for n, i in enumerate(idx) if heure[i])  # mots du début non reconnus (noms propres…)
     sortie.append({"i": round(max(h[0][0] - 0.35 * avant, 0), 2), "o": round(h[-1][1], 2)})
+for k, x in enumerate(sortie):
+    if x is None:
+        av = sortie[k - 1]["o"] if k else 0
+        ap = next((y["i"] for y in sortie[k + 1:] if y), av + 3)
+        sortie[k] = {"i": round(av + 0.1, 2), "o": round(max(ap - 0.1, av + 0.5), 2)}
 for k in range(1, len(sortie)):  # jamais de chevauchement
     sortie[k]["i"] = max(sortie[k]["i"], sortie[k - 1]["o"])
 json.dump(sortie, open(fsortie, "w"))
