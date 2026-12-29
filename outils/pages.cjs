@@ -105,6 +105,7 @@ function corpsFiche(lignes) {
   fermer();
   return html.join("\n");
 }
+const ACCROCHES = { seconde: "Les bases qui servent jusqu'au Bac.", premiere: "Dérivation, énergie, négritude : le grand tournant du lycée.", terminale: "Logarithme, radioactivité, philosophie : découvre déjà le programme du Bac." };
 const revisions = [];
 for (const [cle, nom] of CLASSES) {
   const f = path.join(RACINE, "fiches", cle + ".md");
@@ -142,13 +143,14 @@ for (const [cle, nom] of CLASSES) {
     corps: `<p class="fil"><a href="/fiches/">Fiches</a> › ${nom}</p><h1>Fiches de révision : ${nom}</h1><p class="intro">L'essentiel, les pièges et un exercice corrigé.</p>
 <div class="filtres" role="group" aria-label="Choisir la série"><button type="button" aria-pressed="true" data-f="">Toutes</button><button type="button" aria-pressed="false" data-f="L">Série L</button><button type="button" aria-pressed="false" data-f="S">Série S</button></div>
 ${Object.keys(NOMS).filter((m) => l.some((x) => x.matiere === m)).map((m) => `<section class="matiere"><h2>${e(NOMS[m])}</h2><ul class="cartes">${l.filter((x) => x.matiere === m).map(carteFiche).join("")}</ul></section>`).join("")}
+<section class="curieux"><h2>Curieux ? Va voir les autres classes</h2><ul class="cartes classes">${CLASSES.filter(([c]) => c !== cle && revisions.some((x) => x.cle === c)).map(([c, n]) => `<li><a href="/fiches/${c}/"><b>${n}</b><span>${ACCROCHES[c]}</span></a></li>`).join("")}</ul></section>
 <script>document.querySelector(".filtres").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});document.querySelectorAll(".matiere").forEach(function(s){var n=0;s.querySelectorAll("li").forEach(function(li){li.hidden=!!b.dataset.f&&li.dataset.s.split(" et ").indexOf(b.dataset.f)<0;if(!li.hidden)n++});s.hidden=!n})}</script>`,
   }));
 }
 if (revisions.length) ecrire("/fiches/", page({
   url: "/fiches/", titre: "Fiches de révision lycée Sénégal : Seconde, Première, Terminale", desc: "Fiches de révision gratuites pour les lycéens du Sénégal, triées par classe et par matière, avec un exercice corrigé dans chaque fiche.",
   donnees: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Fiches de révision", url: SITE + "/fiches/", inLanguage: "fr", publisher: editeur },
-  corps: `<h1>Fiches de révision</h1><p class="intro">Choisis ta classe. Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul>`,
+  corps: `<h1>On ne se limite pas à notre classe</h1><p class="intro">Toutes les fiches de révision sont ouvertes à tous : découvre ce qui t'attend en Terminale ou reprends tes bases de Seconde. Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li id="${cle}"><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul>`,
 }));
 
 // Style et polices des formules
@@ -160,7 +162,7 @@ video{display:block;width:100%;max-height:75vh;margin:18px 0;border-radius:18px;
 .formule{overflow-x:auto;margin:4px 0 16px;padding:6px 14px;border-radius:14px;background:#141c46}
 details{margin:12px 0;padding:12px 16px;border-radius:14px;background:#141c46}summary{cursor:pointer;font-weight:700;color:#ffc83d}details p{margin-top:10px}
 .cartes{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.cartes a{display:block;height:100%;padding:14px 16px;border-radius:16px;background:#111838;color:#fff;text-decoration:none}.cartes a:hover{background:#1a2452}.cartes small{display:block;color:#ffc83d}.cartes span{display:block;margin-top:4px;color:#b9c3e2;font-size:.92rem;line-height:1.45}[hidden]{display:none!important}
-header nav{display:flex;gap:18px}.classes b{font-size:1.5rem}
+header nav{display:flex;gap:18px}.classes b{font-size:1.5rem}.classes li{scroll-margin-top:60vh}.classes li:target a{outline:2px solid #ffc83d}.classes li:target b::after{content:"Ta classe";margin-left:10px;padding:3px 10px;border-radius:999px;background:#ffc83d;color:#120d00;font-size:.8rem;vertical-align:middle}
 .fiche ul:not(.cartes){padding-left:22px;margin:0 0 14px}.fiche li{margin-bottom:6px}
 .piege{margin:16px 0;padding:12px 16px;border-radius:14px;background:#3a2a12;color:#ffe9b8}.piege b{color:#ffc83d}.note{margin-top:28px;font-size:.9rem;color:#b9c3e2}
 .fiche{overflow-x:clip}.fiche p:has(.mfrac),.fiche li:has(.mfrac){line-height:2.5}.formule,.tableau,details{position:relative;contain:paint}.groupe{display:flex;flex-wrap:wrap;justify-content:space-evenly;column-gap:28px}.groupe>div{max-width:100%;overflow-x:auto;overflow-y:hidden}.groupe .katex-display{margin:.55em 0}@media (max-width:480px){.groupe{font-size:.86rem}}.tableau{overflow-x:auto;margin:8px 0 18px;border-radius:14px;background:#111838}table{border-collapse:collapse;width:100%}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #26315f}tr:last-child>*{border-bottom:0}tr:first-child th,th{color:#ffd978}

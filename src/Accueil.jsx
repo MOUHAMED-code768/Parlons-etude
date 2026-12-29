@@ -68,8 +68,9 @@ export default function Accueil({ ouvrir }) {
       <section className="acc-heros">
         <div className="acc-heros-texte">
           <p className="acc-sur"><span>●</span> Le réseau social des lycéens du Sénégal</p>
-          <h1>Révise avec <span className="acc-surligne">toute ta classe<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 60 4, 140 4, 296 12" /></svg></span></h1>
+          <h1>On ne se limite pas à <span className="acc-surligne">notre classe<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 60 4, 140 4, 296 12" /></svg></span></h1>
           <p className="acc-intro">
+            En Seconde, jette un œil au programme de Terminale. En Terminale, reprends tes bases de Seconde.
             Parlons Études réunit élèves et professeurs de Seconde, Première et Terminale pour partager des astuces de cours,
             réviser en groupe et s'entraider avant les compositions et le Bac.
           </p>
@@ -78,7 +79,7 @@ export default function Accueil({ ouvrir }) {
             <button className="lien" onClick={() => ouvrir("connexion")}>J'ai déjà un compte</button>
           </div>
           <ul className="acc-puces" aria-label="Classes concernées">
-            <li>Seconde</li><li>Première</li><li>Terminale</li><li>Séries S &amp; L</li>
+            <li><a href="/fiches/seconde/">Seconde</a></li><li><a href="/fiches/premiere/">Première</a></li><li><a href="/fiches/terminale/">Terminale</a></li><li>Séries S &amp; L</li>
           </ul>
         </div>
         <Telephone />

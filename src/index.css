@@ -598,6 +598,7 @@ audio.pub-media{background:none}
 .pub-texte{white-space:pre-wrap;color:inherit}
 .acc-section .acc-matieres+.acc-bouton{margin-top:22px}
 
+.acc-puces a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* Barre du bas à six entrées (« Fiches » est un lien) */
 .app nav{grid-template-columns:repeat(6,1fr)}
 .app nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px 0;color:var(--gris);font-size:.62rem;font-weight:700;line-height:1.2;border-radius:18px;text-decoration:none;white-space:nowrap}

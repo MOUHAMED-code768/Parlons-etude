@@ -18,7 +18,7 @@ const ONGLETS = [
   ["moi", "Moi"],
 ];
 
-const CLASSE_FICHES = { Seconde: "seconde/", "Première": "premiere/", Terminale: "terminale/" };
+const CLASSE_FICHES = { Seconde: "#seconde", "Première": "#premiere", Terminale: "#terminale" };
 
 // Icônes au trait de la barre du bas (remplacent les emojis)
 const TRACES = {
