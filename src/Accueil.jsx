@@ -124,6 +124,7 @@ export default function Accueil({ ouvrir }) {
         <ul className="acc-matieres">
           {MATIERES.map((m, i) => <li key={m} className={"m" + (i % 5)}>{m}</li>)}
         </ul>
+        <a className="acc-bouton" href="/fiches/">Fiches de révision par classe →</a>{" "}
         <a className="acc-bouton" href="/cours/">Voir les cours en vidéo, sans compte →</a>
       </section>
 

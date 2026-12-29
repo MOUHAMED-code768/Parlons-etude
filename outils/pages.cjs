@@ -31,7 +31,7 @@ function page({ url, titre, desc, corps, donnees, type = "website" }) {
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="stylesheet" href="/cours/katex/katex.min.css"><link rel="stylesheet" href="/cours/cours.css">
 <script type="application/ld+json">${json(donnees)}</script></head><body>
-<header><a class="marque" href="/">Parlons <span>Études</span></a><a class="lien" href="/cours/">Tous les cours</a></header>
+<header><a class="marque" href="/">Parlons <span>Études</span></a><nav><a href="/fiches/">Fiches</a><a href="/cours/">Vidéos</a></nav></header>
 <main>${corps}
 <section class="appel"><h2>Révise avec ta classe</h2><p>Parlons Études est le réseau social gratuit des lycéens du Sénégal : groupes de révision, astuces et entraide.</p><a class="bouton" href="/#inscription">Créer mon compte gratuit</a></section></main>
 <footer>© Parlons Études · <a href="/">Accueil</a> · <a href="/#regles">Règles et confidentialité</a></footer></body></html>`;
@@ -78,6 +78,79 @@ ecrire("/cours/", page({
   corps: `<h1>Cours en vidéo pour le lycée</h1><p class="intro">Une notion, une vidéo courte et le cours écrit. Gratuit, sans compte.</p>${matieres.map((m) => `<section><h2>${e(NOMS[m])}</h2><ul class="cartes">${fiches.filter((v) => v.post.matiere === m).map(carte).join("")}</ul></section>`).join("")}`,
 }));
 
+// Fiches de révision : fiches/<classe>.md → /fiches/, /fiches/<classe>/ et /fiches/<classe>/<slug>/
+// Format : « # slug | matière | séries | titre », « > résumé », « ## partie », « - point », « $$formule$$ »,
+// « | a | b | » (tableau), « ! piège », « ? exercice » suivi de « = corrigé ». Formules en ligne entre $…$.
+const katexLib = require("katex");
+const CLASSES = [["seconde", "Seconde"], ["premiere", "Première"], ["terminale", "Terminale"]];
+const formule = (t, displayMode) => katexLib.renderToString(t, { displayMode, throwOnError: true, strict: "ignore" });
+const ligne = (t) => t.split(/(\$[^$]+\$)/).map((x) => /^\$.+\$$/.test(x) ? formule(x.slice(1, -1), false)
+  : e(x)).join("").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\w*])\*([^*<>]+)\*/g, "$1<i>$2</i>");
+function corpsFiche(lignes) {
+  const html = []; let bloc = null;
+  const fermer = () => { if (bloc) html.push(bloc.type === "ul" ? `<ul>${bloc.l.join("")}</ul>` : `<div class="tableau"><table>${bloc.l.join("")}</table></div>`); bloc = null; };
+  const ajouter = (type, x) => { if (bloc?.type !== type) { fermer(); bloc = { type, l: [] }; } bloc.l.push(x(bloc.l.length)); };
+  for (const l of lignes) {
+    if (!l.trim()) continue;
+    if (l.startsWith("- ")) { ajouter("ul", () => `<li>${ligne(l.slice(2))}</li>`); continue; }
+    if (l.startsWith("|")) { ajouter("table", (n) => `<tr>${l.replace(/^\||\|\s*$/g, "").split("|").map((c, i) => { const b = n === 0 || i === 0 ? "th" : "td"; return `<${b}>${ligne(c.trim())}</${b}>`; }).join("")}</tr>`); continue; }
+    fermer();
+    if (l.startsWith("## ")) html.push(`<h2>${ligne(l.slice(3))}</h2>`);
+    else if (/^\$\$.+\$\$$/.test(l)) html.push(`<div class="formule groupe">${l.slice(2, -2).split(/\\qquad/).map((f) => `<div>${formule(f.trim(), true)}</div>`).join("")}</div>`);
+    else if (l.startsWith("! ")) html.push(`<p class="piege"><b>Piège.</b> ${ligne(l.slice(2))}</p>`);
+    else if (l.startsWith("? ")) html.push(`<h2>Exercice</h2><p>${ligne(l.slice(2))}</p>`);
+    else if (l.startsWith("= ")) html.push(`<details><summary>Voir le corrigé</summary><p>${ligne(l.slice(2))}</p></details>`);
+    else html.push(`<p>${ligne(l)}</p>`);
+  }
+  fermer();
+  return html.join("\n");
+}
+const revisions = [];
+for (const [cle, nom] of CLASSES) {
+  const f = path.join(RACINE, "fiches", cle + ".md");
+  if (!fs.existsSync(f)) continue;
+  for (const morceau of fs.readFileSync(f, "utf8").split(/^# /m).slice(1)) {
+    const [tete, ...lignes] = morceau.split("\n");
+    try {
+      const [slug, matiere, series, titre] = tete.split(" | ").map((x) => x.trim());
+      if (!/^[\w-]+$/.test(slug) || !NOMS[matiere] || !titre || revisions.some((x) => x.slug === slug)) throw new Error("en-tête incorrect");
+      const resume = lignes.find((l) => l.startsWith("> "))?.slice(2) || titre;
+      revisions.push({ slug, matiere, series, titre, resume, cle, nom, url: `/fiches/${cle}/${slug}/`, html: corpsFiche(lignes.filter((l) => !l.startsWith("> "))) });
+    } catch (err) { console.warn("Fiche ignorée (" + cle + ", " + tete.slice(0, 50) + ") : " + err.message); }
+  }
+}
+const carteFiche = (x) => `<li data-s="${e(x.series)}"><a href="${x.url}"><small>${e(NOMS[x.matiere])} · Série ${e(x.series)}</small><b>${e(x.titre)}</b><span>${e(x.resume.replace(/\$/g, ""))}</span></a></li>`;
+const editeur = { "@type": "Organization", name: "Parlons Études", url: SITE + "/" };
+for (const x of revisions) {
+  const soeurs = revisions.filter((y) => y !== x && y.cle === x.cle);
+  const autres = [...soeurs.filter((y) => y.matiere === x.matiere), ...soeurs.filter((y) => y.matiere !== x.matiere)].slice(0, 4);
+  ecrire(x.url, page({
+    url: x.url, titre: `${x.titre} – Fiche de révision ${x.nom}`, desc: `Fiche de révision ${x.nom} : ${x.resume.replace(/\$/g, "")}`, type: "article",
+    donnees: { "@context": "https://schema.org", "@type": "LearningResource", name: x.titre, description: x.resume.replace(/\$/g, ""), learningResourceType: "Fiche de révision", educationalLevel: x.nom, about: NOMS[x.matiere], inLanguage: "fr", isAccessibleForFree: true, url: SITE + x.url, publisher: editeur },
+    corps: `<article class="fiche"><p class="fil"><a href="/fiches/">Fiches</a> › <a href="/fiches/${x.cle}/">${x.nom}</a> › ${e(NOMS[x.matiere])}</p><h1>${e(x.titre)}</h1><p class="intro">${ligne(x.resume)}</p>
+<p class="outils"><span class="puce">${x.nom}</span><span class="puce">Série ${e(x.series)}</span><button type="button" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);print()">Imprimer ou PDF</button></p>
+${x.html}
+<p class="note">Fiche de rappel : elle complète le cours de ton professeur, elle ne le remplace pas.</p></article><section class="suite"><h2>Autres fiches de ${x.nom}</h2><ul class="cartes">${autres.map(carteFiche).join("")}</ul></section>`,
+  }));
+}
+for (const [cle, nom] of CLASSES) {
+  const l = revisions.filter((x) => x.cle === cle), url = `/fiches/${cle}/`;
+  if (!l.length) continue;
+  ecrire(url, page({
+    url, titre: `Fiches de révision ${nom} – Parlons Études`, desc: `${l.length} fiches de révision gratuites pour la classe de ${nom} au Sénégal, séries L et S : l'essentiel, les pièges et un exercice corrigé.`,
+    donnees: { "@context": "https://schema.org", "@type": "ItemList", itemListElement: l.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + x.url, name: x.titre })) },
+    corps: `<p class="fil"><a href="/fiches/">Fiches</a> › ${nom}</p><h1>Fiches de révision : ${nom}</h1><p class="intro">L'essentiel, les pièges et un exercice corrigé.</p>
+<div class="filtres" role="group" aria-label="Choisir la série"><button type="button" aria-pressed="true" data-f="">Toutes</button><button type="button" aria-pressed="false" data-f="L">Série L</button><button type="button" aria-pressed="false" data-f="S">Série S</button></div>
+${Object.keys(NOMS).filter((m) => l.some((x) => x.matiere === m)).map((m) => `<section class="matiere"><h2>${e(NOMS[m])}</h2><ul class="cartes">${l.filter((x) => x.matiere === m).map(carteFiche).join("")}</ul></section>`).join("")}
+<script>document.querySelector(".filtres").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});document.querySelectorAll(".matiere").forEach(function(s){var n=0;s.querySelectorAll("li").forEach(function(li){li.hidden=!!b.dataset.f&&li.dataset.s.split(" et ").indexOf(b.dataset.f)<0;if(!li.hidden)n++});s.hidden=!n})}</script>`,
+  }));
+}
+if (revisions.length) ecrire("/fiches/", page({
+  url: "/fiches/", titre: "Fiches de révision lycée Sénégal : Seconde, Première, Terminale", desc: "Fiches de révision gratuites pour les lycéens du Sénégal, triées par classe et par matière, avec un exercice corrigé dans chaque fiche.",
+  donnees: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Fiches de révision", url: SITE + "/fiches/", inLanguage: "fr", publisher: editeur },
+  corps: `<h1>Fiches de révision</h1><p class="intro">Choisis ta classe. Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul>`,
+}));
+
 // Style et polices des formules
 fs.writeFileSync(path.join(DIST, "cours/cours.css"), `*{box-sizing:border-box;margin:0}body{font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;background:#070b1f;color:#f2f5ff}
 header,main,footer{max-width:760px;margin:0 auto;padding:16px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
@@ -86,9 +159,15 @@ h1{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.2;margin:8px 0 10px;text-wra
 video{display:block;width:100%;max-height:75vh;margin:18px 0;border-radius:18px;background:#000}
 .formule{overflow-x:auto;margin:4px 0 16px;padding:6px 14px;border-radius:14px;background:#141c46}
 details{margin:12px 0;padding:12px 16px;border-radius:14px;background:#141c46}summary{cursor:pointer;font-weight:700;color:#ffc83d}details p{margin-top:10px}
-.cartes{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.cartes a{display:block;height:100%;padding:14px 16px;border-radius:16px;background:#111838;color:#fff;text-decoration:none}.cartes a:hover{background:#1a2452}.cartes small{display:block;color:#ffc83d}
+.cartes{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.cartes a{display:block;height:100%;padding:14px 16px;border-radius:16px;background:#111838;color:#fff;text-decoration:none}.cartes a:hover{background:#1a2452}.cartes small{display:block;color:#ffc83d}.cartes span{display:block;margin-top:4px;color:#b9c3e2;font-size:.92rem;line-height:1.45}[hidden]{display:none!important}
+header nav{display:flex;gap:18px}.classes b{font-size:1.5rem}
+.fiche ul:not(.cartes){padding-left:22px;margin:0 0 14px}.fiche li{margin-bottom:6px}
+.piege{margin:16px 0;padding:12px 16px;border-radius:14px;background:#3a2a12;color:#ffe9b8}.piege b{color:#ffc83d}.note{margin-top:28px;font-size:.9rem;color:#b9c3e2}
+.fiche p:has(.mfrac),.fiche li:has(.mfrac){line-height:2.5}.formule,.tableau,details{position:relative;contain:paint}.groupe{display:flex;flex-wrap:wrap;justify-content:space-evenly;column-gap:28px}.groupe>div{max-width:100%;overflow-x:auto;overflow-y:hidden}.groupe .katex-display{margin:.55em 0}@media (max-width:480px){.groupe{font-size:.86rem}}.tableau{overflow-x:auto;margin:8px 0 18px;border-radius:14px;background:#111838}table{border-collapse:collapse;width:100%}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #26315f}tr:last-child>*{border-bottom:0}tr:first-child th,th{color:#ffd978}
+.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.puce{padding:5px 12px;border-radius:999px;background:#1a2452;font-size:.88rem}button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:1px solid #42508c;border-radius:999px;background:none;color:#fff;cursor:pointer}.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#120d00}
+@media print{body,.formule,.tableau,details,.piege{background:#fff!important;color:#000!important}body{font-size:11.5pt}header,footer,.appel,.suite,.outils button,summary,.fil{display:none}a,.piege b,th,tr:first-child th,.intro,.note{color:#000}.formule,.piege,details,.tableau{border:1px solid #999;break-inside:avoid}h2{break-after:avoid}.puce{background:none;border:1px solid #999}}
 .appel{margin:44px 0 10px;padding:4px 22px 24px;border-radius:22px;background:#1a2768}.bouton{display:inline-block;margin-top:6px;padding:13px 24px;border-radius:999px;background:#ffc83d;color:#120d00;font-weight:800;text-decoration:none}
-a:focus-visible,summary:focus-visible{outline:2px solid #ffc83d;outline-offset:3px}footer{font-size:.9rem;padding-bottom:40px}`);
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid #ffc83d;outline-offset:3px}footer{font-size:.9rem;padding-bottom:40px}`);
 const katex = path.dirname(require.resolve("katex/package.json"));
 fs.mkdirSync(path.join(DIST, "cours/katex"), { recursive: true });
 fs.copyFileSync(path.join(katex, "dist/katex.min.css"), path.join(DIST, "cours/katex/katex.min.css"));
@@ -96,5 +175,6 @@ fs.cpSync(path.join(katex, "dist/fonts"), path.join(DIST, "cours/katex/fonts"), 
 
 const recente = fiches.map((v) => v.date).sort().at(-1);
 const adresse = (u, d) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</url>`;
-fs.writeFileSync(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[adresse("/"), adresse("/cours/", recente), ...fiches.map((v) => adresse(`/cours/${v.slug}/`, v.date))].join("\n")}\n</urlset>\n`);
-console.log(fiches.length + " pages de cours créées");
+fs.writeFileSync(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[adresse("/"), adresse("/cours/", recente), ...fiches.map((v) => adresse(`/cours/${v.slug}/`, v.date)),
+  ...(revisions.length ? [adresse("/fiches/"), ...CLASSES.filter(([c]) => revisions.some((x) => x.cle === c)).map(([c]) => adresse(`/fiches/${c}/`)), ...revisions.map((x) => adresse(x.url))] : [])].join("\n")}\n</urlset>\n`);
+console.log(fiches.length + " pages de cours et " + revisions.length + " fiches de révision créées");

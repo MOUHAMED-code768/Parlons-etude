@@ -12,10 +12,13 @@ import Appels, { BoutonsAppel } from "./Appels.jsx";
 const ONGLETS = [
   ["pour-toi", "Pour toi"],
   ["groupes", "Groupes"],
+  ["fiches", "Fiches"], // pages créées par outils/pages.cjs
   ["discussions", "Discussions"],
   ["amis", "Amis"],
   ["moi", "Moi"],
 ];
+
+const CLASSE_FICHES = { Seconde: "seconde/", "Première": "premiere/", Terminale: "terminale/" };
 
 // Icônes au trait de la barre du bas (remplacent les emojis)
 const TRACES = {
@@ -23,6 +26,7 @@ const TRACES = {
   groupes: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /><path d="M9 7h7" /></>,
   discussions: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></>,
   amis: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2" /></>,
+  fiches: <><path d="M6 3h9l4 4v14H6z" /><path d="M14.5 3v4.5H19M9 12h7M9 16h5" /></>,
   moi: <><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5" /></>,
 };
 function IconeOnglet({ id }) {
@@ -144,7 +148,9 @@ export default function App() {
         {onglet === "mod" && <Moderation retour={() => aller("moi")} />}
       </main>
       <nav>
-        {ONGLETS.map(([id, nom]) => (
+        {ONGLETS.map(([id, nom]) => id === "fiches" ? (
+          <a key={id} href={"/fiches/" + (CLASSE_FICHES[user.user_metadata?.niveau] || "")}><IconeOnglet id={id} />{nom}</a>
+        ) : (
           <button key={id} className={onglet === id || (onglet === "profil" && precedent === id) ? "on" : ""} onClick={() => aller(id)}>
             <IconeOnglet id={id} />{nom}
             {id === "discussions" && totalNonLus > 0 && <b className="pastille" aria-label={totalNonLus + " non lus"}>{totalNonLus > 99 ? "99+" : totalNonLus}</b>}
