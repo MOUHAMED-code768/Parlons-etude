@@ -3,6 +3,7 @@
 // Rien n'est échangé (ni adresse, ni micro, ni caméra) tant que l'autre n'a pas décroché.
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase.js";
+import { confirmer } from "./Dialogues.jsx";
 import { Avatar, useAvatars } from "./avatar.jsx";
 import { bloquer } from "./Prives.jsx";
 
@@ -371,7 +372,7 @@ export default function Appels({ user }) {
 
   async function bloquerAmi() {
     const c = appel.current;
-    if (!c || !confirm("Bloquer @" + c.ami.username + " ? L’appel s’arrête et cet élève ne pourra plus t’écrire ni t’appeler.")) return;
+    if (!c || !(await confirmer("Bloquer @" + c.ami.username + " ? L’appel s’arrête et cet élève ne pourra plus t’écrire ni t’appeler.", "Bloquer"))) return;
     try { await bloquer(user.id, c.ami.id); finir(c, "Élève bloqué."); }
     catch (e) { maj(c, { message: e.message }); }
   }

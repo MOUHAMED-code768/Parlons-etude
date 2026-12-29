@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
+import { confirmer } from "./Dialogues.jsx";
 import { BoutonEcrire } from "./Prives.jsx";
 import { Avatar, urlsAvatars, preparerPhoto } from "./avatar.jsx";
 
@@ -106,7 +107,7 @@ export function ProfilEleve({ id, user, retour, ecrire }) {
   }
 
   async function basculerBlocage() {
-    if (!bloque && !window.confirm("Bloquer @" + profil.username + " ? Vous ne verrez plus vos publications respectives et il ne pourra plus t’écrire.")) return;
+    if (!bloque && !(await confirmer("Bloquer @" + profil.username + " ? Vous ne verrez plus vos publications dans vos fils et cet élève ne pourra plus t’écrire, t’appeler, te suivre ni commenter tes publications.", "Bloquer"))) return;
     const avant = bloque;
     setBloque(!avant);
     const rep = avant

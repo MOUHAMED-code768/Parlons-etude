@@ -105,7 +105,7 @@ function corpsFiche(lignes) {
   fermer();
   return html.join("\n");
 }
-const ACCROCHES = { seconde: "Les bases qui servent jusqu'au Bac.", premiere: "Dérivation, énergie, négritude : le grand tournant du lycée.", terminale: "Logarithme, radioactivité, philosophie : découvre déjà le programme du Bac." };
+const ACCROCHES = { seconde: "Les bases qui servent jusqu'au Bac.", premiere: "Dérivation, énergie mécanique, négritude.", terminale: "Logarithme, radioactivité, philosophie : le programme du Bac." };
 const revisions = [];
 for (const [cle, nom] of CLASSES) {
   const f = path.join(RACINE, "fiches", cle + ".md");
@@ -129,7 +129,7 @@ for (const x of revisions) {
     url: x.url, titre: `${x.titre} – Fiche de révision ${x.nom}`, desc: `Fiche de révision ${x.nom} : ${x.resume.replace(/\$/g, "")}`, type: "article",
     donnees: { "@context": "https://schema.org", "@type": "LearningResource", name: x.titre, description: x.resume.replace(/\$/g, ""), learningResourceType: "Fiche de révision", educationalLevel: x.nom, about: NOMS[x.matiere], inLanguage: "fr", isAccessibleForFree: true, url: SITE + x.url, publisher: editeur },
     corps: `<article class="fiche"><p class="fil"><a href="/fiches/">Fiches</a> › <a href="/fiches/${x.cle}/">${x.nom}</a> › ${e(NOMS[x.matiere])}</p><h1>${e(x.titre)}</h1><p class="intro">${ligne(x.resume)}</p>
-<p class="outils"><span class="puce">${x.nom}</span><span class="puce">Série ${e(x.series)}</span><button type="button" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);print()">Imprimer ou PDF</button></p>
+<p class="outils"><span class="puce">${x.nom}</span><span class="puce">Série ${e(x.series)}</span><button type="button" class="imprimer">Imprimer ou PDF</button></p><script src="/fiches.js" defer></script>
 ${x.html}
 <p class="note">Fiche de rappel : elle complète le cours de ton professeur, elle ne le remplace pas.</p></article><section class="suite"><h2>Autres fiches de ${x.nom}</h2><ul class="cartes">${autres.map(carteFiche).join("")}</ul></section>`,
   }));
@@ -144,7 +144,7 @@ for (const [cle, nom] of CLASSES) {
 <div class="filtres" role="group" aria-label="Choisir la série"><button type="button" aria-pressed="true" data-f="">Toutes</button><button type="button" aria-pressed="false" data-f="L">Série L</button><button type="button" aria-pressed="false" data-f="S">Série S</button></div>
 ${Object.keys(NOMS).filter((m) => l.some((x) => x.matiere === m)).map((m) => `<section class="matiere"><h2>${e(NOMS[m])}</h2><ul class="cartes">${l.filter((x) => x.matiere === m).map(carteFiche).join("")}</ul></section>`).join("")}
 <section class="curieux"><h2>Curieux ? Va voir les autres classes</h2><ul class="cartes classes">${CLASSES.filter(([c]) => c !== cle && revisions.some((x) => x.cle === c)).map(([c, n]) => `<li><a href="/fiches/${c}/"><b>${n}</b><span>${ACCROCHES[c]}</span></a></li>`).join("")}</ul></section>
-<script>document.querySelector(".filtres").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});document.querySelectorAll(".matiere").forEach(function(s){var n=0;s.querySelectorAll("li").forEach(function(li){li.hidden=!!b.dataset.f&&li.dataset.s.split(" et ").indexOf(b.dataset.f)<0;if(!li.hidden)n++});s.hidden=!n})}</script>`,
+<script src="/fiches.js" defer></script>`,
   }));
 }
 if (revisions.length) ecrire("/fiches/", page({

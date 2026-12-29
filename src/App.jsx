@@ -8,6 +8,8 @@ import { BoutonEcrire, SupprimerCompte, repondreDemande, bloquer } from "./Prive
 import { Vocal } from "./Vocal.jsx";
 import { ReglagePush, rafraichirPush, couperPush } from "./Push.jsx";
 import Appels, { BoutonsAppel } from "./Appels.jsx";
+import Dialogues, { avertir, confirmer, demanderMotif } from "./Dialogues.jsx";
+import Membres from "./Membres.jsx";
 
 const ONGLETS = [
   ["pour-toi", "Pour toi"],
@@ -95,11 +97,35 @@ export default function App() {
   useEffect(() => {
     if (!uid) return;
     const lien = new URLSearchParams(window.location.search).get("ouvrir");
-    if (lien) { window.history.replaceState(null, "", window.location.pathname); suivreLien.current?.(lien); }
+    if (lien) { window.history.replaceState(window.history.state, "", window.location.pathname); suivreLien.current?.(lien); }
     const recu = (e) => { if (typeof e.data?.ouvrir === "string") suivreLien.current?.(e.data.ouvrir); };
     navigator.serviceWorker?.addEventListener("message", recu);
     return () => navigator.serviceWorker?.removeEventListener("message", recu);
   }, [uid]);
+
+  // Bouton « retour » du téléphone : chaque écran ouvert laisse une étape dans l'historique.
+  const etape = useRef(null);
+  useEffect(() => {
+    if (!uid) { etape.current = null; return; }
+    const ecran = { onglet, groupe, profilId, precedent };
+    const cle = [onglet, groupe?.id, profilId].join();
+    if (etape.current?.cle === cle) return;
+    const n = etape.current ? etape.current.n + 1 : 0;
+    window.history[n ? "pushState" : "replaceState"]({ ecran, cle, n }, "");
+    etape.current = { cle, n };
+  }, [uid, onglet, groupe, profilId]);
+  useEffect(() => {
+    const reculer = (e) => {
+      const s = e.state;
+      if (!s?.ecran || !etape.current) return;
+      etape.current = { cle: s.cle, n: s.n };
+      setPublication(null);
+      setOnglet(s.ecran.onglet); setGroupe(s.ecran.groupe); setProfilId(s.ecran.profilId); setPrecedent(s.ecran.precedent);
+    };
+    window.addEventListener("popstate", reculer);
+    return () => window.removeEventListener("popstate", reculer);
+  }, []);
+  const retourOu = (secours) => () => (etape.current?.n > 0 ? window.history.back() : secours());
 
   if (session === undefined) return <p className="vide">Chargement…</p>;
   if (!session) return <Auth />;
@@ -128,7 +154,7 @@ export default function App() {
     }
   };
   const totalNonLus = Object.values(nonLus).reduce((n, x) => n + x.nb, 0);
-  const chat = groupe ? <Chat key={groupe.id} groupe={groupe} user={user} retour={() => setGroupe(null)} voir={voir} lu={compterNonLus} /> : null;
+  const chat = groupe ? <Chat key={groupe.id} groupe={groupe} user={user} retour={retourOu(() => setGroupe(null))} voir={voir} lu={compterNonLus} /> : null;
 
   return (
     <div className="app">
@@ -143,9 +169,9 @@ export default function App() {
         {onglet === "amis" && <Amis user={user} voir={voir} />}
         {onglet === "moi" && <Moi user={user} aller={aller} />}
         {onglet === "notifs" && <Notifs user={user} suivre={(l) => suivreLien.current(l)} />}
-        {onglet === "profil" && profilId && <ProfilEleve key={profilId} id={profilId} user={user} ecrire={ecrire} retour={() => { setProfilId(null); setOnglet(precedent); }} />}
-        {onglet === "regles" && <Regles retour={() => aller("moi")} />}
-        {onglet === "mod" && <Moderation retour={() => aller("moi")} />}
+        {onglet === "profil" && profilId && <ProfilEleve key={profilId} id={profilId} user={user} ecrire={ecrire} retour={retourOu(() => { setProfilId(null); setOnglet(precedent); })} />}
+        {onglet === "regles" && <Regles retour={retourOu(() => aller("moi"))} />}
+        {onglet === "mod" && <Moderation retour={retourOu(() => aller("moi"))} />}
       </main>
       <nav>
         {ONGLETS.map(([id, nom]) => id === "fiches" ? (
@@ -159,13 +185,14 @@ export default function App() {
       </nav>
       {publication && <Publication id={publication} user={user} voir={(id) => { setPublication(null); voir(id); }} fermer={() => setPublication(null)} />}
       <Appels user={user} />
+      <Dialogues />
     </div>
   );
 }
 
 function erreurAuth(m) {
   if (/already registered|already been registered/i.test(m)) return "Cette adresse e-mail est déjà utilisée. Connecte-toi.";
-  if (/Database error saving new user/i.test(m)) return "Impossible de créer le compte. Ce nom d’utilisateur est peut-être déjà pris.";
+  if (/Database error saving new user/i.test(m)) return "Impossible de créer le compte. Ce nom d’utilisateur est peut-être déjà pris ou réservé.";
   if (/Invalid login credentials/i.test(m)) return "E-mail ou mot de passe incorrect.";
   if (/rate limit/i.test(m)) return "Trop de tentatives. Réessaie dans quelques minutes.";
   if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return "Pas de connexion. Vérifie ton réseau et réessaie.";
@@ -444,10 +471,10 @@ function Fil({ user, voir, cloche }) {
     e.target.value = "";
     if (!x) return;
     const t = x.type.split("/")[0];
-    if (!["image", "video", "audio"].includes(t)) return alert("Choisis une photo, une vidéo ou un son.");
+    if (!["image", "video", "audio"].includes(t)) return avertir("Choisis une photo, une vidéo ou un son.");
     const max = t === "video" ? 25 : 10;
-    if (x.size > max * 1024 * 1024) return alert("Fichier trop lourd (" + max + " Mo maximum).");
-    if (t === "video" && (await dureeVideo(x)) > 61) return alert("Vidéo trop longue (1 minute maximum).");
+    if (x.size > max * 1024 * 1024) return avertir("Fichier trop lourd (" + max + " Mo maximum).");
+    if (t === "video" && (await dureeVideo(x)) > 61) return avertir("Vidéo trop longue (1 minute maximum).");
     setFichier(x);
   }
 
@@ -502,10 +529,10 @@ function Fil({ user, voir, cloche }) {
   }
 
   async function signaler(p) {
-    const raison = prompt("Pourquoi signales-tu cette publication ?");
+    const raison = await demanderMotif("Pourquoi signales-tu cette publication ?");
     if (raison === null) return;
     const { error } = await supabase.from("post_reports").insert({ post_id: p.id, reason: raison });
-    alert(error ? "Signalement impossible." : "Merci, ton signalement a été envoyé.");
+    avertir(error?.code === "23505" ? "Tu as déjà signalé ce contenu. L’équipe va le regarder." : error ? "Signalement impossible." : "Merci, ton signalement a été envoyé.");
   }
 
   async function sauver(p) {
@@ -519,7 +546,7 @@ function Fil({ user, voir, cloche }) {
   async function partager(p) {
     const texte = p.title + (p.body ? "\n" + p.body : "") + "\n— Parlons Études";
     if (navigator.share) { try { await navigator.share({ text: texte }); } catch { /* annulé */ } }
-    else { await navigator.clipboard?.writeText(texte); alert("Texte copié !"); }
+    else { await navigator.clipboard?.writeText(texte); avertir("Texte copié !"); }
   }
 
   // Avec fil_v2 / v3, le tri et le filtrage sont faits côté serveur
@@ -658,7 +685,7 @@ function Fil({ user, voir, cloche }) {
           <div className="tt-menu">
             {menu.user_id !== user.id && vue !== "gardes" && <button onClick={() => { pasInteresse(menu); setMenu(null); }}>🙅 Pas intéressé</button>}
             {menu.user_id !== user.id && <button onClick={() => { signaler(menu); setMenu(null); }}>🚩 Signaler</button>}
-            {menu.user_id === user.id && <button className="danger" onClick={() => { if (confirm("Supprimer cette publication ?")) supprimer(menu); setMenu(null); }}>🗑️ Supprimer</button>}
+            {menu.user_id === user.id && <button className="danger" onClick={async () => { const p = menu; setMenu(null); if (await confirmer("Supprimer cette publication ?", "Supprimer")) supprimer(p); }}>🗑️ Supprimer</button>}
             <button onClick={() => { partager(menu); setMenu(null); }}>↗️ Partager</button>
             <button className="lien" onClick={() => setMenu(null)}>Annuler</button>
           </div>
@@ -1182,26 +1209,27 @@ function Regles({ retour }) {
           <li>Ne publie pas d’informations privées (numéro de téléphone, adresse, mot de passe), ni de photo ou de vidéo d’une personne sans son accord.</li>
           <li>Ne publie que ce que tu as le droit de partager : pas de musique, de vidéo ou de texte copiés.</li>
           <li>Un seul compte par personne, avec ton vrai niveau.</li>
-          <li>Un contenu te gêne ? Appuie sur 🚩. L’équipe peut retirer des publications et suspendre des comptes.</li>
+          <li>Un contenu te gêne ? Touche « Signaler ». L’équipe peut retirer des publications et suspendre des comptes.</li>
         </ul>
         <h3>Confidentialité</h3>
         <ul>
-          <li>Nous gardons : ton e-mail, ton mot de passe (stocké de façon sécurisée), ton nom, ton nom d’utilisateur, ton niveau, ta série, et ce que tu publies.</li>
-          <li>Les autres élèves voient ton nom, ton nom d’utilisateur, ton niveau et ta série. Ton e-mail n’est jamais montré.</li>
+          <li>Nous gardons : ton e-mail, ton mot de passe (stocké de façon sécurisée), ton nom, ton nom d’utilisateur, ton niveau, ta série, ta photo et ta présentation si tu en ajoutes, et ce que tu publies.</li>
+          <li>Pour choisir les publications de ton fil, nous notons celles que tu regardes, combien de temps, et celles que tu aimes ou gardes. Les autres élèves ne voient pas ce que tu as regardé.</li>
+          <li>Les autres élèves voient ton nom, ton nom d’utilisateur, ta photo, ta présentation, ton niveau et ta série. Ton e-mail n’est jamais montré.</li>
           <li>Tes publications sont visibles par tous les élèves connectés. Les messages d’un groupe sont visibles par ses membres.</li>
           <li>Tu peux supprimer tes publications, commentaires et messages à tout moment.</li>
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
           <li>Si tu actives les notifications, elles passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Le contenu de tes messages privés n’y figure pas. Tu peux les couper à tout moment.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
           <li>Tu peux écrire en privé à n’importe quel élève. Si vous ne vous suivez pas tous les deux, ton premier message est une demande : un seul message, en texte, que l’autre peut accepter, refuser ou bloquer. Les messages privés ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
-          <li>Tu peux bloquer un élève : il ne pourra plus t’écrire ni t’appeler.</li>
+          <li>Tu peux bloquer un élève : il ne pourra plus t’écrire, t’appeler, te suivre, ni aimer ou commenter tes publications.</li>
           <li>Les appels audio et vidéo sont possibles seulement entre élèves qui se suivent l’un l’autre. Ils ne sont pas enregistrés. Nous gardons 30 jours qui a appelé qui et quand. Pendant un appel, vos deux appareils se connectent directement : l’adresse IP de chacun peut être visible par l’autre.</li>
           <li>Pendant un appel vidéo, ne filme personne sans son accord et n’enregistre pas l’écran. Si un appel te met mal à l’aise, raccroche, bloque l’élève et parles-en à un adulte de confiance.</li>
         </ul>
         <h3 id="suppression">Supprimer ton compte</h3>
         <ul>
           <li>Dans l’appli ou sur le site : onglet « Moi », puis « Supprimer mon compte », écris SUPPRIMER et confirme.</li>
-          <li>Sont supprimés définitivement et tout de suite : ton compte, ton profil et ta photo, tes publications, commentaires, j’aime, messages, vocaux et fichiers. Rien n’est conservé.</li>
+          <li>Sont supprimés définitivement et tout de suite : ton compte, ton profil et ta photo, tes publications, commentaires, j’aime, messages, vocaux et fichiers.</li>
           <li>Les groupes que tu as créés restent pour leurs autres membres.</li>
           <li>Pour une question, une demande de suppression, ou si tu n’arrives plus à te connecter : <a href={"mailto:" + CONTACT}>{CONTACT}</a>.</li>
         </ul>
@@ -1224,15 +1252,15 @@ function Moderation({ retour }) {
     setMessages(m || []);
   }
   async function traiterMessage(r, supprimer) {
-    if (supprimer && !confirm("Supprimer ce message pour tout le monde ?")) return;
+    if (supprimer && !(await confirmer("Supprimer ce message pour tout le monde ?", "Supprimer"))) return;
     const { error } = await supabase.rpc("traiter_signalement_message", { p_report: r.id, p_supprimer: supprimer });
-    if (error) alert("Action impossible : " + error.message);
+    if (error) avertir("Action impossible : " + error.message);
     charger();
   }
   useEffect(() => { charger(); }, []);
 
   async function retirer(r) {
-    if (!r.posts || !confirm("Supprimer cette publication ?")) return;
+    if (!r.posts || !(await confirmer("Supprimer cette publication ?", "Supprimer"))) return;
     await supabase.from("posts").delete().eq("id", r.posts.id);
     if (r.posts.media_path && !r.posts.media_path.startsWith("/")) await supabase.storage.from("medias").remove([r.posts.media_path]);
     charger();
@@ -1416,6 +1444,7 @@ function Chat({ groupe, user, retour, voir, lu }) {
   const [fermee, setFermee] = useState(false);
   const [action, setAction] = useState(false);
   const [menu, setMenu] = useState(null);
+  const [membres, setMembres] = useState(false);
   const heure = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
   async function chargerDemande() {
@@ -1478,22 +1507,22 @@ function Chat({ groupe, user, retour, voir, lu }) {
   }, [rec]);
 
   async function repondre(accepter) {
-    if (!accepter && !confirm("Refuser cette demande ? La conversation sera effacée.")) return;
+    if (!accepter && !(await confirmer("Refuser cette demande ? La conversation sera effacée.", "Refuser"))) return;
     setAction(true);
     try {
       await repondreDemande(groupe.id, accepter);
       if (accepter) { setDemande(null); charger(); } else retour();
-    } catch (e) { alert(e.message); }
+    } catch (e) { avertir(e.message); }
     setAction(false);
   }
   async function bloquerAuteur() {
-    if (!groupe.autreId || !confirm("Bloquer " + groupe.titre + " ? Il ne pourra plus t’écrire.")) return;
+    if (!groupe.autreId || !(await confirmer("Bloquer " + groupe.titre + " ? Cet élève ne pourra plus t’écrire.", "Bloquer"))) return;
     setAction(true);
     try {
       await bloquer(user.id, groupe.autreId);
       await repondreDemande(groupe.id, false);
       retour();
-    } catch (e) { alert(e.message); setAction(false); }
+    } catch (e) { avertir(e.message); setAction(false); }
   }
 
   useEffect(() => { bas.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
@@ -1504,7 +1533,7 @@ function Chat({ groupe, user, retour, voir, lu }) {
     if (!b) return;
     setTexte("");
     const { error } = await supabase.from("messages").insert({ group_id: groupe.id, kind: "texte", body: b });
-    if (error) { setTexte(b); alert(error.message || "Envoi impossible."); }
+    if (error) { setTexte(b); avertir(error.message || "Envoi impossible."); }
     charger();
   }
 
@@ -1524,7 +1553,7 @@ function Chat({ groupe, user, retour, voir, lu }) {
         const duree = Math.min(120, Math.max(1, Math.round((Date.now() - debut) / 1000)));
         const chemin = groupe.id + "/" + user.id + "-" + Date.now() + "." + ext;
         const up = await supabase.storage.from("audios").upload(chemin, new Blob(morceaux, { type }), { contentType: type });
-        if (up.error) return alert("Envoi impossible : " + up.error.message);
+        if (up.error) return avertir("Envoi impossible : " + up.error.message);
         await supabase.from("messages").insert({ group_id: groupe.id, kind: "audio", audio_path: chemin, duration_seconds: duree });
         charger();
       };
@@ -1532,7 +1561,7 @@ function Chat({ groupe, user, retour, voir, lu }) {
       setRec(r);
       setTimeout(() => { if (r.state === "recording") r.stop(); }, 120000);
     } catch {
-      alert("Autorise le micro pour envoyer un message vocal.");
+      avertir("Autorise le micro pour envoyer un message vocal.");
     }
   }
 
@@ -1540,27 +1569,27 @@ function Chat({ groupe, user, retour, voir, lu }) {
     const f = e.target.files[0];
     e.target.value = "";
     if (!f) return;
-    if (!TYPES_FICHIERS.includes(f.type)) return alert("Format non accepté. Choisis une image (JPG, PNG, WebP), un PDF ou un document Word (.docx).");
-    if (f.size > 5 * 1024 * 1024) return alert("Fichier trop lourd (5 Mo maximum).");
+    if (!TYPES_FICHIERS.includes(f.type)) return avertir("Format non accepté. Choisis une image (JPG, PNG, WebP), un PDF ou un document Word (.docx).");
+    if (f.size > 5 * 1024 * 1024) return avertir("Fichier trop lourd (5 Mo maximum).");
     setEnvoi(true);
     const propre = f.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
     const chemin = groupe.id + "/" + user.id + "-" + Date.now() + "-" + propre;
     const up = await supabase.storage.from("fichiers").upload(chemin, f, { contentType: f.type });
-    if (up.error) { setEnvoi(false); return alert("Envoi impossible : " + up.error.message); }
+    if (up.error) { setEnvoi(false); return avertir("Envoi impossible : " + up.error.message); }
     await supabase.from("messages").insert({ group_id: groupe.id, kind: "fichier", file_path: chemin, file_name: f.name.slice(0, 120), file_type: f.type, file_size: f.size });
     setEnvoi(false);
     charger();
   }
 
   async function signaler(m) {
-    const raison = prompt("Pourquoi signales-tu ce message ?");
+    const raison = await demanderMotif("Pourquoi signales-tu ce message ?");
     if (raison === null) return;
     const { error } = await supabase.from("reports").insert({ message_id: m.id, reason: raison });
-    alert(error ? "Signalement impossible." : "Merci, ton signalement a été envoyé.");
+    avertir(error?.code === "23505" ? "Tu as déjà signalé ce contenu. L’équipe va le regarder." : error ? "Signalement impossible." : "Merci, ton signalement a été envoyé.");
   }
 
   async function supprimer(m) {
-    if (!confirm("Supprimer ce message pour tout le monde ?")) return;
+    if (!(await confirmer("Supprimer ce message pour tout le monde ?", "Supprimer"))) return;
     await supabase.from("messages").delete().eq("id", m.id);
     if (m.audio_path) await supabase.storage.from("audios").remove([m.audio_path]);
     if (m.file_path) await supabase.storage.from("fichiers").remove([m.file_path]);
@@ -1586,7 +1615,8 @@ function Chat({ groupe, user, retour, voir, lu }) {
         {groupe.autreId
           ? <button type="button" className="nom-lien" onClick={() => voir(groupe.autreId)}><strong>{groupe.titre}</strong></button>
           : <strong>{groupe.titre || groupe.name}</strong>}
-        {groupe.type === "direct" && <small className="prive-indice">🔒 Privé</small>}
+        {prive ? <small className="prive-indice">🔒 Privé</small> : <button className="lien" onClick={() => setMembres(true)}>👥 Membres</button>}
+        {membres && <Feuille fermer={() => setMembres(false)} titre="Membres"><Membres groupe={groupe} user={user} voir={(id) => { setMembres(false); voir(id); }} quitte={retour} /></Feuille>}
         {prive && groupe.autreId && !demande && !fermee && <BoutonsAppel ami={{ id: groupe.autreId, username: groupe.titre.replace(/^@/, "") }} />}
       </div>
       <div className="fil">
@@ -1640,57 +1670,6 @@ function Chat({ groupe, user, retour, voir, lu }) {
           </form>
         </>
       )}
-    </div>
-  );
-}
-
-function IA({ session }) {
-  const meta = session.user.user_metadata || {};
-  const [messages, setMessages] = useState([]);
-  const [texte, setTexte] = useState("");
-  const [attente, setAttente] = useState(false);
-  const bas = useRef(null);
-
-  useEffect(() => { bas.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, attente]);
-
-  async function envoyer(e) {
-    e.preventDefault();
-    const question = texte.trim();
-    if (!question || attente) return;
-    const suite = [...messages, { role: "user", content: question }];
-    setMessages(suite);
-    setTexte("");
-    setAttente(true);
-    try {
-      const rep = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ messages: suite, niveau: meta.niveau, serie: meta.serie }),
-      });
-      const data = await rep.json();
-      if (!rep.ok) throw new Error(data.error || "Erreur");
-      setMessages([...suite, { role: "assistant", content: data.reply }]);
-    } catch {
-      setMessages([...suite, { role: "assistant", content: "Je n’ai pas pu répondre. Vérifie ta connexion et réessaie." }]);
-    }
-    setAttente(false);
-  }
-
-  return (
-    <div className="chat">
-      <div className="entete"><strong>Parlons IA</strong><small>{meta.niveau} · {meta.serie}</small></div>
-      <div className="fil">
-        {messages.length === 0 && <p className="vide">Pose ta question de cours ou d’exercice.</p>}
-        {messages.map((m, i) => (
-          <div key={i} className={"bulle " + (m.role === "user" ? "moi" : "autre")}>{m.content}</div>
-        ))}
-        {attente && <div className="bulle autre">Je réfléchis…</div>}
-        <div ref={bas} />
-      </div>
-      <form className="barre" onSubmit={envoyer}>
-        <input value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Écris ta question" />
-        <button disabled={attente}>Envoyer</button>
-      </form>
     </div>
   );
 }
