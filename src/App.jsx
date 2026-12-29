@@ -10,6 +10,7 @@ import { ReglagePush, rafraichirPush, couperPush } from "./Push.jsx";
 import Appels, { BoutonsAppel } from "./Appels.jsx";
 import Dialogues, { avertir, confirmer, demanderMotif } from "./Dialogues.jsx";
 import Membres from "./Membres.jsx";
+import { Abonnement, PaiementsAVerifier, PREMIUM } from "./Abonnement.jsx";
 
 const ONGLETS = [
   ["pour-toi", "Pour toi"],
@@ -144,7 +145,8 @@ export default function App() {
   const ecrire = (g) => { setProfilId(null); setOnglet("discussions"); setGroupe(g); window.scrollTo(0, 0); };
   suivreLien.current = async (lien) => {
     const [type, id] = lien.split(".");
-    if (type === "notifs") return aller("notifs");
+    if (type === "notifs" || type === "abonnement") return aller(type);
+    if (type === "fiche" && /^[\w-]+$/.test(id || "")) return window.location.replace("/fiches/terminale/" + id + "/");
     if (!/^[0-9a-f-]{36}$/.test(id || "")) return;
     if (type === "profil") voir(id);
     else if (type === "publication") setPublication(id);
@@ -170,6 +172,7 @@ export default function App() {
         {onglet === "moi" && <Moi user={user} aller={aller} />}
         {onglet === "notifs" && <Notifs user={user} suivre={(l) => suivreLien.current(l)} />}
         {onglet === "profil" && profilId && <ProfilEleve key={profilId} id={profilId} user={user} ecrire={ecrire} retour={retourOu(() => { setProfilId(null); setOnglet(precedent); })} />}
+        {onglet === "abonnement" && <Abonnement user={user} contact={CONTACT} retour={retourOu(() => aller("moi"))} />}
         {onglet === "regles" && <Regles retour={retourOu(() => aller("moi"))} />}
         {onglet === "mod" && <Moderation retour={retourOu(() => aller("moi"))} />}
       </main>
@@ -1168,6 +1171,7 @@ function Publication({ id, user, voir, fermer }) {
 
 // Où mène une notification quand on appuie dessus.
 function lienNotif(x) {
+  if (x.kind === "abonnement") return "abonnement";
   if (x.post_id) return "publication." + x.post_id;
   if (!x.actor_id) return null;
   return (x.kind === "follow" ? "profil." : "discussion.") + x.actor_id;
@@ -1218,6 +1222,7 @@ function Regles({ retour }) {
           <li>Les autres élèves voient ton nom, ton nom d’utilisateur, ta photo, ta présentation, ton niveau et ta série. Ton e-mail n’est jamais montré.</li>
           <li>Tes publications sont visibles par tous les élèves connectés. Les messages d’un groupe sont visibles par ses membres.</li>
           <li>Tu peux supprimer tes publications, commentaires et messages à tout moment.</li>
+          {PREMIUM && <li>Si tu achètes l’accès aux fiches de Terminale, nous gardons le numéro de transaction, le montant et la date. Le paiement se fait chez Wave : nous ne voyons jamais ton code secret.</li>}
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
           <li>Si tu actives les notifications, elles passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Le contenu de tes messages privés n’y figure pas. Tu peux les couper à tout moment.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
@@ -1278,6 +1283,7 @@ function Moderation({ retour }) {
   return (
     <div className="page">
       <button className="lien" onClick={retour}>← Retour</button>
+      <PaiementsAVerifier />
       <h2>Demandes professeur</h2>
       {demandes.length === 0 && <p className="vide">Aucune demande pour l’instant.</p>}
       {demandes.map((t) => (
@@ -1405,6 +1411,7 @@ function Moi({ user, aller }) {
         <input type="checkbox" checked={visible} onChange={basculerPresence} />
         <span>Afficher quand je suis en ligne<small>Si c’est désactivé, personne ne voit si tu es connecté.</small></span>
       </label>
+      {PREMIUM && <button onClick={() => aller("abonnement")}>🎓 Fiches de Terminale</button>}
       <ReglagePush />
       <Dons />
       {admin && <button onClick={() => aller("mod")}>🛡️ Modération</button>}

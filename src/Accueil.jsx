@@ -1,6 +1,8 @@
 // Page d'accueil publique : ce que voient les visiteurs non connectés (et Google).
 // Les boutons mènent au formulaire de connexion / d'inscription existant.
 
+import { PREMIUM } from "./Abonnement.jsx";
+
 const FONCTIONS = [
   { icone: "📚", titre: "Astuces de cours", texte: "Des formules, des méthodes et des résumés publiés par des élèves et des professeurs, avec la matière indiquée." },
   { icone: "👥", titre: "Groupes de révision", texte: "Crée un groupe avec ta classe ou tes amis pour préparer un devoir, une composition ou le Bac ensemble." },
@@ -19,7 +21,7 @@ const ETAPES = [
 const MATIERES = ["Mathématiques", "Physique-Chimie", "SVT", "Français", "Philosophie", "Histoire-Géographie", "Anglais"];
 
 const QUESTIONS = [
-  { q: "Parlons Études est-il gratuit ?", r: "L'inscription, le fil, les groupes, les messages et les appels sont gratuits, pour les élèves comme pour les professeurs." },
+  { q: "Parlons Études est-il gratuit ?", r: "L'inscription, le fil, les groupes, les messages et les appels sont gratuits, pour les élèves comme pour les professeurs." + (PREMIUM ? ` Seules les fiches de Terminale sont payantes : ${PREMIUM.prix} F pour ${PREMIUM.jours} jours.` : "") },
   { q: "Pour quelles classes ?", r: "Pour les lycéens du Sénégal : Seconde, Première et Terminale, en série scientifique (S) comme en série littéraire (L)." },
   { q: "Je suis professeur, puis-je m'inscrire ?", r: "Oui. Choisis « Professeur » à l'inscription et indique ton établissement et tes matières : l'équipe vérifie ton statut, puis ton badge apparaît." },
   { q: "Y a-t-il une application ?", r: "Oui, une application Android est disponible ci-dessous. Sur iPhone, ouvre le site dans Safari et ajoute-le à l'écran d'accueil." },

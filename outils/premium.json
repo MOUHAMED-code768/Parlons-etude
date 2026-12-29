@@ -1,0 +1,7 @@
+{
+  "actif": false,
+  "prix": 500,
+  "jours": 30,
+  "lienWave": "",
+  "gratuites": ["maths-terminale-limites-continuite-tvi", "philo-terminale-reflexion-philosophique"]
+}

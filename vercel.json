@@ -50,5 +50,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/fiche.mjs": {
+      "includeFiles": "fiches/terminale.md"
+    }
+  }
 }

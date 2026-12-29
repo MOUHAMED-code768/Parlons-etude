@@ -79,58 +79,30 @@ ecrire("/cours/", page({
 }));
 
 // Fiches de révision : fiches/<classe>.md → /fiches/, /fiches/<classe>/ et /fiches/<classe>/<slug>/
-// Format : « # slug | matière | séries | titre », « > résumé », « ## partie », « - point », « $$formule$$ »,
-// « | a | b | » (tableau), « ! piège », « ? exercice » suivi de « = corrigé ». Formules en ligne entre $…$.
-const katexLib = require("katex");
+const { ligne, lireFiches } = require("./rendu.cjs");
+const PREMIUM = require("./premium.json"), PAYANT = PREMIUM.actif && PREMIUM.lienWave.startsWith("https://pay.wave.com/");
 const CLASSES = [["seconde", "Seconde"], ["premiere", "Première"], ["terminale", "Terminale"]];
-const formule = (t, displayMode) => katexLib.renderToString(t, { displayMode, throwOnError: true, strict: "ignore" });
-const ligne = (t) => t.split(/(\$[^$]+\$)/).map((x) => /^\$.+\$$/.test(x) ? formule(x.slice(1, -1), false)
-  : e(x)).join("").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\w*])\*([^*<>]+)\*/g, "$1<i>$2</i>");
-function corpsFiche(lignes) {
-  const html = []; let bloc = null;
-  const fermer = () => { if (bloc) html.push(bloc.type === "ul" ? `<ul>${bloc.l.join("")}</ul>` : `<div class="tableau"><table>${bloc.l.join("")}</table></div>`); bloc = null; };
-  const ajouter = (type, x) => { if (bloc?.type !== type) { fermer(); bloc = { type, l: [] }; } bloc.l.push(x(bloc.l.length)); };
-  for (const l of lignes) {
-    if (!l.trim()) continue;
-    if (l.startsWith("- ")) { ajouter("ul", () => `<li>${ligne(l.slice(2))}</li>`); continue; }
-    if (l.startsWith("|")) { ajouter("table", (n) => `<tr>${l.replace(/^\||\|\s*$/g, "").split("|").map((c, i) => { const b = n === 0 || i === 0 ? "th" : "td"; return `<${b}>${ligne(c.trim())}</${b}>`; }).join("")}</tr>`); continue; }
-    fermer();
-    if (l.startsWith("## ")) html.push(`<h2>${ligne(l.slice(3))}</h2>`);
-    else if (/^\$\$.+\$\$$/.test(l)) html.push(`<div class="formule groupe">${l.slice(2, -2).split(/\\qquad/).map((f) => `<div>${formule(f.trim(), true)}</div>`).join("")}</div>`);
-    else if (l.startsWith("! ")) html.push(`<p class="piege"><b>Piège.</b> ${ligne(l.slice(2))}</p>`);
-    else if (l.startsWith("? ")) html.push(`<h2>Exercice</h2><p>${ligne(l.slice(2))}</p>`);
-    else if (l.startsWith("= ")) html.push(`<details><summary>Voir le corrigé</summary><p>${ligne(l.slice(2))}</p></details>`);
-    else html.push(`<p>${ligne(l)}</p>`);
-  }
-  fermer();
-  return html.join("\n");
-}
 const ACCROCHES = { seconde: "Les bases qui servent jusqu'au Bac.", premiere: "Dérivation, énergie mécanique, négritude.", terminale: "Logarithme, radioactivité, philosophie : le programme du Bac." };
 const revisions = [];
 for (const [cle, nom] of CLASSES) {
   const f = path.join(RACINE, "fiches", cle + ".md");
   if (!fs.existsSync(f)) continue;
-  for (const morceau of fs.readFileSync(f, "utf8").split(/^# /m).slice(1)) {
-    const [tete, ...lignes] = morceau.split("\n");
-    try {
-      const [slug, matiere, series, titre] = tete.split(" | ").map((x) => x.trim());
-      if (!/^[\w-]+$/.test(slug) || !NOMS[matiere] || !titre || revisions.some((x) => x.slug === slug)) throw new Error("en-tête incorrect");
-      const resume = lignes.find((l) => l.startsWith("> "))?.slice(2) || titre;
-      revisions.push({ slug, matiere, series, titre, resume, cle, nom, url: `/fiches/${cle}/${slug}/`, html: corpsFiche(lignes.filter((l) => !l.startsWith("> "))) });
-    } catch (err) { console.warn("Fiche ignorée (" + cle + ", " + tete.slice(0, 50) + ") : " + err.message); }
-  }
+  for (const x of lireFiches(fs.readFileSync(f, "utf8"), (t) => NOMS[t.matiere] && !revisions.some((y) => y.slug === t.slug)))
+    revisions.push({ ...x, cle, nom, url: `/fiches/${cle}/${x.slug}/`, verrou: PAYANT && cle === "terminale" && !PREMIUM.gratuites.includes(x.slug) });
 }
-const carteFiche = (x) => `<li data-s="${e(x.series)}"><a href="${x.url}"><small>${e(NOMS[x.matiere])} · Série ${e(x.series)}</small><b>${e(x.titre)}</b><span>${e(x.resume.replace(/\$/g, ""))}</span></a></li>`;
+// Fiche payante : la page publique ne contient que le plan. Le reste vient de /api/fiche si l'accès est actif.
+const verrou = (x) => `<div class="verrou" data-slug="${x.slug}"><h2>Dans cette fiche</h2><ul>${x.parties.map((p) => `<li>${p}</li>`).join("")}<li>Un exercice corrigé</li></ul><p class="etat" role="status"></p><a class="bouton" href="/?ouvrir=abonnement">Débloquer les fiches de Terminale : ${PREMIUM.prix} F pour ${PREMIUM.jours} jours</a><p class="note">Pour voir une fiche avant de payer : ${revisions.filter((y) => PREMIUM.gratuites.includes(y.slug)).map((y) => `<a href="${y.url}">${e(y.titre)}</a>`).join(" ou ")}.</p></div>`;
+const carteFiche = (x) => `<li data-s="${e(x.series)}"><a href="${x.url}"><small>${e(NOMS[x.matiere])} · Série ${e(x.series)}${x.verrou ? " · 🔒" : ""}</small><b>${e(x.titre)}</b><span>${e(x.resume.replace(/\$/g, ""))}</span></a></li>`;
 const editeur = { "@type": "Organization", name: "Parlons Études", url: SITE + "/" };
 for (const x of revisions) {
   const soeurs = revisions.filter((y) => y !== x && y.cle === x.cle);
   const autres = [...soeurs.filter((y) => y.matiere === x.matiere), ...soeurs.filter((y) => y.matiere !== x.matiere)].slice(0, 4);
   ecrire(x.url, page({
     url: x.url, titre: `${x.titre} – Fiche de révision ${x.nom}`, desc: `Fiche de révision ${x.nom} : ${x.resume.replace(/\$/g, "")}`, type: "article",
-    donnees: { "@context": "https://schema.org", "@type": "LearningResource", name: x.titre, description: x.resume.replace(/\$/g, ""), learningResourceType: "Fiche de révision", educationalLevel: x.nom, about: NOMS[x.matiere], inLanguage: "fr", isAccessibleForFree: true, url: SITE + x.url, publisher: editeur },
+    donnees: { "@context": "https://schema.org", "@type": "LearningResource", name: x.titre, description: x.resume.replace(/\$/g, ""), learningResourceType: "Fiche de révision", educationalLevel: x.nom, about: NOMS[x.matiere], inLanguage: "fr", isAccessibleForFree: !x.verrou, url: SITE + x.url, publisher: editeur },
     corps: `<article class="fiche"><p class="fil"><a href="/fiches/">Fiches</a> › <a href="/fiches/${x.cle}/">${x.nom}</a> › ${e(NOMS[x.matiere])}</p><h1>${e(x.titre)}</h1><p class="intro">${ligne(x.resume)}</p>
 <p class="outils"><span class="puce">${x.nom}</span><span class="puce">Série ${e(x.series)}</span><button type="button" class="imprimer">Imprimer ou PDF</button></p><script src="/fiches.js" defer></script>
-${x.html}
+${x.verrou ? verrou(x) : x.html}
 <p class="note">Fiche de rappel : elle complète le cours de ton professeur, elle ne le remplace pas.</p></article><section class="suite"><h2>Autres fiches de ${x.nom}</h2><ul class="cartes">${autres.map(carteFiche).join("")}</ul></section>`,
   }));
 }
@@ -138,7 +110,7 @@ for (const [cle, nom] of CLASSES) {
   const l = revisions.filter((x) => x.cle === cle), url = `/fiches/${cle}/`;
   if (!l.length) continue;
   ecrire(url, page({
-    url, titre: `Fiches de révision ${nom} – Parlons Études`, desc: `${l.length} fiches de révision gratuites pour la classe de ${nom} au Sénégal, séries L et S : l'essentiel, les pièges et un exercice corrigé.`,
+    url, titre: `Fiches de révision ${nom} – Parlons Études`, desc: `${l.length} fiches de révision ${l.some((x) => x.verrou) ? "" : "gratuites "}pour la classe de ${nom} au Sénégal, séries L et S : l'essentiel, les pièges et un exercice corrigé.`,
     donnees: { "@context": "https://schema.org", "@type": "ItemList", itemListElement: l.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + x.url, name: x.titre })) },
     corps: `<p class="fil"><a href="/fiches/">Fiches</a> › ${nom}</p><h1>Fiches de révision : ${nom}</h1><p class="intro">L'essentiel, les pièges et un exercice corrigé.</p>
 <div class="filtres" role="group" aria-label="Choisir la série"><button type="button" aria-pressed="true" data-f="">Toutes</button><button type="button" aria-pressed="false" data-f="L">Série L</button><button type="button" aria-pressed="false" data-f="S">Série S</button></div>
@@ -148,9 +120,9 @@ ${Object.keys(NOMS).filter((m) => l.some((x) => x.matiere === m)).map((m) => `<s
   }));
 }
 if (revisions.length) ecrire("/fiches/", page({
-  url: "/fiches/", titre: "Fiches de révision lycée Sénégal : Seconde, Première, Terminale", desc: "Fiches de révision gratuites pour les lycéens du Sénégal, triées par classe et par matière, avec un exercice corrigé dans chaque fiche.",
+  url: "/fiches/", titre: "Fiches de révision lycée Sénégal : Seconde, Première, Terminale", desc: `Fiches de révision ${PAYANT ? "" : "gratuites "}pour les lycéens du Sénégal, triées par classe et par matière, avec un exercice corrigé dans chaque fiche.`,
   donnees: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Fiches de révision", url: SITE + "/fiches/", inLanguage: "fr", publisher: editeur },
-  corps: `<h1>On ne se limite pas à notre classe</h1><p class="intro">Toutes les fiches de révision sont ouvertes à tous : découvre ce qui t'attend en Terminale ou reprends tes bases de Seconde. Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li id="${cle}"><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul>`,
+  corps: `<h1>On ne se limite pas à notre classe</h1><p class="intro">${PAYANT ? `Les fiches de Seconde et de Première sont gratuites. Celles de Terminale coûtent ${PREMIUM.prix} F pour ${PREMIUM.jours} jours.` : "Toutes les fiches de révision sont ouvertes à tous : découvre ce qui t'attend en Terminale ou reprends tes bases de Seconde."} Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li id="${cle}"><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul>`,
 }));
 
 // Style et polices des formules
@@ -166,7 +138,7 @@ header nav{display:flex;gap:18px}.classes b{font-size:1.5rem}.classes li{scroll-
 .fiche ul:not(.cartes){padding-left:22px;margin:0 0 14px}.fiche li{margin-bottom:6px}
 .piege{margin:16px 0;padding:12px 16px;border-radius:14px;background:#3a2a12;color:#ffe9b8}.piege b{color:#ffc83d}.note{margin-top:28px;font-size:.9rem;color:#b9c3e2}
 .fiche{overflow-x:clip}.fiche p:has(.mfrac),.fiche li:has(.mfrac){line-height:2.5}.formule,.tableau,details{position:relative;contain:paint}.groupe{display:flex;flex-wrap:wrap;justify-content:space-evenly;column-gap:28px}.groupe>div{max-width:100%;overflow-x:auto;overflow-y:hidden}.groupe .katex-display{margin:.55em 0}@media (max-width:480px){.groupe{font-size:.86rem}}.tableau{overflow-x:auto;margin:8px 0 18px;border-radius:14px;background:#111838}table{border-collapse:collapse;width:100%}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #26315f}tr:last-child>*{border-bottom:0}tr:first-child th,th{color:#ffd978}
-.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.puce{padding:5px 12px;border-radius:999px;background:#1a2452;font-size:.88rem}button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:1px solid #42508c;border-radius:999px;background:none;color:#fff;cursor:pointer}.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#120d00}
+.bouton{display:inline-block;margin:14px 0;padding:12px 20px;border-radius:999px;background:#ffc83d;color:#120d00;font-weight:700;text-decoration:none}.verrou ul{padding-left:20px}.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.puce{padding:5px 12px;border-radius:999px;background:#1a2452;font-size:.88rem}button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:1px solid #42508c;border-radius:999px;background:none;color:#fff;cursor:pointer}.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#120d00}
 @media print{body,.formule,.tableau,details,.piege{background:#fff!important;color:#000!important}body{font-size:11.5pt}header,footer,.appel,.suite,.outils button,summary,.fil{display:none}a,.piege b,th,tr:first-child th,.intro,.note{color:#000}.formule,.piege,details,.tableau{border:1px solid #999;break-inside:avoid}h2{break-after:avoid}.puce{background:none;border:1px solid #999}}
 .appel{margin:44px 0 10px;padding:4px 22px 24px;border-radius:22px;background:#1a2768}.bouton{display:inline-block;margin-top:6px;padding:13px 24px;border-radius:999px;background:#ffc83d;color:#120d00;font-weight:800;text-decoration:none}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid #ffc83d;outline-offset:3px}footer{font-size:.9rem;padding-bottom:40px}`);

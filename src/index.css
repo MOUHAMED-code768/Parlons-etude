@@ -620,3 +620,8 @@ audio.pub-media{background:none}
 .membres p,.membres small{color:#4a557c}
 .membre{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border-radius:14px;background:#f1f3fb;color:#0b1130;font-weight:600;text-align:left}
 .tt-feuille .membres button.danger{background:#fff;color:#b01f42;border:1.5px solid #eec5cf;margin-top:10px}
+.abo{display:flex;flex-direction:column;gap:12px}
+.abo h2{margin:0}
+.abo a{color:var(--or)}
+.abo .payer{display:block;padding:14px 18px;border-radius:999px;background:#1dc8ff;color:#06233a;font-weight:700;text-align:center;text-decoration:none}
+.abo form button{width:100%}
