@@ -178,7 +178,7 @@ Baudelaire (*Les Fleurs du mal*, 1857) est à la charnière : il annonce le symb
 - 1820 : *Méditations poétiques* de Lamartine.
 - 1830 : bataille d'*Hernani*, drame de Victor Hugo.
 - 1885 : *Germinal* de Zola.
-! Un auteur ne se réduit pas à une étiquette. Montre toujours, avec une citation, ce qui rattache **ce texte** au courant.
+! Le nom de l'auteur ne suffit pas : montre, avec une citation, ce qui rattache **ce texte** au courant.
 ? Quelle est la différence entre un poème romantique et un poème parnassien ?
 = Le poème romantique exprime le « moi » et ses émotions, et il peut défendre une cause. Le poème parnassien refuse les confidences et l'utilité : il cherche la beauté pure par le travail de la forme.
 

@@ -137,7 +137,7 @@ Les végétaux verts sont des **producteurs primaires** : ils sont à la base de
 - Déforestation, feux de brousse, surpâturage et pollution déséquilibrent l'écosystème.
 ! Dans une chaîne, la flèche signifie « est mangé par » : herbe → criquet → oiseau.
 ? Dans la chaîne mil → criquet → oiseau, que se passe-t-il d'abord si tous les oiseaux disparaissent ?
-= Les criquets, qui ont moins de prédateurs, se multiplient. Ils mangent davantage de mil et la récolte baisse. Une chaîne est un équilibre : toucher un maillon touche les autres.
+= Les criquets, qui ont moins de prédateurs, se multiplient. Ils mangent davantage de mil et la récolte baisse.
 
 # francais-seconde-figures-de-style | Français | L et S | Les figures de style
 > Reconnaître la figure, puis surtout expliquer son effet.
