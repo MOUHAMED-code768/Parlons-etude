@@ -247,7 +247,7 @@ Les allèles sont **A** (hémoglobine normale) et **S**. AS est porteur, en gén
 Risque d'enfant malade : $\dfrac14$. Risque d'enfant porteur AS : $\dfrac12$.
 ! Le risque est le même à **chaque** grossesse. Un enfant malade ne « protège » pas les suivants.
 ? Un parent AS et un parent AA attendent un enfant. Quel est le risque qu'il soit malade ?
-= L'enfant reçoit forcément un A du parent AA. Il sera AA ($\dfrac12$) ou AS ($\dfrac12$), jamais SS : le risque de maladie est nul. Connaître son électrophorèse avant de fonder une famille est utile.
+= L'enfant reçoit forcément un A du parent AA. Il sera AA ($\dfrac12$) ou AS ($\dfrac12$), jamais SS : le risque de maladie est nul. Une électrophorèse, faite avant de fonder une famille, permet de savoir si l'on est porteur.
 
 # philo-terminale-reflexion-philosophique | Philo | L et S | La réflexion philosophique
 > Qu'est-ce que philosopher ? Mythe, science, religion et philosophie africaine.
@@ -267,7 +267,7 @@ Le mot vient du grec : *philo-sophia*, l'amour de la sagesse. Philosopher, c'est
 ## Le débat sur la philosophie africaine
 - **Tempels**, *La Philosophie bantoue* (1945) : il existe une vision du monde africaine cohérente.
 - **Hountondji** et **Towa** critiquent cette « ethnophilosophie » : une philosophie suppose une réflexion critique et personnelle, pas seulement une croyance collective.
-! Opposer brutalement la philosophie et la religion est un piège : montre d'abord la différence, puis le dialogue possible.
+! N'oppose pas brutalement la philosophie et la religion : montre d'abord la différence, puis le dialogue possible.
 ? « La philosophie est-elle inutile ? » Propose un plan.
 = I. Elle semble inutile : elle ne produit rien de concret et ses réponses divergent. II. Mais elle forme l'esprit critique et libère des préjugés. III. Son utilité est d'un autre ordre : elle éclaire le sens de nos actions, y compris l'usage de la technique.
 
