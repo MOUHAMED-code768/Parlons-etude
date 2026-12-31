@@ -10,6 +10,7 @@ import { ReglagePush, rafraichirPush, couperPush } from "./Push.jsx";
 import Appels, { BoutonsAppel } from "./Appels.jsx";
 import Dialogues, { avertir, confirmer, demanderMotif } from "./Dialogues.jsx";
 import Membres from "./Membres.jsx";
+import { ApercuSignale, Preuves, Suspensions, detailMessage, genreFichier, suspendre } from "./Moderation.jsx";
 
 const ONGLETS = [
   ["pour-toi", "Pour toi"],
@@ -238,6 +239,7 @@ function Formulaire({ modeInitial, accueil }) {
   const [f, setF] = useState({ email: "", password: "", username: "", full_name: "", niveau: "Seconde", serie: "Scientifique", type: "eleve", ecole: "", matieres: "" });
   const [msg, setMsg] = useState("");
   const [accepte, setAccepte] = useState(false);
+  const [accord, setAccord] = useState(false);
   const [regles, setRegles] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -248,6 +250,7 @@ function Formulaire({ modeInitial, accueil }) {
     e.preventDefault();
     setMsg("");
     if (inscription && !accepte) return setMsg("Accepte les règles pour t’inscrire.");
+    if (inscription && !accord) return setMsg("Confirme que tu as 18 ans ou l’accord d’un parent ou d’un tuteur.");
     setEnvoi(true);
     const { email, password, ...profil } = f;
     profil.username = f.username.trim();
@@ -256,7 +259,7 @@ function Formulaire({ modeInitial, accueil }) {
     if (inscription) {
       const { data: libre } = await supabase.rpc("username_libre", { p_nom: profil.username });
       if (libre === false) { setEnvoi(false); return setMsg("Ce nom d’utilisateur est déjà pris. Choisis-en un autre."); }
-      ({ error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: profil, emailRedirectTo: window.location.origin } }));
+      ({ error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { ...profil, accord_parental: true }, emailRedirectTo: window.location.origin } }));
     } else {
       ({ error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }));
     }
@@ -314,6 +317,12 @@ function Formulaire({ modeInitial, accueil }) {
           <label className="accord">
             <input type="checkbox" checked={accepte} onChange={(e) => setAccepte(e.target.checked)} />
             <span>J’accepte les <a href="#regles" onClick={(e) => { e.preventDefault(); setRegles(true); }}>règles et la confidentialité</a></span>
+          </label>
+        )}
+        {inscription && (
+          <label className="accord">
+            <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
+            <span>J’ai 18 ans ou plus, ou j’ai l’accord d’un parent ou d’un tuteur</span>
           </label>
         )}
         <button disabled={envoi}>{envoi ? "Un instant…" : inscription ? "Créer mon compte" : "Me connecter"}</button>
@@ -1217,11 +1226,11 @@ function Regles({ retour }) {
           <li>Pour choisir les publications de ton fil, nous notons celles que tu regardes, combien de temps, et celles que tu aimes ou gardes. Les autres élèves ne voient pas ce que tu as regardé.</li>
           <li>Les autres élèves voient ton nom, ton nom d’utilisateur, ta photo, ta présentation, ton niveau et ta série. Ton e-mail n’est jamais montré.</li>
           <li>Tes publications sont visibles par tous les élèves connectés. Les messages d’un groupe sont visibles par ses membres.</li>
-          <li>Tu peux supprimer tes publications, commentaires et messages à tout moment.</li>
+          <li>Tu peux supprimer tes publications, commentaires et messages à tout moment. Si une publication ou un message a été signalé, l’équipe de modération en garde une copie jusqu’à ce que le signalement soit traité, même si tu supprimes ton compte.</li>
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
           <li>Si tu actives les notifications, elles passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Le contenu de tes messages privés n’y figure pas. Tu peux les couper à tout moment.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
-          <li>Tu peux écrire en privé à n’importe quel élève. Si vous ne vous suivez pas tous les deux, ton premier message est une demande : un seul message, en texte, que l’autre peut accepter, refuser ou bloquer. Les messages privés ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
+          <li>Tu peux écrire en privé à n’importe quel élève. Si vous ne vous suivez pas tous les deux, ton premier message est une demande : un seul message, en texte, que l’autre peut accepter, refuser ou bloquer. S’il refuse, tu ne peux pas lui renvoyer de demande pendant 30 jours. Les messages privés ne sont visibles que par vous deux, et par l’équipe de modération si un message est signalé.</li>
           <li>Tu peux bloquer un élève : il ne pourra plus t’écrire, t’appeler, te suivre, ni aimer ou commenter tes publications.</li>
           <li>Les appels audio et vidéo sont possibles seulement entre élèves qui se suivent l’un l’autre. Ils ne sont pas enregistrés. Nous gardons 30 jours qui a appelé qui et quand. Pendant un appel, vos deux appareils se connectent directement : l’adresse IP de chacun peut être visible par l’autre.</li>
           <li>Pendant un appel vidéo, ne filme personne sans son accord et n’enregistre pas l’écran. Si un appel te met mal à l’aise, raccroche, bloque l’élève et parles-en à un adulte de confiance.</li>
@@ -1229,7 +1238,7 @@ function Regles({ retour }) {
         <h3 id="suppression">Supprimer ton compte</h3>
         <ul>
           <li>Dans l’appli ou sur le site : onglet « Moi », puis « Supprimer mon compte », écris SUPPRIMER et confirme.</li>
-          <li>Sont supprimés définitivement et tout de suite : ton compte, ton profil et ta photo, tes publications, commentaires, j’aime, messages, vocaux et fichiers.</li>
+          <li>Sont supprimés définitivement et tout de suite : ton compte, ton profil et ta photo, tes publications, commentaires, j’aime, messages, vocaux et fichiers (sauf la copie d’un contenu signalé, gardée jusqu’au traitement du signalement).</li>
           <li>Les groupes que tu as créés restent pour leurs autres membres.</li>
           <li>Pour une question, une demande de suppression, ou si tu n’arrives plus à te connecter : <a href={"mailto:" + CONTACT}>{CONTACT}</a>.</li>
         </ul>
@@ -1242,9 +1251,14 @@ function Moderation({ retour }) {
   const [liste, setListe] = useState(null);
   const [demandes, setDemandes] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [version, setVersion] = useState(0); // recharge la liste des comptes suspendus
+
+  async function suspendreAuteur(id, nom, motif) {
+    if (id && (await suspendre(id, nom, motif))) setVersion((v) => v + 1);
+  }
 
   async function charger() {
-    const { data } = await supabase.from("post_reports").select("id, reason, created_at, posts(id, title, body, auteur, kind, media_path)").order("created_at", { ascending: false }).limit(100);
+    const { data } = await supabase.from("post_reports").select("id, reason, created_at, posts(id, user_id, title, body, auteur, kind, media_path)").order("created_at", { ascending: false }).limit(100);
     setListe(data || []);
     const { data: d } = await supabase.rpc("demandes_profs");
     setDemandes(d || []);
@@ -1253,6 +1267,15 @@ function Moderation({ retour }) {
   }
   async function traiterMessage(r, supprimer) {
     if (supprimer && !(await confirmer("Supprimer ce message pour tout le monde ?", "Supprimer"))) return;
+    // Le fichier d'abord : une fois le message effacé, il ne serait plus accessible.
+    if (supprimer && (r.kind === "audio" || r.kind === "fichier")) {
+      const d = await detailMessage(r.id);
+      if (!d) return;
+      if (d.chemin) {
+        const { error } = await supabase.storage.from(d.seau).remove([d.chemin]);
+        if (error) return avertir("Action impossible : " + error.message);
+      }
+    }
     const { error } = await supabase.rpc("traiter_signalement_message", { p_report: r.id, p_supprimer: supprimer });
     if (error) avertir("Action impossible : " + error.message);
     charger();
@@ -1298,8 +1321,10 @@ function Moderation({ retour }) {
           <small>{depuis(r.created_at)} · motif : {r.reason || "non précisé"}</small>
           <strong>@{r.auteur || "compte supprimé"} · {r.groupe === "Discussion privée" ? "🔒 message privé" : "groupe « " + (r.groupe || "?") + " »"}</strong>
           <p>{r.kind === "audio" ? "🎤 Message vocal" : r.kind === "fichier" ? "📎 Fichier : " + (r.file_name || "sans nom") : r.body}</p>
+          {(r.kind === "audio" || r.kind === "fichier") && <ApercuSignale trouver={async () => { const d = await detailMessage(r.id); return d && { ...d, genre: genreFichier(d) }; }} />}
           <div className="act-mod">
             <button onClick={() => traiterMessage(r, true)}>Supprimer le message</button>
+            <button className="lien danger" onClick={async () => { const d = await detailMessage(r.id); if (d) suspendreAuteur(d.auteur_id, r.auteur, r.reason); }}>Suspendre l’auteur</button>
             <button className="lien" onClick={() => traiterMessage(r, false)}>Ignorer</button>
           </div>
         </div>
@@ -1312,12 +1337,16 @@ function Moderation({ retour }) {
           {r.posts
             ? <><strong>@{r.posts.auteur} · {r.posts.kind}</strong><p>{r.posts.title}{r.posts.body ? " — " + r.posts.body : ""}</p></>
             : <p>Publication déjà supprimée.</p>}
+          {r.posts?.media_path && <ApercuSignale trouver={async () => ({ seau: "medias", chemin: r.posts.media_path, genre: r.posts.kind })} />}
           <div className="act-mod">
             {r.posts && <button onClick={() => retirer(r)}>Supprimer la publication</button>}
+            {r.posts && <button className="lien danger" onClick={() => suspendreAuteur(r.posts.user_id, r.posts.auteur, r.reason)}>Suspendre l’auteur</button>}
             <button className="lien" onClick={() => ignorer(r)}>Ignorer</button>
           </div>
         </div>
       ))}
+      <Preuves version={version} suspendreAuteur={suspendreAuteur} />
+      <Suspensions version={version} />
     </div>
   );
 }
@@ -1548,7 +1577,7 @@ function Chat({ groupe, user, retour, voir, lu }) {
       r.onstop = async () => {
         flux.getTracks().forEach((t) => t.stop());
         setRec(null);
-        const type = r.mimeType || "audio/mp4";
+        const type = (r.mimeType || "audio/mp4").split(";")[0]; // sans « ;codecs=… »
         const ext = type.includes("webm") ? "webm" : type.includes("ogg") ? "ogg" : "m4a";
         const duree = Math.min(120, Math.max(1, Math.round((Date.now() - debut) / 1000)));
         const chemin = groupe.id + "/" + user.id + "-" + Date.now() + "." + ext;
