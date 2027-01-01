@@ -72,6 +72,15 @@
       ]
     },
     {
+      "source": "/car/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    },
+    {
       "source": "/fiches/images/(.*)",
       "headers": [
         {
