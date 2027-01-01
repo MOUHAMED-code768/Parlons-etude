@@ -139,6 +139,7 @@ L'ADN est répliqué pendant la phase **S**. Chaque chromosome passe alors d'une
 - **Métaphase** : les chromosomes s'alignent sur la plaque équatoriale.
 - **Anaphase** : les chromatides de chaque chromosome se séparent et migrent vers les pôles opposés.
 - **Télophase** : deux noyaux se reforment. Le cytoplasme se partage ensuite.
+@ mitose-oignon
 ## À quoi sert la mitose
 Croissance, renouvellement des cellules, cicatrisation et reproduction asexuée. L'information génétique est conservée.
 | | Cellule animale | Cellule végétale |
@@ -184,6 +185,7 @@ Baudelaire (*Les Fleurs du mal*, 1857) est à la charnière : il annonce le symb
 
 # francais-premiere-negritude | Français | L et S | La négritude
 > Origine, thèmes, auteurs et critiques du mouvement.
+@ senghor-1978
 ## Origine
 - Le mouvement naît à Paris dans les années 1930, autour d'étudiants noirs : **Aimé Césaire**, **Léopold Sédar Senghor** et **Léon-Gontran Damas**.
 - Le journal *L'Étudiant noir* paraît en 1935.

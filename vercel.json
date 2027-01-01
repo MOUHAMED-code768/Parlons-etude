@@ -70,6 +70,15 @@
           "value": "public, max-age=86400"
         }
       ]
+    },
+    {
+      "source": "/fiches/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ]
 }

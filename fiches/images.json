@@ -1,0 +1,62 @@
+{
+  "mansa-moussa": {
+    "fichier": "mansa-moussa.jpg",
+    "l": 700,
+    "h": 800,
+    "alt": "Dessin ancien d'un roi assis sur un trône, avec une couronne d'or, tenant un disque d'or.",
+    "legende": "Mansa Moussa tenant une pièce d'or, sur l'Atlas catalan (1375). Sa richesse était connue jusqu'en Europe.",
+    "auteur": "Atelier attribué à Abraham Cresques, Bibliothèque nationale de France",
+    "licence": "Domaine public",
+    "source": "https://commons.wikimedia.org/wiki/File:Catalan_Atlas_BNF_Sheet_6_Mansa_Musa_(cropped).jpg"
+  },
+  "senghor-1978": {
+    "fichier": "senghor-1978.jpg",
+    "l": 557,
+    "h": 760,
+    "alt": "Portrait en noir et blanc de Léopold Sédar Senghor, souriant, avec des lunettes.",
+    "legende": "Léopold Sédar Senghor à l'UNESCO, à Paris, en 1978.",
+    "auteur": "Dominique Roger / UNESCO",
+    "licence": "CC BY-SA 3.0 IGO",
+    "lien": "https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:UNESCO_History,_Visite_de_S._Exc._M._L%C3%A9opold_Sedar_Senghor,_Pr%C3%A9sident_de_la_R%C3%A9publique_du_S%C3%A9n%C3%A9gal_-_UNESCO_-_PHOTO0000002688_0001_(cropped).tiff",
+    "modif": "image réduite"
+  },
+  "mitose-oignon": {
+    "fichier": "mitose-oignon.jpg",
+    "l": 800,
+    "h": 750,
+    "alt": "Cellules de racine vues au microscope : des noyaux ronds colorés en rose, et une cellule où deux groupes de chromosomes s'écartent.",
+    "legende": "Cellules d'oignon au microscope. Cherche la cellule en anaphase : ses deux groupes de chromatides s'écartent.",
+    "auteur": "Viascos",
+    "licence": "CC BY-SA 4.0",
+    "lien": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Anafase_Mitosis_Cebolla.jpg",
+    "modif": "image recadrée et réduite"
+  },
+  "elodee-amidon": {
+    "fichier": "elodee-amidon.jpg",
+    "l": 800,
+    "h": 597,
+    "alt": "Cellules de feuille allongées vues au microscope, remplies de petits grains sombres.",
+    "legende": "Feuille d'élodée colorée à l'eau iodée (lugol) : les petits grains sont les chloroplastes, assombris par l'amidon.",
+    "auteur": "LGTSVT",
+    "licence": "CC BY-SA 4.0",
+    "lien": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chloroplastes.jpg",
+    "modif": "image réduite"
+  },
+  "circuit-ohm": {
+    "fichier": "circuit-ohm.svg",
+    "l": 440,
+    "h": 400,
+    "alt": "Circuit électrique : générateur, ampèremètre en série, conducteur ohmique R et voltmètre branché à ses bornes.",
+    "legende": "L'ampèremètre est traversé par le courant. Le voltmètre se branche aux bornes de R."
+  },
+  "saisons": {
+    "fichier": "saisons.svg",
+    "l": 480,
+    "h": 520,
+    "alt": "La Terre à quatre dates autour du Soleil. Son axe garde toujours la même inclinaison.",
+    "legende": "L'axe de la Terre garde la même direction toute l'année. En juin, le pôle Nord penche vers le Soleil ; en décembre, il penche de l'autre côté."
+  }
+}

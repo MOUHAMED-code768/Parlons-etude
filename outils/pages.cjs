@@ -98,6 +98,16 @@ const CLASSES = [["seconde", "Seconde"], ["premiere", "Première"], ["terminale"
 const formule = (t, displayMode) => katexLib.renderToString(t, { displayMode, throwOnError: true, strict: "ignore" });
 const ligne = (t) => t.split(/(\$[^$]+\$)/).map((x) => /^\$.+\$$/.test(x) ? formule(x.slice(1, -1), false)
   : e(x)).join("").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\w*])\*([^*<>]+)\*/g, "$1<i>$2</i>");
+// Images des fiches : « @ nom » dans la fiche, détails et crédits dans fiches/images.json.
+const IMAGES = JSON.parse(fs.readFileSync(path.join(RACINE, "fiches/images.json"), "utf8"));
+function figure(nom) {
+  const x = IMAGES[nom];
+  if (!x || !fs.existsSync(path.join(RACINE, "public/fiches/images", x.fichier))) throw new Error("image inconnue : " + nom);
+  const licence = x.lien ? `<a href="${e(x.lien)}" rel="license noopener">${e(x.licence)}</a>` : e(x.licence || "");
+  const credit = x.auteur ? `<small>${e(x.auteur)}, ${licence}, <a href="${e(x.source)}" rel="noopener">Wikimedia Commons</a>${x.modif ? " (" + e(x.modif) + ")" : ""}</small>` : "";
+  return `<figure><img src="/fiches/images/${x.fichier}" alt="${e(x.alt)}" width="${x.l}" height="${x.h}" loading="lazy" decoding="async"><figcaption>${e(x.legende)}${credit}</figcaption></figure>`;
+}
+
 function corpsFiche(lignes) {
   const html = []; let bloc = null;
   const fermer = () => { if (bloc) html.push(bloc.type === "ul" ? `<ul>${bloc.l.join("")}</ul>` : `<div class="tableau"><table>${bloc.l.join("")}</table></div>`); bloc = null; };
@@ -107,7 +117,8 @@ function corpsFiche(lignes) {
     if (l.startsWith("- ")) { ajouter("ul", () => `<li>${ligne(l.slice(2))}</li>`); continue; }
     if (l.startsWith("|")) { ajouter("table", (n) => `<tr>${l.replace(/^\||\|\s*$/g, "").split("|").map((c, i) => { const b = n === 0 || i === 0 ? "th" : "td"; return `<${b}>${ligne(c.trim())}</${b}>`; }).join("")}</tr>`); continue; }
     fermer();
-    if (l.startsWith("## ")) html.push(`<h2>${ligne(l.slice(3))}</h2>`);
+    if (l.startsWith("@ ")) html.push(figure(l.slice(2).trim()));
+    else if (l.startsWith("## ")) html.push(`<h2>${ligne(l.slice(3))}</h2>`);
     else if (/^\$\$.+\$\$$/.test(l)) html.push(`<div class="formule groupe">${l.slice(2, -2).split(/\\qquad/).map((f) => `<div>${formule(f.trim(), true)}</div>`).join("")}</div>`);
     else if (l.startsWith("! ")) html.push(`<p class="piege"><b>Piège.</b> ${ligne(l.slice(2))}</p>`);
     else if (l.startsWith("? ")) html.push(`<h2>Exercice</h2><p>${ligne(l.slice(2))}</p>`);
@@ -178,6 +189,7 @@ fs.writeFileSync(path.join(DIST, "cours/cours.css"), `*{box-sizing:border-box;ma
 header,main,footer{max-width:760px;margin:0 auto;padding:16px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
 a{color:#a9bbff}.marque{font-size:1.3rem;font-weight:800;color:#fff;text-decoration:none}.marque span{color:#ffc83d}
 h1{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.2;margin:8px 0 10px;text-wrap:balance}h2{font-size:1.25rem;margin:32px 0 10px}p{margin:0 0 12px}.intro,.fil,footer{color:#b9c3e2}.fil{font-size:.9rem}
+figure{margin:18px 0}figure img{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin:0 auto;border-radius:6px;background:#fbf9f3}figcaption{margin-top:8px;color:#d5dcf3;font-size:.92rem;line-height:1.5}figcaption small{display:block;color:#98a4cb;font-size:.78rem}
 video{display:block;width:100%;max-height:75vh;margin:18px 0;border-radius:18px;background:#000}
 .formule{overflow-x:auto;margin:4px 0 16px;padding:6px 14px;border-radius:14px;background:#141c46}
 details{margin:12px 0;padding:12px 16px;border-radius:14px;background:#141c46}summary{cursor:pointer;font-weight:700;color:#ffc83d}details p{margin-top:10px}
