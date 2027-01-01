@@ -49,7 +49,9 @@ for (const [ip, p] of tous.entries()) {
     if (["pop", "tombe"].includes(e.anim) && !e.sansSon) pops.push(i);
     const st = e.plein ? "inset:0;--tx:0;--ty:0" : [`left:${e.x}px`, `top:${e.y}px`, e.l ? `width:${e.l}px` : ""].join(";");
     const data = [`data-in="${rnd(i)}"`, `data-anim="${e.anim || (e.plein ? "aucune" : "monte")}"`, `data-op="${e.op ?? 1}"`, e.fin ? `data-out="${rnd(quand(e.fin.p, e.fin.d))}"` : "",
-      e.dx ? `data-dx="${e.dx}"` : "", e.tourne ? `data-tourne="${e.tourne}"` : "", e.flotte ? `data-flotte="${e.flotte}"` : ""].join(" ");
+      e.dx ? `data-dx="${e.dx}"` : "", e.tourne ? `data-tourne="${e.tourne}"` : "", e.flotte ? `data-flotte="${e.flotte}"` : "",
+      // « vie » (style série) : les personnages respirent, les objets flottent, les gros textes claquent
+      e.fond || e.plein || e.vie === false ? "" : `data-vie="${/^<svg viewBox="0 -?\d+ 200 /.test(e.h) ? "perso" : /citation|serie-nom|date-or/.test(e.cls || "") ? "texte" : /^<svg/.test(e.h) && e.anim !== "remplit" ? "objet" : ""}"`].join(" ");
     return `<div class="el ${e.plein ? "plein" : e.ancre || "centre"} ${e.halo ? "halo" : ""} ${e.cls || ""}" style="${st}${e.z ? ";z-index:" + e.z : ""}" ${data}>${e.h}</div>`;
   };
   const z = p.zoom || [1, 1.07];
@@ -116,6 +118,7 @@ body.serie .titre{font:400 92px/1.02 Bebas;letter-spacing:2px;color:#fff;text-sh
 .bulle{display:flex;align-items:center;gap:22px;background:#fff;border-radius:40px;padding:22px 40px;font:800 50px Inter;color:#1d1d2b;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .bulle i{width:70px;height:70px;border-radius:50%;background:#2e6fe0;display:inline-block}
 .horloge{font:400 260px Bebas;color:#ff3b2e;background:#1a0d0d;border:14px solid #3a3a44;border-radius:30px;padding:0 50px;letter-spacing:12px;text-shadow:0 0 30px rgba(255,60,40,.8);white-space:nowrap}
+.braises{position:absolute;inset:0;pointer-events:none;overflow:hidden}.braises i{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:#ffcf5a;box-shadow:0 0 14px 4px rgba(255,170,60,.7)}
 .carte-leg{width:780px;height:1130px;border-radius:34px;background:linear-gradient(160deg,#f7dc8a,#c8962e 45%,#f2cd6a);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 80px rgba(255,200,90,.35)}
 .carte-leg .in{width:100%;height:100%;border-radius:22px;background:#13203d;overflow:hidden;display:flex;flex-direction:column;align-items:center}
 .carte-leg .haut{width:100%;display:flex;justify-content:space-between;align-items:center;padding:26px 34px;font:900 46px Cinzel;color:#f2d27a;box-sizing:border-box}
@@ -147,8 +150,12 @@ window.rendre = (t) => {
     const i = +s.dataset.in, o = +s.dataset.out, v = t >= i - 0.01 && t < o + 0.3;
     s.style.display = v ? "block" : "none"; if (!v) continue;
     s.style.opacity = Math.min(doux((t - i + 0.3) / 0.3), doux((o + 0.3 - t) / 0.3));
+    if (document.body.classList.contains("serie")) s.style.transform = "translateX(" + (1 - doux((t - i + 0.3) / 0.35)) * 90 + "px)";
     const z = +s.dataset.z0 + (+s.dataset.z1 - +s.dataset.z0) * c01((t - i) / Math.max(o - i, 0.1));
-    s.firstElementChild.style.transform = "scale(" + z + ")";
+    const vie = document.body.classList.contains("serie");
+    s.firstElementChild.style.transform = vie
+      ? "translate(" + Math.sin(t * 0.6 + i) * 14 + "px," + Math.cos(t * 0.5 + i) * 10 + "px) scale(" + (z + 0.08 * (1 - doux((t - i) / 0.4))) + ") rotate(" + Math.sin(t * 0.4 + i) * 0.6 + "deg)"
+      : "scale(" + z + ")";
     for (const e of s.querySelectorAll(".el")) {
       const ei = +e.dataset.in, eo = e.dataset.out ? +e.dataset.out : Infinity;
       if (t < ei || t > eo + 0.35) { e.style.opacity = 0; continue; }
@@ -159,6 +166,10 @@ window.rendre = (t) => {
       else if (a === "remplit") { tr = "scaleX(" + doux((t - ei) / 0.9) + ")"; e.style.transformOrigin = "0 50%"; }
       else if (a === "tombe") tr = "translateY(" + (rebond(k) - 1) * 160 + "px)";
       else if (a === "marche") tr = "translateX(" + (1 - doux(k)) * (+e.dataset.dx || -300) + "px) translateY(" + (-Math.abs(Math.sin((t - ei) * 7)) * 10 * (1 - c01(k))) + "px)";
+      const vv = vie && e.dataset.vie, u = t - ei;
+      if (vv === "perso") { e.style.transformOrigin = "50% 100%"; tr += " rotate(" + Math.sin(t * 1.3 + ei * 3) * 1.6 + "deg) scale(1," + (1 + 0.018 * Math.sin(t * 2.6 + ei * 5)) + ") translateY(" + (-Math.abs(Math.sin(t * 2.2 + ei)) * 5) + "px)"; }
+      else if (vv === "objet") tr += " translateY(" + Math.sin(t * 1.7 + ei * 2) * 9 + "px) rotate(" + Math.sin(t * 1.1 + ei) * 2.2 + "deg)";
+      else if (vv === "texte") tr += " translateX(" + Math.sin(u * 55) * 12 * (1 - c01(u / 0.4)) + "px) scale(" + (1 + 0.035 * Math.sin(t * 3.2 + ei)) + ")";
       if (e.dataset.tourne) tr += " rotate(" + (t * +e.dataset.tourne) + "deg)";
       if (e.dataset.flotte) tr += " translate(" + Math.sin(t * 0.7 + ei) * +e.dataset.flotte + "px," + Math.cos(t * 0.5 + ei) * +e.dataset.flotte + "px)";
       e.style.transform = "translate(var(--tx,0),var(--ty,0)) " + tr;
@@ -171,6 +182,14 @@ window.rendre = (t) => {
     if (x.classList.contains("st")) x.style.transform = "scale(" + (0.85 + 0.15 * rebond(k)) + ")";
   }
 };
+if (document.body.classList.contains("serie")) {
+  const b = document.createElement("div"); b.className = "braises"; document.body.insertBefore(b, document.querySelector(".titre,.st,.filigrane"));
+  for (let k = 0; k < 28; k++) { const d = document.createElement("i"); d.dataset.k = k; b.appendChild(d); }
+  const r0 = window.rendre;
+  window.rendre = (t) => { r0(t);
+    for (const d of b.children) { const k = +d.dataset.k, sp = 60 + (k * 37) % 90, y = 1980 - ((t * sp + k * 173) % 2100);
+      d.style.transform = "translate(" + ((k * 211) % 1080 + Math.sin(t * 1.3 + k) * 30) + "px," + y + "px)"; d.style.opacity = 0.25 + 0.5 * Math.abs(Math.sin(t * 2 + k)); } };
+}
 window.DUREE = DUREE;
 </script></body></html>`;
 fs.writeFileSync(h.slug + ".html", html);
