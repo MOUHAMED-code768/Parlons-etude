@@ -279,6 +279,7 @@ h1,h2,h3,.astuce,.acc-marque,.grand-titre,.acc-num,.stats b{font-family:"Bricola
    Page d'accueil publique — design « marquant »
    ===================================================================== */
 body:has(.accueil),html:has(.accueil){background:#070b1f}
+.app-directe #root>.accueil{display:none}
 .accueil{--surface:#11183a;--surface2:#1a2350;--ligne:rgba(255,255,255,.08);--g:max(20px,calc(50vw - 560px));position:relative;padding:0 var(--g) calc(28px + env(safe-area-inset-bottom,0px));overflow-x:clip}
 .accueil button{background:var(--or);color:#120d00;font-weight:800}
 .accueil button.lien{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.12)}
@@ -620,3 +621,7 @@ audio.pub-media{background:none}
 .membres p,.membres small{color:#4a557c}
 .membre{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border-radius:14px;background:#f1f3fb;color:#0b1130;font-weight:600;text-align:left}
 .tt-feuille .membres button.danger{background:#fff;color:#b01f42;border:1.5px solid #eec5cf;margin-top:10px}
+
+/* Modération : boutons alignés */
+.app .mod .act-mod{align-items:center}
+.app .mod .act-mod button{margin:0;min-height:44px;width:auto}

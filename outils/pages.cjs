@@ -8,6 +8,18 @@ const nu = (s) => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").
 const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 const NOMS = { Maths: "Mathématiques", "Physique-Chimie": "Physique-Chimie", SVT: "SVT", Français: "Français", Philo: "Philosophie", "Histoire-Géo": "Histoire-Géographie", Anglais: "Anglais", Autre: "Méthode" };
 
+// L'accueil (src/Accueil.jsx) est écrit dans index.html : Google et les aperçus de liens lisent
+// le vrai contenu, et il s'affiche avant que le JavaScript soit chargé.
+{
+  const { outputFiles } = require("esbuild").buildSync({ entryPoints: [path.join(RACINE, "src/Accueil.jsx")], bundle: true, write: false, format: "cjs", platform: "node", jsx: "automatic", packages: "external" });
+  const m = { exports: {} };
+  new Function("require", "module", "exports", outputFiles[0].text)(require, m, m.exports);
+  const html = require("react-dom/server").renderToStaticMarkup(require("react").createElement(m.exports.default, { ouvrir() {} }));
+  const f = path.join(DIST, "index.html"), page = fs.readFileSync(f, "utf8");
+  if (!page.includes("<!--accueil-->") || !html.includes("<h1")) throw new Error("Accueil : impossible de l'écrire dans index.html");
+  fs.writeFileSync(f, page.replace("<!--accueil-->", () => html));
+}
+
 const fiches = [];
 for (const dossier of ["sujets", "histoires"]) {
   const d = path.join(__dirname, "videos", dossier);
@@ -22,10 +34,10 @@ for (const dossier of ["sujets", "histoires"]) {
   }
 }
 
-function page({ url, titre, desc, corps, donnees, type = "website" }) {
+function page({ url, titre, desc, corps, donnees, type = "website", absente = false }) {
   return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${e(titre)}</title><meta name="description" content="${e(desc)}"><link rel="canonical" href="${SITE}${url}">
+<title>${e(titre)}</title><meta name="description" content="${e(desc)}">${absente ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${url}">`}
 <meta name="theme-color" content="#070b1f"><meta property="og:type" content="${type}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Parlons Études">
 <meta property="og:title" content="${e(titre)}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${SITE}/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -151,6 +163,14 @@ if (revisions.length) ecrire("/fiches/", page({
   url: "/fiches/", titre: "Fiches de révision lycée Sénégal : Seconde, Première, Terminale", desc: "Fiches de révision gratuites pour les lycéens du Sénégal, triées par classe et par matière, avec un exercice corrigé dans chaque fiche.",
   donnees: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Fiches de révision", url: SITE + "/fiches/", inLanguage: "fr", publisher: editeur },
   corps: `<h1>On ne se limite pas à notre classe</h1><p class="intro">Toutes les fiches de révision sont ouvertes à tous : découvre ce qui t'attend en Terminale ou reprends tes bases de Seconde. Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li id="${cle}"><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul>`,
+}));
+
+// Adresse inconnue : Vercel renvoie ce fichier avec le code 404.
+fs.writeFileSync(path.join(DIST, "404.html"), page({
+  url: "/404", titre: "Page introuvable – Parlons Études", desc: "Cette page n'existe pas ou a changé d'adresse.", absente: true,
+  donnees: { "@context": "https://schema.org", "@type": "WebPage", name: "Page introuvable" },
+  corps: `<h1>Cette page n'existe pas</h1><p class="intro">L'adresse est peut-être mal écrite, ou la page a changé de place.</p>
+<ul class="cartes"><li><a href="/"><b>Accueil</b><span>Découvrir Parlons Études ou se connecter.</span></a></li><li><a href="/fiches/"><b>Fiches de révision</b><span>Seconde, Première et Terminale.</span></a></li><li><a href="/cours/"><b>Cours en vidéo</b><span>Une notion, une vidéo courte.</span></a></li></ul>`,
 }));
 
 // Style et polices des formules

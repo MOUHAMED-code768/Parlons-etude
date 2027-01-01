@@ -44,6 +44,9 @@ const CONTACT = "mouhamedsowmboro@gmail.com"; // e-mail de contact (affiché dan
 const DON_WAVE = ""; // ← lien de paiement Wave, qui commence par https:// (laisse vide pour le masquer)
 const DON_ORANGE = ""; // ← numéro Orange Money à afficher (laisse vide pour le masquer)
 
+// Session probable au chargement (voir public/demarrage.js) : on attend la réponse avant d'afficher l'accueil.
+const SESSION_ATTENDUE = document.documentElement.classList.contains("app-directe");
+
 export default function App() {
   const [session, setSession] = useState(undefined);
   const [onglet, setOnglet] = useState("pour-toi");
@@ -128,7 +131,7 @@ export default function App() {
   }, []);
   const retourOu = (secours) => () => (etape.current?.n > 0 ? window.history.back() : secours());
 
-  if (session === undefined) return <p className="vide">Chargement…</p>;
+  if (session === undefined && SESSION_ATTENDUE) return <p className="vide">Chargement…</p>;
   if (!session) return <Auth />;
   if (recup) return <NouveauMdp fin={() => setRecup(false)} />;
   const user = session.user;
