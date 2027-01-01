@@ -64,7 +64,7 @@ module.exports = [
       { zoom: [1.02, 1.1],
         dit: ["Samory *refuse* de se soumettre."],
         fond: [...savane],
-        el: [P({ ...SAMORY, bras: "croises" }, 540, 3050, 1000, { anim: "pop" }), txt("NON.", "citation", 540, 1500, { d: 0.8 })] },
+        el: [P({ ...SAMORY, bras: "croises" }, 540, 3050, 1000, { anim: "pop" }), txt("NON.", "citation", 540, 450, { d: 0.8 })] },
       { zoom: [1, 1.08],
         dit: ["Il fait venir des *fusils* modernes, et ses *forgerons* apprennent même à les copier."],
         fond: [fond(I.ciel("interieur")), fond(I.parquet(1300)), ray(540, 1100, 2800, 2, "#ff9a4a", 0.16), bok(11, "#ffb070"), vig],
