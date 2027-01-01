@@ -35,46 +35,90 @@ const parquet = (y = 1260) => { let l = ""; for (let i = 0; i < 14; i++) { const
 //       c1: couleur principale, c2: secondaire, lunettes, bras: "bas"|"croises"|"livre"|"leve"|"papier", ombre: true pour silhouette }
 const PEAU = { fonce: "#5b3a26", moyen: "#8a5a3c", clair: "#f0c7a2" };
 function perso(o = {}) {
-  const p = o.ombre ? "#0d0a12" : PEAU[o.peau || "fonce"] || o.peau, c1 = o.ombre ? "#0d0a12" : o.c1 || "#1f2433", c2 = o.ombre ? "#0d0a12" : o.c2 || "#f2efe8";
-  const sombre = o.ombre ? "#0d0a12" : "#111", cheveuxC = o.cheveux === "gris" ? "#bdb8b0" : "#15100d";
+  const O = !!o.ombre, N = "#0d0a12";
+  const p = O ? N : PEAU[o.peau || "fonce"] || o.peau, c1 = O ? N : o.c1 || "#1f2433", c2 = O ? N : o.c2 || "#f2efe8";
+  const sh = (h, f) => { if (O || !/^#[0-9a-f]{6}$/i.test(h)) return h; const n = parseInt(h.slice(1), 16), m = (v) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f))); return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((v) => m(v).toString(16).padStart(2, "0")).join(""); };
+  const pd = sh(p, -0.28), pl = sh(p, 0.12), cheveuxC = O ? N : o.cheveux === "gris" ? "#c9c4bb" : "#17110d", noir = O ? N : "#15110f";
   const tenue = o.tenue || "costume", long = tenue === "boubou" || tenue === "robe";
-  let corps = "";
-  // jambes et chaussures
-  if (tenue === "foot") corps += `<rect x="70" y="330" width="28" height="160" rx="10" fill="${o.ombre ? c1 : p}"/><rect x="102" y="330" width="28" height="160" rx="10" fill="${o.ombre ? c1 : p}"/>` + (o.pieds === "nus" || o.ombre ? "" : `<rect x="68" y="418" width="32" height="72" rx="8" fill="${o.c3 || "#f4f4f2"}"/><rect x="100" y="418" width="32" height="72" rx="8" fill="${o.c3 || "#f4f4f2"}"/>`);
-  else if (!long) corps += `<rect x="70" y="330" width="28" height="160" rx="10" fill="${o.ombre ? c1 : o.c3 || "#232733"}"/><rect x="102" y="330" width="28" height="160" rx="10" fill="${o.ombre ? c1 : o.c3 || "#232733"}"/>`;
-  corps += o.pieds === "nus" && !o.ombre ? `<ellipse cx="80" cy="492" rx="20" ry="9" fill="${p}"/><ellipse cx="120" cy="492" rx="20" ry="9" fill="${p}"/>` : `<ellipse cx="82" cy="494" rx="24" ry="10" fill="${sombre}"/><ellipse cx="118" cy="494" rx="24" ry="10" fill="${sombre}"/>`;
-  // buste
-  if (long) corps += `<path d="M58 176 Q100 160 142 176 L170 486 Q100 500 30 486 Z" fill="${c1}"/><path d="M58 176 Q100 160 142 176 L148 220 Q100 236 52 220 Z" fill="#000" opacity=".08"/>` + (tenue === "boubou" && !o.ombre ? `<path d="M86 180 L100 232 L114 180" fill="none" stroke="${c2}" stroke-width="6"/><path d="M100 240 V330" stroke="${c2}" stroke-width="4" opacity=".7"/>` : "");
-  else {
-    corps += `<path d="M56 178 Q100 160 144 178 L150 340 Q100 352 50 340 Z" fill="${tenue === "blouse" && !o.ombre ? "#f4f4f2" : c1}"/>`;
-    if (!o.ombre && !o.sansCravate && tenue !== "enfant" && tenue !== "foot") corps += `<path d="M84 172 L100 236 L116 172 Z" fill="${c2}"/>` + (tenue !== "blouse" ? `<path d="M96 186 L104 186 L108 232 L100 246 L92 232 Z" fill="${o.cravate || "#8a1c2b"}"/>` : `<path d="M96 186 L104 186 L108 232 L100 246 L92 232 Z" fill="#2b3550"/><line x1="100" y1="250" x2="100" y2="338" stroke="#cfcfcf" stroke-width="3"/>`);
-    if (tenue === "foot" && !o.ombre) corps += `<path d="M50 326 H150 L154 392 H104 L100 372 L96 392 H46 Z" fill="${c2}"/><path d="M84 172 Q100 192 116 172" fill="none" stroke="${c2}" stroke-width="6"/>` + (o.numero ? `<text x="100" y="292" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="64" fill="${c2}">${o.numero}</text>` : "");
-    if (tenue === "enfant" && !o.ombre) corps += `<path d="M84 172 Q100 196 116 172" fill="none" stroke="${c2}" stroke-width="7"/>`;
-    corps += `<path d="M100 178 L150 186 L150 340 Q125 346 100 346 Z" fill="#000" opacity=".1"/>`;
+  const manche = tenue === "blouse" && !O ? "#f1f1ee" : tenue === "foot" || tenue === "enfant" ? c1 : c1;
+  const mD = sh(manche, -0.22);
+  let c = "";
+  // ---- jambes et pieds ----
+  const chaussure = (x, s) => o.pieds === "nus" && !O
+    ? `<ellipse cx="${x + 6 * s}" cy="494" rx="18" ry="8" fill="${p}"/><path d="M${x - 10} 494 Q${x} 474 ${x + 10} 494 Z" fill="${p}"/>`
+    : `<path d="M${x - 15} 501 Q${x - 17} 478 ${x - 5} 472 H${x + 5} Q${x + 17} 478 ${x + 15} 501 Z" fill="${noir}"/><path d="M${x - 15} 501 Q${x + 20 * s} 504 ${x + 26 * s} 496 Q${x + 24 * s} 486 ${x + 12 * s} 484" fill="${noir}"/>` + (O ? "" : `<path d="M${x - 8} 480 Q${x} 476 ${x + 8} 480" stroke="#fff" stroke-opacity=".2" stroke-width="3" fill="none"/>`);
+  if (!long) {
+    const jc = tenue === "foot" ? p : O ? N : o.c3 || "#242a38", jd = sh(jc, -0.25);
+    c += `<path d="M62 292 L98 296 L94 396 L90 478 L66 478 L64 396 Z" fill="${jc}"/><path d="M102 296 L138 292 L136 396 L134 478 L110 478 L106 396 Z" fill="${jc}"/>`;
+    c += `<path d="M98 300 L94 396 L90 478 L82 478 L86 396 L90 300 Z" fill="${jd}" opacity=".55"/><path d="M134 300 L136 396 L134 478 L126 478 L128 396 L126 300 Z" fill="${jd}" opacity=".55"/>`;
+    if (tenue === "foot" && !O && o.pieds !== "nus") c += `<rect x="64" y="420" width="28" height="58" rx="6" fill="${o.c3 || "#f4f4f2"}"/><rect x="108" y="420" width="28" height="58" rx="6" fill="${o.c3 || "#f4f4f2"}"/>`;
+    c += chaussure(78, -1) + chaussure(122, 1);
+  } else c += chaussure(82, -1) + chaussure(118, 1);
+  // ---- buste / vêtement ----
+  if (long) {
+    const rD = sh(c1, -0.2), rL = sh(c1, 0.14);
+    c += `<path d="M56 146 Q66 132 100 130 Q134 132 144 146 L156 250 Q170 380 172 484 Q100 496 28 484 Q30 380 44 250 Z" fill="${c1}"/>`;
+    c += `<path d="M100 132 Q134 134 144 146 L156 250 Q170 380 172 484 Q150 488 126 490 Q140 380 128 250 Z" fill="${rD}" opacity=".6"/>`;
+    c += `<path d="M70 200 Q64 340 58 482 M86 230 Q84 360 82 488 M118 240 Q120 360 124 488" stroke="${rD}" stroke-width="3" fill="none" opacity=".7"/><path d="M60 160 Q80 150 96 152" stroke="${rL}" stroke-width="4" fill="none" opacity=".6"/>`;
+    if (tenue === "boubou" && !O) c += `<path d="M84 134 Q100 178 116 134" fill="none" stroke="${c2}" stroke-width="6"/><path d="M84 134 Q100 168 116 134 Z" fill="${p}"/><path d="M100 176 V290" stroke="${c2}" stroke-width="4"/><path d="M90 180 Q100 200 110 180" stroke="${c2}" stroke-width="3" fill="none"/>`;
+    if (tenue === "robe" && !O) c += `<path d="M82 134 Q100 160 118 134 Z" fill="${p}"/><path d="M48 300 Q100 316 152 300" stroke="${c2}" stroke-width="10" fill="none"/><path d="M40 420 Q100 436 160 420" stroke="${c2}" stroke-width="8" fill="none" opacity=".8"/>`;
+  } else {
+    const tc = tenue === "blouse" && !O ? "#f4f4f1" : c1, tD = sh(tc, -0.22);
+    c += `<path d="M54 148 Q64 134 100 132 Q136 134 146 148 L150 230 L146 304 Q100 312 54 304 L50 230 Z" fill="${tc}"/>`;
+    c += `<path d="M100 134 Q136 134 146 148 L150 230 L146 304 Q128 308 112 309 Q124 230 118 140 Z" fill="${tD}" opacity=".55"/>`;
+    if (!O && !o.sansCravate && tenue !== "enfant" && tenue !== "foot") {
+      c += `<path d="M86 134 L100 196 L114 134 Z" fill="${tenue === "blouse" ? "#dfe6f2" : c2}"/>`;
+      c += tenue === "blouse" ? `<path d="M97 146 h6 l4 40 l-7 10 l-7 -10 Z" fill="#2b3550"/><path d="M100 200 V300" stroke="#cfcfcf" stroke-width="3"/>` : `<path d="M96 144 h8 l5 46 l-9 12 l-9 -12 Z" fill="${o.cravate || "#8a1c2b"}"/><path d="M96 144 h8 l-1 8 h-6 Z" fill="#000" opacity=".25"/>`;
+      c += `<path d="M86 134 L74 180 L100 214 M114 134 L126 180 L100 214" stroke="${tD}" stroke-width="4" fill="none"/>`;
+      if (tenue !== "blouse") c += `<circle cx="100" cy="240" r="3.5" fill="${tD}"/><circle cx="100" cy="266" r="3.5" fill="${tD}"/>`;
+    } else if (!O) {
+      c += `<path d="M84 134 Q100 154 116 134 Z" fill="${p}"/><path d="M84 134 Q100 158 116 134" stroke="${tenue === "foot" || tenue === "enfant" ? c2 : tD}" stroke-width="6" fill="none"/>`;
+      if (o.sansCravate && tenue === "costume") c += `<path d="M84 134 L96 170 M116 134 L104 170" stroke="${tD}" stroke-width="4"/><circle cx="100" cy="200" r="3" fill="${tD}"/><circle cx="100" cy="236" r="3" fill="${tD}"/><circle cx="100" cy="272" r="3" fill="${tD}"/>`;
+    }
+    if (tenue === "foot" && !O) c += `<path d="M54 292 H146 L150 360 H104 L100 340 L96 360 H50 Z" fill="${c2}"/>` + (o.numero ? `<text x="100" y="250" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="58" fill="${c2}">${o.numero}</text>` : "");
+    else if (!O) c += `<path d="M54 294 Q100 304 146 294" stroke="${tD}" stroke-width="5" fill="none" opacity=".6"/>`;
   }
-  // bras
-  const bras = o.bras || "bas", manche = tenue === "blouse" && !o.ombre ? "#e9e9e6" : c1;
-  if (bras === "croises") corps += `<rect x="44" y="184" width="26" height="110" rx="13" fill="${manche}"/><rect x="130" y="184" width="26" height="110" rx="13" fill="${manche}"/><rect x="50" y="250" width="100" height="30" rx="15" fill="${manche}"/><rect x="62" y="236" width="80" height="26" rx="13" fill="${manche}" opacity=".9"/><circle cx="58" cy="262" r="11" fill="${p}"/><circle cx="142" cy="254" r="11" fill="${p}"/>`;
-  else if (bras === "micro") corps += `<rect x="40" y="184" width="26" height="150" rx="13" fill="${manche}"/><circle cx="53" cy="338" r="13" fill="${p}"/><rect x="134" y="184" width="26" height="86" rx="13" fill="${manche}" transform="rotate(-20 147 184)"/><rect x="104" y="150" width="24" height="92" rx="12" fill="${manche}" transform="rotate(28 116 242)"/><rect x="112" y="146" width="12" height="44" rx="5" fill="#1a1a1a"/><ellipse cx="118" cy="144" rx="13" ry="16" fill="#3a3a3a"/><ellipse cx="114" cy="139" rx="5" ry="6" fill="#777"/><circle cx="118" cy="188" r="13" fill="${p}"/>`;
-  else if (bras === "celebre") corps += `<rect x="40" y="40" width="26" height="150" rx="13" fill="${manche}" transform="rotate(-14 53 184)"/><circle cx="20" cy="46" r="14" fill="${p}"/><rect x="134" y="40" width="26" height="150" rx="13" fill="${manche}" transform="rotate(14 147 184)"/><circle cx="180" cy="46" r="14" fill="${p}"/>`;
-  else if (bras === "leve") corps += `<rect x="40" y="184" width="26" height="150" rx="13" fill="${manche}"/><circle cx="53" cy="338" r="13" fill="${p}"/><rect x="134" y="40" width="26" height="150" rx="13" fill="${manche}" transform="rotate(12 147 184)"/><circle cx="163" cy="44" r="14" fill="${p}"/>`;
-  else if (bras === "livre" || bras === "papier") corps += `<rect x="40" y="184" width="26" height="110" rx="13" fill="${manche}" transform="rotate(-18 53 184)"/><rect x="134" y="184" width="26" height="110" rx="13" fill="${manche}" transform="rotate(18 147 184)"/>` + (bras === "livre" ? `<rect x="66" y="250" width="68" height="84" rx="6" fill="${o.ombre ? c1 : "#7a1f24"}"/><rect x="72" y="256" width="56" height="10" rx="3" fill="${o.ombre ? c1 : "#e8c46a"}"/>` : `<rect x="64" y="246" width="72" height="92" rx="4" fill="${o.ombre ? c1 : "#f3efe4"}" transform="rotate(-6 100 290)"/><g opacity=".5" stroke="#776" stroke-width="3">${o.ombre ? "" : [266, 282, 298, 314].map((y) => `<line x1="76" y1="${y}" x2="122" y2="${y - 4}"/>`).join("")}</g>`) + `<circle cx="72" cy="290" r="12" fill="${p}"/><circle cx="128" cy="290" r="12" fill="${p}"/>`;
-  else corps += `<rect x="38" y="184" width="26" height="150" rx="13" fill="${manche}"/><rect x="136" y="184" width="26" height="150" rx="13" fill="${manche}"/><circle cx="51" cy="338" r="13" fill="${p}"/><circle cx="149" cy="338" r="13" fill="${p}"/>`;
-  // tête
-  let tete = `<rect x="88" y="140" width="24" height="34" rx="8" fill="${p}"/><ellipse cx="56" cy="104" rx="9" ry="14" fill="${p}"/><ellipse cx="144" cy="104" rx="9" ry="14" fill="${p}"/><ellipse cx="100" cy="100" rx="44" ry="52" fill="${p}"/>`;
+  // ---- bras (manche épaisse + main) ----
+  const main = (x, y, a = 0) => `<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="11" ry="13" fill="${p}"/><ellipse cx="${x - 9}" cy="${y - 3}" rx="4.5" ry="8" fill="${p}" stroke="none" transform="rotate(-25 ${x - 9} ${y - 3})"/><path d="M${x - 5} ${y + 8} q5 4 10 0" stroke="${pd}" stroke-width="2" fill="none" opacity=".7"/></g>`;
+  const segs = (pts, w = 24) => { const d = "M" + pts.map((q) => q.join(" ")).join(" L"); return `<path d="${d}" stroke="${manche}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${mD}" stroke-width="${w * 0.35}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".45" transform="translate(${w * 0.22} 0)"/>`; };
+  const bras = o.bras || "bas";
+  if (bras === "croises") c += segs([[58, 152], [50, 222], [96, 252]], 26) + segs([[142, 152], [150, 222], [104, 240]], 26) + main(100, 252, 80) + main(98, 238, -80);
+  else if (bras === "micro") c += segs([[58, 152], [48, 240], [52, 318]]) + main(52, 330) + segs([[142, 152], [154, 218], [122, 180]]) + `<rect x="112" y="128" width="12" height="44" rx="5" fill="#1a1a1a"/><ellipse cx="118" cy="126" rx="13" ry="16" fill="#3a3a3a"/><ellipse cx="114" cy="121" rx="5" ry="6" fill="#777"/>` + main(120, 176, -20);
+  else if (bras === "celebre") c += segs([[58, 152], [36, 104], [24, 56]]) + main(22, 44, -10) + segs([[142, 152], [164, 104], [176, 56]]) + main(178, 44, 10);
+  else if (bras === "leve") c += segs([[58, 152], [48, 240], [52, 318]]) + main(52, 330) + segs([[142, 152], [160, 104], [162, 56]]) + main(162, 44, 8);
+  else if (bras === "livre" || bras === "papier") c += segs([[58, 152], [48, 222], [74, 280]]) + segs([[142, 152], [152, 222], [126, 280]]) +
+    (bras === "livre" ? `<rect x="66" y="238" width="68" height="84" rx="6" fill="${O ? N : "#7a1f24"}"/><rect x="66" y="238" width="8" height="84" fill="#000" opacity=".25"/><rect x="80" y="250" width="44" height="8" rx="3" fill="${O ? N : "#e8c46a"}"/>` :
+      `<rect x="64" y="232" width="72" height="92" rx="4" fill="${O ? N : "#f3efe4"}" transform="rotate(-6 100 280)"/><g opacity=".5" stroke="#776" stroke-width="3">${O ? "" : [252, 268, 284, 300].map((y) => `<line x1="76" y1="${y}" x2="122" y2="${y - 4}"/>`).join("")}</g>`) + main(72, 282, 30) + main(128, 282, -30);
+  else c += segs([[58, 152], [46, 240], [50, 318]]) + segs([[142, 152], [154, 240], [150, 318]]) + main(50, 330, 5) + main(150, 330, -5);
+  // ---- cou et tête ----
+  let t = `<path d="M88 104 L88 136 Q100 142 112 136 L112 104 Z" fill="${p}"/><path d="M88 118 Q100 128 112 118 L112 128 Q100 136 88 128 Z" fill="${pd}" opacity=".55"/>`;
+  t += `<ellipse cx="69" cy="82" rx="6" ry="10" fill="${p}"/><ellipse cx="131" cy="82" rx="6" ry="10" fill="${p}"/><path d="M68 76 q3 6 0 12" stroke="${pd}" stroke-width="2" fill="none"/><path d="M132 76 q-3 6 0 12" stroke="${pd}" stroke-width="2" fill="none"/>`;
+  t += `<path d="M70 72 Q70 38 100 37 Q130 38 130 72 Q130 98 118 110 Q108 120 100 120 Q92 120 82 110 Q70 98 70 72 Z" fill="${p}"/>`;
+  if (!O) t += `<path d="M100 37 Q130 38 130 72 Q130 98 118 110 Q108 120 100 120 Q116 100 118 76 Q118 48 100 37 Z" fill="${pd}" opacity=".35"/><ellipse cx="84" cy="92" rx="8" ry="5" fill="#ff7a6a" opacity=".12" stroke="none"/><ellipse cx="116" cy="92" rx="8" ry="5" fill="#ff7a6a" opacity=".1" stroke="none"/>`;
   const ch = o.cheveux || "court";
-  if (ch === "court" || ch === "gris" || ch === "enfant") tete += `<path d="M56 96 Q54 44 100 42 Q146 44 144 96 Q140 66 100 64 Q60 66 56 96 Z" fill="${o.ombre ? p : cheveuxC}"/>`;
-  if (ch === "gris") tete += `<path d="M56 96 Q52 50 100 46 Q148 50 144 96 Q132 74 100 72 Q68 74 56 96 Z" fill="${o.ombre ? p : cheveuxC}"/>`;
-  if (o.casquette && !o.ombre) tete += `<path d="M54 84 Q56 34 102 34 Q146 36 146 84 Z" fill="${o.casquette}"/><path d="M50 84 Q100 70 172 88 Q120 96 50 92 Z" fill="${o.casquette}"/><path d="M54 84 Q100 74 146 84" stroke="#000" stroke-opacity=".25" stroke-width="4" fill="none"/>`;
-  if (o.coiffe && !o.ombre) tete += `<path d="M52 88 Q50 30 100 26 Q150 30 148 88 Q100 70 52 88 Z" fill="${o.coiffe}"/><path d="M52 88 Q100 70 148 88" stroke="#e0b13a" stroke-width="6" fill="none"/><path d="M60 70 Q100 52 140 70" stroke="#000" stroke-opacity=".15" stroke-width="5" fill="none"/>`;
-  if (ch === "femme") tete += `<path d="M52 110 Q46 40 100 38 Q154 40 148 110 Q150 70 100 62 Q52 70 52 110 Z" fill="${o.ombre ? p : "#15100d"}"/><ellipse cx="100" cy="40" rx="30" ry="22" fill="${o.ombre ? p : "#15100d"}"/>`;
-  if (!o.ombre) {
-    tete += `<ellipse cx="84" cy="104" rx="5" ry="6" fill="#16100c"/><ellipse cx="116" cy="104" rx="5" ry="6" fill="#16100c"/><path d="M74 90 Q84 85 93 89 M107 89 Q116 85 126 90" stroke="#16100c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M88 132 Q100 138 112 132" stroke="#2a1a12" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M100 104 Q96 118 102 120" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none"/>`;
-    if (o.pipe) tete += `<path d="M106 134 L146 146" stroke="#3a2414" stroke-width="7" stroke-linecap="round"/><path d="M140 140 h22 v26 q-11 8 -22 0 Z" fill="#5a3a1e"/><ellipse cx="151" cy="140" rx="11" ry="4" fill="#2a1a0c"/>`;
-    if (o.lunettes) tete += `<circle cx="84" cy="104" r="15" fill="#fff" fill-opacity=".08" stroke="#141414" stroke-width="4"/><circle cx="116" cy="104" r="15" fill="#fff" fill-opacity=".08" stroke="#141414" stroke-width="4"/><line x1="99" y1="104" x2="101" y2="104" stroke="#141414" stroke-width="4"/>`;
-    tete += `<path d="M100 48 Q144 52 144 100 Q140 140 100 152 Q128 120 128 96 Q126 64 100 48 Z" fill="#000" opacity=".1"/>`;
+  if (!O || true) {
+    const hc = cheveuxC;
+    if (ch === "court" || ch === "enfant") t += `<path d="M69 74 Q66 34 100 32 Q134 34 131 74 Q128 56 118 50 Q100 44 82 50 Q72 56 69 74 Z" fill="${hc}"/>` + (O ? "" : Array.from({ length: 14 }, (_, k) => `<circle cx="${76 + (k * 37) % 48}" cy="${40 + (k * 13) % 14}" r="2" fill="#fff" opacity=".07" stroke="none"/>`).join(""));
+    if (ch === "gris") t += `<path d="M69 76 Q66 44 80 40 Q70 52 72 70 Z M131 76 Q134 44 120 40 Q130 52 128 70 Z" fill="${hc}"/><path d="M78 42 Q100 34 122 42 Q100 38 78 42 Z" fill="${hc}" opacity=".8"/>`;
+    if (ch === "femme" || ch === "long") t += `<path d="M66 86 Q60 34 100 30 Q140 34 134 86 Q130 54 100 48 Q70 54 66 86 Z" fill="${O ? N : "#17110d"}"/><ellipse cx="100" cy="30" rx="26" ry="18" fill="${O ? N : "#17110d"}"/>`;
   }
-  return sv("0 0 200 510", corps + tete);
+  if (o.casquette && !O) t += `<path d="M68 66 Q68 28 102 28 Q134 30 133 66 Z" fill="${o.casquette}"/><path d="M64 66 Q104 56 160 70 Q120 78 64 72 Z" fill="${sh(o.casquette, -0.2)}"/><path d="M70 64 Q100 56 132 64" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none"/>`;
+  if (o.coiffe && !O) t += `<path d="M67 70 Q64 22 100 20 Q136 22 133 70 Q100 56 67 70 Z" fill="${o.coiffe}"/><path d="M67 70 Q100 56 133 70" stroke="#e0b13a" stroke-width="5" fill="none"/><path d="M74 52 Q100 40 126 52" stroke="#000" stroke-opacity=".15" stroke-width="4" fill="none"/>`;
+  if (!O) {
+    let f = "";
+    // yeux
+    const oeil = (x) => `<path d="M${x - 9} 80 Q${x} 73 ${x + 9} 80 Q${x} 85 ${x - 9} 80 Z" fill="#f6f1ea"/><circle cx="${x}" cy="79.5" r="4.2" fill="#3a2314"/><circle cx="${x}" cy="79.5" r="2.2" fill="#0c0806"/><circle cx="${x + 1.5}" cy="78" r="1.2" fill="#fff"/><path d="M${x - 10} 79.5 Q${x} 72 ${x + 10} 79.5" stroke="#120c08" stroke-width="2.2" fill="none"/>`;
+    f += oeil(86) + oeil(114);
+    f += `<path d="M76 70 Q86 65 95 69" stroke="${ch === "gris" ? "#8a857c" : "#140e0a"}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M105 69 Q114 65 124 70" stroke="${ch === "gris" ? "#8a857c" : "#140e0a"}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    // nez et bouche
+    f += `<path d="M100 82 Q98 92 94 97 Q100 101 106 97 Q102 92 100 82" fill="${pd}" opacity=".45"/><path d="M93 97 q3 3 6 1 M101 98 q3 2 6 -1" stroke="${pd}" stroke-width="2" fill="none"/>`;
+    f += `<path d="M90 107 Q95 104 100 105.5 Q105 104 110 107 Q100 109 90 107 Z" fill="${sh(p, -0.35)}"/><path d="M90 107 Q100 115 110 107 Q100 110 90 107 Z" fill="${sh(p, -0.15)}"/><path d="M95 111 q5 1.5 10 0" stroke="#fff" stroke-opacity=".15" stroke-width="1.5" fill="none"/>`;
+    if (o.barbe) f += `<path d="M74 92 Q76 116 100 124 Q124 116 126 92 Q122 106 112 110 Q100 116 88 110 Q78 106 74 92 Z" fill="${cheveuxC}" opacity=".9"/><path d="M90 104 Q100 101 110 104 Q100 106 90 104 Z" fill="${cheveuxC}"/>`;
+    if (o.pipe) t += `<path d="M104 108 L142 120" stroke="#3a2414" stroke-width="6" stroke-linecap="round"/><path d="M136 114 h20 v24 q-10 7 -20 0 Z" fill="#5a3a1e"/><ellipse cx="146" cy="114" rx="10" ry="4" fill="#2a1a0c"/>`;
+    if (o.lunettes) t += `<circle cx="86" cy="80" r="12" fill="#fff" fill-opacity=".08" stroke="#141414" stroke-width="3.5"/><circle cx="114" cy="80" r="12" fill="#fff" fill-opacity=".08" stroke="#141414" stroke-width="3.5"/><line x1="98" y1="80" x2="102" y2="80" stroke="#141414" stroke-width="3.5"/>`;
+      t += f.replace(/<(path|circle|ellipse)(?![^>]*stroke=)/g, '<$1 stroke="none"');
+  }
+  return sv("0 0 200 510", c + t);
 }
 // Foule (silhouettes ou personnages simples), rangées en profondeur
 const foule = (k = 14, seed = 5, ombre = false) => { let s = seed, r = () => (s = (s * 9301 + 49297) % 233280) / 233280; const coul = ["#c0392b", "#2e86de", "#f1c40f", "#27ae60", "#8e44ad", "#e67e22", "#16a085"]; let out = ""; for (let i = 0; i < k; i++) { const x = (i % 7) * 150 + (Math.floor(i / 7) % 2) * 75 - 30, y = Math.floor(i / 7) * 110, l = 120 - Math.floor(i / 7) * 14; out += `<g transform="translate(${x} ${y}) scale(${l / 200})">${perso({ ombre, peau: r() < .5 ? "fonce" : "moyen", tenue: r() < .5 ? "boubou" : "enfant", c1: coul[Math.floor(r() * coul.length)], cheveux: r() < .3 ? "femme" : "court" }).replace(/<\/?svg[^>]*>/g, "")}</g>`; } return sv("0 0 1080 600", out); };
