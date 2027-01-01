@@ -1,0 +1,76 @@
+// Recalcule chaque réponse des quiz de maths, sans se fier au texte : une seule proposition doit être juste.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+const lireQuiz = createRequire(import.meta.url)("../outils/quiz.cjs");
+const quiz = lireQuiz(fs.readFileSync(new URL("../fiches/quiz.md", import.meta.url), "utf8"));
+
+const { E, PI, log: ln, exp, sqrt, abs } = Math, I = Infinity, pres = (a, b, t = 1e-4) => a === b || abs(a - b) < t;
+const integ = (f, a, b, n = 20000) => { let s = 0; const h = (b - a) / n; for (let i = 0; i < n; i++) s += f(a + (i + 0.5) * h) * h; return s; };
+const der = (f) => (x) => (f(x + 1e-5) - f(x - 1e-5)) / 2e-5;
+const memes = (f, g, xs = [0.3, 0.7, 1.4]) => xs.every((x) => pres(f(x), g(x), 1e-3));
+const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c];
+const ens = (f, ok) => (s) => { const r = []; for (let x = -10; x <= 10; x += 0.001) { const a = f(x), b = f(x + 0.001); if (ok(x) && ok(x + 0.001) && a * b <= 0) r.push(x); } return s.length === r.length && s.every((v, i) => pres(v, r[i], 0.002)); };
+// Pour chaque question : [valeurs des choix dans l'ordre du fichier, bonne réponse d'abord], [critère de justesse]
+const valeur = (v) => (x) => pres(x, v), lim = (f, x) => (v) => Number.isFinite(v) && pres(f(x), v, 1e-3);
+const CAS = {
+  "maths-terminale-limites-continuite-tvi": [
+    [[1.5, 0, I, 1 / 7], lim((x) => (3 * x * x - 5 * x + 1) / (2 * x * x + 7), 1e6)],
+    [[[I, -I, "+"], [I, I, "+"], [-I, I, "*"], [1, I, "/"]], ([a, b, o]) => Number.isNaN(o === "+" ? a + b : o === "*" ? a * b : a / b)],
+    [[[2, -1], [2, 0], [2, 3], [3, -1]], ([a, b]) => abs(2e6 - 1 + 3e-6 - (a * 1e6 + b)) < 1e-3],
+    [[0, 1, I, 0.5], lim((x) => sqrt(x + 1) - sqrt(x), 1e8)],
+    [[1, 0, 2, null], (n) => { const f = (x) => 4 - 3 * (x - 1); let c = 0; for (let x = 1; x < 3; x += 0.0007) if (f(x) > 0 && f(x + 0.0007) <= 0) c++; return n === c; }]],
+  "maths-terminale-logarithme-neperien": [
+    [[2 * ln(2) + ln(3), ln(10) + ln(2), 2 * ln(6), ln(3) * ln(4)], valeur(ln(12))],
+    [[(x) => x > 3, (x) => x >= 3, (x) => x > 0, (x) => x < 3], (d) => [-1, 0, 1, 2.9, 3, 3.1, 50].every((x) => d(x) === Number.isFinite(ln(2 * x - 6)))],
+    [[(x) => 2 * x / (x * x + 1), (x) => 1 / (x * x + 1), (x) => 2 * x, (x) => 2 / x], (g) => memes(der((x) => ln(x * x + 1)), g)],
+    [[0, -I, 1, I], lim((x) => x * ln(x), 1e-9)],
+    [[[4], [-1, 4], [3.5], [-1]], ens((x) => ln(x) + ln(x - 3) - ln(4), (x) => x > 3)]],
+  "maths-terminale-exponentielle": [
+    [[-2, -15, 8, 2].map(exp), (v) => pres(v, exp(3) * exp(-5), 1e-9)],
+    [[(x) => 3 * exp(3 * x + 1), (x) => exp(3 * x + 1), (x) => 3 * exp(3 * x), (x) => (3 * x + 1) * exp(3 * x)], (g) => memes((x) => der((t) => exp(3 * t + 1))(x) / exp(3 * x), (x) => g(x) / exp(3 * x))],
+    [[[], [-ln(5)], [ln(5)], [-5]], ens((x) => exp(x) + 5, () => true)],
+    [[2, -I, 0, I], lim((x) => x * exp(x) + 2, -50)],
+    [[[ln(3)], [3], [-2, 3], [-ln(2), ln(3)]], ens((x) => exp(2 * x) - exp(x) - 6, () => true)]],
+  "maths-terminale-primitives-integrales": [
+    [[(x) => 2 * x ** 3 - 4 * x, (x) => 12 * x, (x) => 6 * x ** 3 - 4 * x, (x) => 3 * x ** 3 - 4 * x], (F) => memes(der(F), (x) => 6 * x * x - 4)],
+    [[10, 13, 12, 8], valeur(integ((x) => 3 * x * x + 1, 0, 2))],
+    [[(x) => exp(x * x), (x) => x * x * exp(x * x), (x) => 2 * exp(x * x), (x) => exp(2 * x)], (F) => memes(der(F), (x) => 2 * x * exp(x * x))],
+    [[16 / 3, -16 / 3, 8 / 3, 0], valeur(integ((x) => abs(x * x - 4), 0, 2))],
+    [[1, E, E - 1, 0], valeur(integ(ln, 1, E))]],
+  "maths-terminale-nombres-complexes": [
+    [[[8, -1], [4, -1], [6, -2], [8, 7]], (z) => mul([2, 1], [3, -2]).every((v, i) => v === z[i])],
+    [[5, 7, sqrt(7), 1], valeur(Math.hypot(3, -4))],
+    [[3 * PI / 4, PI / 4, -PI / 4, 5 * PI / 4], (t) => pres(sqrt(2) * Math.cos(t), -1) && pres(sqrt(2) * Math.sin(t), 1)],
+    [[[-1, 3], [1, 3], [-1, 6], [-2, 6]], (z) => { const c = mul(z, z); return c[0] + 2 * z[0] + 10 === 0 && c[1] + 2 * z[1] === 0; }],
+    [[[-16, 0], [16, 0], [-8, 0], [0, 16]], (z) => { const a = [sqrt(2), sqrt(2)], c = mul(a, a), d = mul(c, c); return pres(d[0], z[0]) && pres(d[1], z[1]); }]],
+  "maths-terminale-probabilites": [
+    [[0.7, 0.9, 1.1, 0.2], valeur(0.3 + 0.2 + 0.2)], // A seul + B seul + les deux
+    [[0.25, 0.09, 0.45, 0.75], (v) => pres(v * 0.6, 0.15)],
+    [[11 / 36, 1 / 3, 1 / 36, 25 / 36], (v) => { let n = 0; for (let a = 1; a < 7; a++) for (let b = 1; b < 7; b++) n += a === 6 || b === 6; return pres(v, n / 36, 1e-9); }],
+    [[0.15, 0.8, 0.2, 0.65], valeur(0.3 * 0.5)],
+    [[0.4, 1.4, 0.9, 2 / 3], valeur([[-1, 0.5], [0, 0.2], [3, 0.3]].reduce((s, [x, p]) => s + x * p, 0))]],
+};
+for (const [slug, cas] of Object.entries(CAS)) test("réponses recalculées : " + slug, () => {
+  assert.equal(quiz[slug].length, cas.length);
+  cas.forEach(([choix, juste], i) => assert.deepEqual(choix.map((c) => !!juste(c)), [true, false, false, false], `${slug}, question ${i + 1}`));
+});
+
+// Les valeurs ci-dessus doivent rester celles du fichier : on relit les réponses numériques écrites en LaTeX.
+test("les nombres écrits dans le fichier sont ceux qui ont été vérifiés", () => {
+  const lire = (t) => {
+    const s = t.replace(/^\$|\$$/g, "").replace(/\{,\}/g, ".").replace(/\\d?frac(\d)(\d)$/, "($1/$2)").replace(/\\d?frac(\d)\{(\d+)\}/, "($1/$2)").replace(/\\d?frac\{(\d+)\}\{?(\d+)\}?/, "($1/$2)");
+    return /^-?[\d.()/]+$/.test(s) ? Function("return " + s)() : null;
+  };
+  let n = 0;
+  for (const [slug, cas] of Object.entries(CAS)) quiz[slug].forEach((q, i) => [q.bonne, ...q.fausses].forEach((t, j) => {
+    const v = lire(t), c = cas[i][0][j];
+    if (v !== null && typeof c === "number") { n++; assert.ok(pres(v, c, 1e-9), `${slug}, question ${i + 1} : ${t}`); }
+  }));
+  assert.ok(n >= 40, "nombres relus : " + n);
+});
+
+test("un quiz mal écrit arrête la compilation", () => {
+  for (const t of ["# a\n? q\n+ 1\n- 2\n- 3\n= x", "# a\n? q\n+ 1\n- 1\n- 2\n- 3\n= x", "# a\n? q\n+ 1\n- 2\n- 3\n- 4", "# a\n+ 1", "# a\n? q\n+ 1\n+ 2\n- 3\n- 4\n- 5\n= x"]) assert.throws(() => lireQuiz(t));
+});
