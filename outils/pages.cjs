@@ -130,6 +130,7 @@ function corpsFiche(lignes) {
     if (l.startsWith("|")) { ajouter("table", (n) => `<tr>${l.replace(/^\||\|\s*$/g, "").split("|").map((c, i) => { const b = n === 0 || i === 0 ? "th" : "td"; return `<${b}>${ligne(c.trim())}</${b}>`; }).join("")}</tr>`); continue; }
     fermer();
     if (l.startsWith("@ ")) html.push(figure(l.slice(2).trim()));
+    else if (l.trim() === "~ tangente") html.push(require("./courbe.cjs")());
     else if (l.startsWith("## ")) html.push(`<h2>${ligne(l.slice(3))}</h2>`);
     else if (/^\$\$.+\$\$$/.test(l)) html.push(`<div class="formule groupe">${l.slice(2, -2).split(/\\qquad/).map((f) => `<div>${formule(f.trim(), true)}</div>`).join("")}</div>`);
     else if (l.startsWith("! ")) html.push(`<p class="piege"><b>Piège.</b> ${ligne(l.slice(2))}</p>`);

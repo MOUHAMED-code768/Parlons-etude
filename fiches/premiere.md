@@ -25,6 +25,7 @@ $$(uv)'=u'v+uv'\qquad\left(\frac uv\right)'=\frac{u'v-uv'}{v^2}$$
 ## Variations
 - $f'>0$ sur un intervalle : $f$ est strictement croissante. $f'<0$ : strictement décroissante.
 - Si $f'$ s'annule **en changeant de signe**, $f$ a un extremum.
+~ tangente
 ! $(uv)'$ n'est pas égal à $u'v'$.
 ? Étudie les variations de $f(x)=x^3-3x+1$ et donne la tangente en $0$.
 = $f'(x)=3x^2-3=3(x-1)(x+1)$. $f$ est croissante sur $]-\infty;-1]$, décroissante sur $[-1;1]$ et croissante sur $[1;+\infty[$. Maximum local $f(-1)=3$, minimum local $f(1)=-1$. En $0$ : $f(0)=1$ et $f'(0)=-3$, donc $y=-3x+1$.
