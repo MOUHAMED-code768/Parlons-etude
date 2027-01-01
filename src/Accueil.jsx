@@ -1,6 +1,8 @@
 // Page d'accueil publique : ce que voient les visiteurs non connectés (et Google).
 // Les boutons mènent au formulaire de connexion / d'inscription existant.
 
+import CarRapide from "./CarRapide.jsx";
+
 const FONCTIONS = [
   { titre: "Astuces de cours", texte: "Des formules, des méthodes et des résumés publiés par des élèves et des professeurs, avec la matière indiquée." },
   { titre: "Groupes de révision", texte: "Crée un groupe avec ta classe ou tes amis pour préparer un devoir, une composition ou le Bac ensemble." },
@@ -77,6 +79,8 @@ export default function Accueil({ ouvrir }) {
         </div>
         <Telephone />
       </section>
+
+      <CarRapide ouvrir={ouvrir} />
 
       <section className="acc-section" aria-labelledby="titre-fonctions">
         <h2 id="titre-fonctions">Ce que tu peux faire</h2>

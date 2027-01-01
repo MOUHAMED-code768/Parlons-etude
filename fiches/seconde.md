@@ -83,6 +83,7 @@ $$T=k\,x\quad(T\text{ en N},\ k\text{ en N/m},\ x\text{ allongement en m})$$
 ## L'essentiel
 - L'intensité $I$ se mesure avec un ampèremètre branché **en série**, en ampères.
 - La tension $U$ se mesure avec un voltmètre branché **en dérivation**, en volts.
+@ circuit-ohm
 $$U=R\,I$$
 | | En série | En dérivation |
 | Intensité | la même partout | les intensités s'ajoutent |
@@ -116,6 +117,7 @@ $$6\,\mathrm{CO_2}+6\,\mathrm{H_2O}\xrightarrow{\text{lumière}}\mathrm{C_6H_{12
 ## Conditions
 - De la lumière, de la chlorophylle, du $\mathrm{CO_2}$ et de l'eau.
 - Le glucose est souvent mis en réserve sous forme d'**amidon**, que l'eau iodée colore en bleu-violet.
+@ elodee-amidon
 ## À quoi ça sert
 Les végétaux verts sont des **producteurs primaires** : ils sont à la base de la plupart des chaînes alimentaires.
 ! La plante respire jour et nuit. À la lumière, la photosynthèse est en général plus forte et masque la respiration.
@@ -172,6 +174,7 @@ Les végétaux verts sont des **producteurs primaires** : ils sont à la base de
 - **Économie** : agriculture, élevage, artisanat et surtout le **commerce transsaharien** (or, sel, esclaves, tissus).
 - **Société** : nobles, hommes libres, gens de métier et captifs.
 - **Religion et culture** : l'islam progresse dans les cours et les villes, les religions traditionnelles demeurent. Tombouctou devient un grand centre du savoir.
+@ mansa-moussa
 ## Pourquoi ils tombent
 Querelles de succession, révoltes de provinces et attaques extérieures. Les Marocains battent les Songhaï à Tondibi grâce aux armes à feu.
 ! Le Ghana médiéval se trouvait entre la Mauritanie et le Mali actuels, pas dans le Ghana d'aujourd'hui.
@@ -208,6 +211,7 @@ Querelles de succession, révoltes de provinces et attaques extérieures. Les Ma
 ## Dates clés (hémisphère nord)
 - Équinoxes : vers le 20 mars et le 22 septembre (jour = nuit).
 - Solstices : vers le 21 juin (jour le plus long) et le 21 décembre (jour le plus court).
+@ saisons
 ## Facteurs du climat
 - La latitude, l'altitude, la proximité de la mer et la circulation des vents.
 - Au Sénégal, l'**alizé** domine en saison sèche. La **mousson** apporte les pluies de l'hivernage.

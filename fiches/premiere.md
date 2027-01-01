@@ -25,6 +25,7 @@ $$(uv)'=u'v+uv'\qquad\left(\frac uv\right)'=\frac{u'v-uv'}{v^2}$$
 ## Variations
 - $f'>0$ sur un intervalle : $f$ est strictement croissante. $f'<0$ : strictement décroissante.
 - Si $f'$ s'annule **en changeant de signe**, $f$ a un extremum.
+~ tangente
 ! $(uv)'$ n'est pas égal à $u'v'$.
 ? Étudie les variations de $f(x)=x^3-3x+1$ et donne la tangente en $0$.
 = $f'(x)=3x^2-3=3(x-1)(x+1)$. $f$ est croissante sur $]-\infty;-1]$, décroissante sur $[-1;1]$ et croissante sur $[1;+\infty[$. Maximum local $f(-1)=3$, minimum local $f(1)=-1$. En $0$ : $f(0)=1$ et $f'(0)=-3$, donc $y=-3x+1$.
@@ -139,6 +140,7 @@ L'ADN est répliqué pendant la phase **S**. Chaque chromosome passe alors d'une
 - **Métaphase** : les chromosomes s'alignent sur la plaque équatoriale.
 - **Anaphase** : les chromatides de chaque chromosome se séparent et migrent vers les pôles opposés.
 - **Télophase** : deux noyaux se reforment. Le cytoplasme se partage ensuite.
+@ mitose-oignon
 ## À quoi sert la mitose
 Croissance, renouvellement des cellules, cicatrisation et reproduction asexuée. L'information génétique est conservée.
 | | Cellule animale | Cellule végétale |
@@ -184,6 +186,7 @@ Baudelaire (*Les Fleurs du mal*, 1857) est à la charnière : il annonce le symb
 
 # francais-premiere-negritude | Français | L et S | La négritude
 > Origine, thèmes, auteurs et critiques du mouvement.
+@ senghor-1978
 ## Origine
 - Le mouvement naît à Paris dans les années 1930, autour d'étudiants noirs : **Aimé Césaire**, **Léopold Sédar Senghor** et **Léon-Gontran Damas**.
 - Le journal *L'Étudiant noir* paraît en 1935.

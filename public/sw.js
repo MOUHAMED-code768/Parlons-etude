@@ -1,15 +1,38 @@
 // Service worker minimal : le réseau d'abord (le site est toujours à jour),
 // la dernière version en cache seulement si l'élève est hors connexion.
-const CACHE = "parlons-etudes-v2";
+// Exception : /assets/, dont le nom change à chaque version, est lu dans le cache d'abord.
+const CACHE = "parlons-etudes-v3";
+const sansEmpreinte = (chemin) => chemin.replace(/-[\w-]{8}(\.\w+)$/, "$1");
+
+async function fichierVersionne(req) {
+  const cache = await caches.open(CACHE);
+  const connu = await cache.match(req);
+  if (connu) return connu;
+  const rep = await fetch(req);
+  if (rep.ok) {
+    await cache.put(req, rep.clone());
+    // L'ancienne version du même fichier ne sert plus.
+    const nom = new URL(req.url).pathname;
+    for (const k of await cache.keys()) {
+      const p = new URL(k.url).pathname;
+      if (p !== nom && p.startsWith("/assets/") && sansEmpreinte(p) === sansEmpreinte(nom)) await cache.delete(k);
+    }
+  }
+  return rep;
+}
 
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const c of await caches.keys()) if (c.startsWith("parlons-etudes-") && c !== CACHE) await caches.delete(c);
+  await self.clients.claim();
+})()));
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   // On ne touche qu'aux fichiers du site lui-même (pas Supabase, pas /api).
   if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/videos/")) return; // vidéos : lecture directe (requêtes partielles)
+  if (url.pathname.startsWith("/assets/")) return e.respondWith(fichierVersionne(req));
   e.respondWith(
     fetch(req)
       .then((rep) => {

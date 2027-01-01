@@ -12,6 +12,9 @@ const MOTIFS = ["Insultes ou harcèlement", "Contenu sexuel ou violent", "Inform
 // Renvoie le motif choisi, ou null si l'élève annule.
 export const demanderMotif = (texte) => ouvrir({ texte, motifs: MOTIFS });
 
+// Renvoie l'option choisie, ou null si l'élève annule.
+export const choisir = (texte, options) => ouvrir({ texte, motifs: options });
+
 export default function Dialogues() {
   const [file, setFile] = useState([]);
   const boite = useRef(null);
