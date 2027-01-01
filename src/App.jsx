@@ -833,7 +833,7 @@ function Diapo({ p, i, url, actif, muet, setMuet, photo, moi, suivi, vue, user, 
             {desc}{!long && desc.length > 90 && <b> plus</b>}
           </p>
         )}
-        {p.raison && <div className="tt-raison">✨ {p.raison}</div>}
+        {p.raison && <div className="tt-raison">{p.raison}</div>}
       </div>
       {joue && <div className="tt-prog"><span style={{ width: prog * 100 + "%" }} /></div>}
     </article>

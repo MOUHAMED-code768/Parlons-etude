@@ -4,18 +4,18 @@
 import { PREMIUM } from "./Abonnement.jsx";
 
 const FONCTIONS = [
-  { icone: "📚", titre: "Astuces de cours", texte: "Des formules, des méthodes et des résumés publiés par des élèves et des professeurs, avec la matière indiquée." },
-  { icone: "👥", titre: "Groupes de révision", texte: "Crée un groupe avec ta classe ou tes amis pour préparer un devoir, une composition ou le Bac ensemble." },
-  { icone: "🎤", titre: "Vocaux et fichiers", texte: "Explique un exercice en message vocal, envoie une photo de ton cahier ou un PDF de correction." },
-  { icone: "✓", titre: "Professeurs vérifiés", texte: "L'équipe vérifie chaque professeur avant de lui donner son badge." },
-  { icone: "✨", titre: "Ton niveau d'abord", texte: "Le fil met en avant les publications de ton niveau, de ta série et des matières que tu regardes le plus." },
-  { icone: "🛡️", titre: "Signaler, bloquer", texte: "Un message te gêne ? Signale-le, l'équipe le lira. Tu peux aussi bloquer un élève : il ne pourra plus t'écrire ni t'appeler." },
+  { titre: "Astuces de cours", texte: "Des formules, des méthodes et des résumés publiés par des élèves et des professeurs, avec la matière indiquée." },
+  { titre: "Groupes de révision", texte: "Crée un groupe avec ta classe ou tes amis pour préparer un devoir, une composition ou le Bac ensemble." },
+  { titre: "Vocaux et fichiers", texte: "Explique un exercice en message vocal, envoie une photo de ton cahier ou un PDF de correction." },
+  { titre: "Professeurs vérifiés", texte: "L'équipe vérifie chaque professeur avant de lui donner son badge." },
+  { titre: "Ton niveau d'abord", texte: "Le fil met en avant les publications de ton niveau, de ta série et des matières que tu regardes le plus." },
+  { titre: "Signaler, bloquer", texte: "Un message te gêne ? Signale-le, l'équipe le lira. Tu peux aussi bloquer un élève : il ne pourra plus t'écrire ni t'appeler." },
 ];
 
 const ETAPES = [
-  { n: "1", titre: "Crée ton compte", texte: "Gratuit, en une minute, avec ton niveau et ta série." },
-  { n: "2", titre: "Rejoins ta classe", texte: "Suis tes camarades et entre dans les groupes de révision." },
-  { n: "3", titre: "Pose tes questions", texte: "Réponds aussi à celles des autres, et garde les astuces utiles pour tes révisions." },
+  { titre: "Crée ton compte", texte: "Gratuit, en une minute, avec ton niveau et ta série." },
+  { titre: "Rejoins ta classe", texte: "Suis tes camarades et entre dans les groupes de révision." },
+  { titre: "Pose tes questions", texte: "Réponds aussi à celles des autres, et garde les astuces utiles pour tes révisions." },
 ];
 
 const MATIERES = ["Mathématiques", "Physique-Chimie", "SVT", "Français", "Philosophie", "Histoire-Géographie", "Anglais"];
@@ -48,20 +48,13 @@ function Telephone() {
           </div>
         </div>
       </div>
-      <span className="acc-sticker s1">🎤 Vocal · 0:42</span>
-      <span className="acc-sticker s2">✅ Prof vérifié</span>
-      <span className="acc-sticker s3">🔥 Bac 2027</span>
     </div>
   );
 }
 
-const COULEURS_FONCTIONS = ["jaune", "bleu", "rose", "sombre", "vert", "sombre"];
-
 export default function Accueil({ ouvrir }) {
-  const bande = [...MATIERES, ...MATIERES];
   return (
     <div className="accueil">
-      <div className="acc-lueurs" aria-hidden="true"><i /><i /><i /></div>
       <div className="acc-barre">
         <span className="acc-marque"><b>Parlons <span>Études</span></b></span>
         <button className="lien" onClick={() => ouvrir("connexion")}>Se connecter</button>
@@ -69,7 +62,7 @@ export default function Accueil({ ouvrir }) {
 
       <section className="acc-heros">
         <div className="acc-heros-texte">
-          <p className="acc-sur"><span>●</span> Le réseau social des lycéens du Sénégal</p>
+          <p className="acc-sur">Le réseau social des lycéens du Sénégal</p>
           <h1>On ne se limite pas à <span className="acc-surligne">notre classe<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14 C 60 4, 140 4, 296 12" /></svg></span></h1>
           <p className="acc-intro">
             En Seconde, jette un œil au programme de Terminale. En Terminale, reprends tes bases de Seconde.
@@ -77,7 +70,7 @@ export default function Accueil({ ouvrir }) {
             réviser en groupe et s'entraider avant les compositions et le Bac.
           </p>
           <div className="acc-actions">
-            <button onClick={() => ouvrir("inscription")}>Rejoins-nous, c'est gratuit →</button>
+            <button onClick={() => ouvrir("inscription")}>Rejoins-nous, c'est gratuit</button>
             <button className="lien" onClick={() => ouvrir("connexion")}>J'ai déjà un compte</button>
           </div>
           <ul className="acc-puces" aria-label="Classes concernées">
@@ -87,53 +80,34 @@ export default function Accueil({ ouvrir }) {
         <Telephone />
       </section>
 
-      <div className="acc-bande" aria-hidden="true">
-        <div>{bande.map((m, i) => <span key={i}>{m} <b>✦</b></span>)}</div>
-      </div>
-
       <section className="acc-section" aria-labelledby="titre-fonctions">
-        <p className="acc-kicker">Fonctionnalités</p>
         <h2 id="titre-fonctions">Ce que tu peux faire</h2>
-        <div className="acc-bento">
-          {FONCTIONS.map((f, i) => (
-            <article key={f.titre} className={"acc-tuile " + COULEURS_FONCTIONS[i]}>
-              <span className="acc-icone" aria-hidden="true">{f.icone}</span>
-              <h3>{f.titre}</h3>
-              <p>{f.texte}</p>
-            </article>
-          ))}
-        </div>
+        <dl className="acc-liste">
+          {FONCTIONS.map((f) => <div key={f.titre}><dt>{f.titre}</dt><dd>{f.texte}</dd></div>)}
+        </dl>
       </section>
 
       <section className="acc-section" aria-labelledby="titre-etapes">
-        <p className="acc-kicker">En 3 étapes</p>
         <h2 id="titre-etapes">Comment ça marche</h2>
         <ol className="acc-etapes">
-          {ETAPES.map((e) => (
-            <li key={e.n}>
-              <span className="acc-num" aria-hidden="true">0{e.n}</span>
-              <div><h3>{e.titre}</h3><p>{e.texte}</p></div>
-            </li>
-          ))}
+          {ETAPES.map((e) => <li key={e.titre}><h3>{e.titre}</h3><p>{e.texte}</p></li>)}
         </ol>
       </section>
 
       <section className="acc-section" aria-labelledby="titre-matieres">
-        <p className="acc-kicker">Programme sénégalais</p>
         <h2 id="titre-matieres">Les matières</h2>
         <p className="acc-texte">
           Les fiches et les cours sont classés par matière, pour les séries scientifique et littéraire.
         </p>
         <ul className="acc-matieres">
-          {MATIERES.map((m, i) => <li key={m} className={"m" + (i % 5)}>{m}</li>)}
+          {MATIERES.map((m) => <li key={m}>{m}</li>)}
         </ul>
-        <a className="acc-bouton" href="/fiches/">Fiches de révision par classe →</a>{" "}
-        <a className="acc-bouton" href="/cours/">Voir les cours en vidéo, sans compte →</a>
+        <a className="acc-bouton" href="/fiches/">Fiches de révision par classe</a>{" "}
+        <a className="acc-suite" href="/cours/">Voir les cours en vidéo, sans compte</a>
       </section>
 
       <section className="acc-section acc-appli" aria-labelledby="titre-appli">
         <div>
-          <p className="acc-kicker">Sur ton téléphone</p>
           <h2 id="titre-appli">L'appli Android</h2>
           <p>Parlons Études s'ouvre en plein écran depuis ton écran d'accueil. Tu n'as pas de mise à jour à faire quand le site change.</p>
           <a className="acc-bouton" href="/parlons-etudes.apk" download>Télécharger l'appli (APK)</a>
@@ -143,7 +117,6 @@ export default function Accueil({ ouvrir }) {
       </section>
 
       <section className="acc-section" aria-labelledby="titre-faq">
-        <p className="acc-kicker">FAQ</p>
         <h2 id="titre-faq">Questions fréquentes</h2>
         <div className="acc-faq">
           {QUESTIONS.map((x) => (
@@ -156,9 +129,9 @@ export default function Accueil({ ouvrir }) {
       </section>
 
       <section className="acc-final">
-        <h2>On révise <span>ensemble</span> ?</h2>
+        <h2>On révise ensemble ?</h2>
         <p>L'inscription est gratuite et prend une minute.</p>
-        <button onClick={() => ouvrir("inscription")}>Créer mon compte gratuit →</button>
+        <button onClick={() => ouvrir("inscription")}>Créer mon compte gratuit</button>
       </section>
 
       <footer className="acc-pied">
