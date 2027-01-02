@@ -10,7 +10,7 @@ import { ReglagePush, rafraichirPush, couperPush } from "./Push.jsx";
 import Appels, { BoutonsAppel } from "./Appels.jsx";
 import Dialogues, { avertir, confirmer, demanderMotif } from "./Dialogues.jsx";
 import Membres from "./Membres.jsx";
-import { ApercuSignale, Preuves, Suspensions, detailMessage, genreFichier, suspendre } from "./Moderation.jsx";
+import { ApercuSignale, ErreursFiches, Preuves, Suspensions, detailMessage, genreFichier, suspendre } from "./Moderation.jsx";
 
 const ONGLETS = [
   ["pour-toi", "Pour toi"],
@@ -1230,6 +1230,7 @@ function Regles({ retour }) {
           <li>Les autres élèves voient ton nom, ton nom d’utilisateur, ta photo, ta présentation, ton niveau et ta série. Ton e-mail n’est jamais montré.</li>
           <li>Tes publications sont visibles par tous les élèves connectés. Les messages d’un groupe sont visibles par ses membres.</li>
           <li>Tu peux supprimer tes publications, commentaires et messages à tout moment. Si une publication ou un message a été signalé, l’équipe de modération en garde une copie jusqu’à ce que le signalement soit traité, même si tu supprimes ton compte.</li>
+          <li>Si tu signales une erreur dans une fiche, nous gardons la fiche, le problème choisi et ton texte jusqu’à la correction. Nous n’enregistrons ni ton nom ni ton compte.</li>
           <li>Les données sont hébergées chez Supabase et Vercel.</li>
           <li>Si tu actives les notifications, elles passent par le service de ton navigateur (Google, Apple, Mozilla ou Microsoft). Le contenu de tes messages privés n’y figure pas. Tu peux les couper à tout moment.</li>
           <li>Si tu as moins de 18 ans, demande l’accord d’un parent ou d’un tuteur avant de t’inscrire.</li>
@@ -1304,6 +1305,7 @@ function Moderation({ retour }) {
   return (
     <div className="page">
       <button className="lien" onClick={retour}>← Retour</button>
+      <ErreursFiches />
       <h2>Demandes professeur</h2>
       {demandes.length === 0 && <p className="vide">Aucune demande pour l’instant.</p>}
       {demandes.map((t) => (

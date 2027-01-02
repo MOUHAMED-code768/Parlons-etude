@@ -117,9 +117,20 @@ function blocQuiz(slug) {
   const questions = QUIZ[slug].map((q, i) => {
     const choix = q.fausses.map((t) => [t, false]);
     choix.splice((i * 3 + 1) % 4, 0, [q.bonne, true]);
-    return `<div class="question"><p><b>${i + 1}.</b> ${ligne(q.question)}</p><div class="choix">${choix.map(([t, ok]) => `<button type="button"${ok ? " data-ok" : ""}>${ligne(t)}</button>`).join("")}</div><details><summary>Voir la réponse</summary><p><b>Réponse : ${ligne(q.bonne)}</b></p><p>${ligne(q.explication)}</p></details></div>`;
+    return `<div class="question"><p><b>${i + 1}.</b> ${ligne(q.question)}</p><div class="choix">${choix.map(([t, ok]) => `<button type="button"${ok ? " data-ok" : ""}>${ligne(t)}</button>`).join("")}</div><details><summary>Voir la réponse</summary><p><b>Réponse : ${ligne(q.bonne)}</b></p><p>${ligne(q.explication)}</p><button type="button" class="signaler" data-q="${i + 1}" hidden>Signaler une erreur</button></details></div>`;
   });
   return `<section class="quiz" id="quiz" data-fiche="${slug}"><h2>Teste-toi : ${questions.length} questions</h2>${questions.join("\n")}<p class="score" role="status"></p></section>`;
+}
+
+// Signalement d'une erreur (public/erreurs.js). Adresse et clé publique : les mêmes que celles de l'appli.
+const [API, CLE] = [...fs.readFileSync(path.join(RACINE, "src/supabase.js"), "utf8").matchAll(/"(https:\/\/[^"]+\.supabase\.co|sb_publishable_[^"]+)"/g)].map((m) => m[1]);
+if (!API?.startsWith("https://") || !CLE?.startsWith("sb_publishable_")) throw new Error("clé publique Supabase introuvable");
+const MOTIFS = { reponse: "Une réponse est fausse", faute: "Une faute d'orthographe", pas_clair: "Ce n'est pas clair", affichage: "Ça s'affiche mal", autre: "Autre chose" };
+function blocErreurs(slug) {
+  const options = (l) => l.map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join("");
+  return `<section class="erreurs" id="erreurs" data-page="${slug}" data-api="${API}" data-cle="${CLE}" hidden><h2>Signale les erreurs</h2><p>Tu as vu une erreur dans la leçon ou dans le quiz ? Dis-le-nous, on corrige pour tout le monde.</p>
+<form><label>Où ?<select name="ou">${options([["", "Dans la leçon"], [0, "Dans l'exercice"], ...(QUIZ[slug] || []).map((_, i) => [i + 1, "Question " + (i + 1) + " du quiz"])])}</select></label><label>Quel problème ?<select name="motif">${options(Object.entries(MOTIFS))}</select></label>
+<label>Explique en quelques mots (facultatif)<textarea name="message" rows="3" maxlength="300"></textarea></label><p class="anonyme">C'est anonyme. N'écris ni ton nom ni ton numéro.</p><button>Envoyer</button><p role="status"></p></form></section><script src="/erreurs.js" defer></script>`;
 }
 
 function corpsFiche(lignes) {
@@ -168,10 +179,10 @@ for (const x of revisions) {
     url: x.url, titre: `${x.titre} – Fiche de révision ${x.nom}`, desc: `Fiche de révision ${x.nom} : ${x.resume.replace(/\$/g, "")}`, type: "article",
     donnees: { "@context": "https://schema.org", "@type": "LearningResource", name: x.titre, description: x.resume.replace(/\$/g, ""), learningResourceType: "Fiche de révision", educationalLevel: x.nom, about: NOMS[x.matiere], inLanguage: "fr", isAccessibleForFree: true, url: SITE + x.url, publisher: editeur },
     corps: `<article class="fiche"><p class="fil"><a href="/fiches/">Fiches</a> › <a href="/fiches/${x.cle}/">${x.nom}</a> › ${e(NOMS[x.matiere])}</p><h1>${e(x.titre)}</h1><p class="intro">${ligne(x.resume)}</p>
-<p class="outils"><span class="puce">${x.nom}</span><span class="puce">Série ${e(x.series)}</span><button type="button" class="imprimer">Imprimer ou PDF</button>${QUIZ[x.slug] ? '<a class="vers-quiz" href="#quiz">Faire le quiz</a>' : ""}</p><script src="/fiches.js" defer></script>
+<p class="outils"><span class="puce">${x.nom}</span><span class="puce">Série ${e(x.series)}</span><button type="button" class="imprimer">Imprimer ou PDF</button>${QUIZ[x.slug] ? '<a class="vers-quiz" href="#quiz">Faire le quiz</a>' : ""}<button type="button" class="signaler" hidden>Signaler une erreur</button></p><script src="/fiches.js" defer></script>
 ${x.html}
 ${blocQuiz(x.slug)}
-<p class="note">Fiche de rappel : elle complète le cours de ton professeur, elle ne le remplace pas.</p></article><section class="suite"><h2>Autres fiches de ${x.nom}</h2><ul class="cartes">${autres.map(carteFiche).join("")}</ul></section>`,
+<p class="note">Fiche de rappel : elle complète le cours de ton professeur, elle ne le remplace pas.</p>${blocErreurs(x.slug)}</article><section class="suite"><h2>Autres fiches de ${x.nom}</h2><ul class="cartes">${autres.map(carteFiche).join("")}</ul></section>`,
   }));
 }
 for (const [cle, nom] of CLASSES) {
@@ -209,6 +220,7 @@ h1{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.2;margin:8px 0 10px;text-wra
 figure{margin:18px 0}figure img{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin:0 auto;border-radius:6px;background:#fbf9f3}figcaption{margin-top:8px;color:#d5dcf3;font-size:.92rem;line-height:1.5}figcaption small{display:block;color:#98a4cb;font-size:.78rem}
 .vers-quiz{display:inline-block;padding:8px 16px;border-radius:999px;background:#ffc83d;color:#1b1400;font-weight:700;font-size:.9rem;text-decoration:none}
 .question{margin:0 0 26px}.choix{display:grid;gap:10px;margin:0 0 10px}.choix button{font:inherit;text-align:left;min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid #2c3874;background:#141c46;color:#f2f5ff;cursor:pointer;overflow-x:auto}.choix .juste{border-color:#35d08a;background:#163d3f}.choix .faux{border-color:#ff8a9b;background:#40203c}.choix .passe{opacity:.55}.choix .juste::after{content:" ✓";font-weight:800}.choix .faux::after{content:" ✗";font-weight:800}
+.erreurs{margin:36px 0 0;padding:4px 20px 18px;border:2px dashed #ffc83d;border-radius:18px;background:#111838}.erreurs h2{margin-top:16px}.erreurs form{display:grid;gap:14px}.erreurs label{display:grid;gap:6px;font-weight:700}.erreurs select,.erreurs textarea{font:inherit;font-weight:400;width:100%;min-height:48px;padding:10px 12px;border:1px solid #6b7bbd;border-radius:12px;background:#070b1f;color:#f2f5ff}.erreurs select:focus-visible,.erreurs textarea:focus-visible{outline:2px solid #ffc83d;outline-offset:2px}.erreurs form button{justify-self:start;background:#ffc83d;border-color:#ffc83d;color:#120d00}.erreurs form button:disabled{opacity:.6}.erreurs form p{margin:0}.anonyme{font-size:.92rem;color:#b9c3e2}details .signaler{font-size:.88rem;font-weight:400;padding:6px 14px;margin-top:4px}
 .question details p{line-height:2.1}.score button{display:block;margin-top:10px}
 .score{font-size:1.1rem;font-weight:700}.score button{font:inherit;font-size:.95rem;padding:9px 18px;border:0;border-radius:999px;background:#ffc83d;color:#1b1400;cursor:pointer}@media(min-width:600px){.choix{grid-template-columns:1fr 1fr}}
 video{display:block;width:100%;max-height:75vh;margin:18px 0;border-radius:18px;background:#000}
@@ -220,7 +232,7 @@ header nav{display:flex;align-items:center;gap:10px}html,body{overflow-x:clip}he
 .piege{margin:16px 0;padding:12px 16px;border-radius:14px;background:#3a2a12;color:#ffe9b8}.piege b{color:#ffc83d}.note{margin-top:28px;font-size:.9rem;color:#b9c3e2}
 .fiche{overflow-x:clip}.fiche p:has(.mfrac),.fiche li:has(.mfrac){line-height:2.5}.formule,.tableau,details{position:relative;contain:paint}.groupe{display:flex;flex-wrap:wrap;justify-content:space-evenly;column-gap:28px}.groupe>div{max-width:100%;overflow-x:auto;overflow-y:hidden}.groupe .katex-display{margin:.55em 0}@media (max-width:480px){.groupe{font-size:.86rem}}.tableau{overflow-x:auto;margin:8px 0 18px;border-radius:14px;background:#111838}table{border-collapse:collapse;width:100%}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #26315f}tr:last-child>*{border-bottom:0}tr:first-child th,th{color:#ffd978}
 .outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.puce{padding:5px 12px;border-radius:999px;background:#1a2452;font-size:.88rem}button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:1px solid #42508c;border-radius:999px;background:none;color:#fff;cursor:pointer}.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#120d00}
-@media print{body,.formule,.tableau,details,.piege{background:#fff!important;color:#000!important}body{font-size:11.5pt}header,footer,.appel,.suite,.outils button,.vers-quiz,.score,summary,.fil{display:none}.choix button{background:#fff!important;color:#000;border:1px solid #999;opacity:1}.question{break-inside:avoid}a,.piege b,th,tr:first-child th,.intro,.note{color:#000}.formule,.piege,details,.tableau{border:1px solid #999;break-inside:avoid}h2{break-after:avoid}.puce{background:none;border:1px solid #999}}
+@media print{body,.formule,.tableau,details,.piege{background:#fff!important;color:#000!important}body{font-size:11.5pt}header,footer,.appel,.suite,.outils button,.vers-quiz,.erreurs,.signaler,.score,summary,.fil{display:none}.choix button{background:#fff!important;color:#000;border:1px solid #999;opacity:1}.question{break-inside:avoid}a,.piege b,th,tr:first-child th,.intro,.note{color:#000}.formule,.piege,details,.tableau{border:1px solid #999;break-inside:avoid}h2{break-after:avoid}.puce{background:none;border:1px solid #999}}
 .appel{margin:44px 0 10px;padding:4px 22px 24px;border-radius:22px;background:#1a2768}.bouton{display:inline-block;margin-top:6px;padding:13px 24px;border-radius:999px;background:#ffc83d;color:#120d00;font-weight:800;text-decoration:none}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid #ffc83d;outline-offset:3px}footer{font-size:.9rem;padding-bottom:40px}` + fs.readFileSync(path.join(RACINE, "src/effets.css"), "utf8"));
 // Les mêmes effets que l'accueil, pour les pages sans React.

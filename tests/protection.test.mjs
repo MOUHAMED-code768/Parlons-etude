@@ -8,7 +8,7 @@ import { PGlite } from "@electric-sql/pglite";
 
 const dossier = new URL("../supabase/migrations/", import.meta.url);
 const lire = (f) => fs.readFileSync(new URL(f, dossier), "utf8").replace(/create extension if not exists pg_net;/, "");
-const NOUVELLES = ["20261231_protection_eleves.sql", "20261231_vocaux_formats.sql"];
+const NOUVELLES = ["20261231_protection_eleves.sql", "20261231_vocaux_formats.sql", "20270102_erreurs_fiches.sql"];
 const ORDRE = ["20261217_photos_profils.sql", "20261218_algorithme_fil_v2.sql", "20261218_messages_prives_suppression_compte.sql",
   "20261219_demandes_de_message.sql", "20261219_fil_v3_tiktok.sql", "20261227_appels.sql", "20261228_non_lus_et_push.sql", "20261229_audit_securite.sql"];
 const id = (n) => "00000000-0000-0000-0000-" + String(n).padStart(12, "0");
@@ -202,4 +202,36 @@ test("un élève n'accède à aucun outil de modération", async () => {
 test("les vocaux n'acceptent que de l'audio", async () => {
   const [b] = await q("select allowed_mime_types as t from storage.buckets where id = 'audios'");
   assert.ok(b.t.length && b.t.every((x) => x.startsWith("audio/")));
+});
+
+test("erreurs des fiches : un visiteur signale, seule la modération lit et classe", async () => {
+  const a = await eleve();
+  const visiteur = async (sql, p) => { await db.exec("set role anon"); try { return await q(sql, p); } finally { await db.exec("reset role"); } };
+  const SIGNALER = "select public.signaler_erreur($1, $2, $3, $4)";
+  await visiteur(SIGNALER, ["philo-terminale-etat", 2, "reponse", "  La date est fausse  "]);
+  await comme(a, SIGNALER, ["philo-terminale-etat", null, "faute", " "]);
+  for (const role of [(s) => visiteur(s), (s) => comme(a, s)]) {
+    for (const s of ["select * from public.erreurs_fiches", "insert into public.erreurs_fiches (page, motif) values ('abc', 'autre')", "delete from public.erreurs_fiches"]) await assert.rejects(role(s), /permission denied/);
+    await assert.rejects(role("select * from public.erreurs_a_traiter()"), /permission denied|Réservé/);
+    await assert.rejects(role("select public.classer_erreur(gen_random_uuid())"), /permission denied|Réservé/);
+  }
+  for (const faux of [["<script>", 1, "reponse", ""], ["abc", 99, "reponse", ""], ["abc", 1, "nimporte", ""], ["abc", 1, "autre", "x".repeat(301)], [null, 1, "autre", ""]]) await assert.rejects(visiteur(SIGNALER, faux));
+  const l = await comme(ADMIN, "select * from public.erreurs_a_traiter()");
+  assert.deepEqual(l.map((x) => [x.question, x.motif, x.message]).sort(), [[2, "reponse", "La date est fausse"], [null, "faute", null]].sort());
+  for (const x of l) await comme(ADMIN, "select public.classer_erreur($1)", [x.id]);
+  assert.equal((await comme(ADMIN, "select * from public.erreurs_a_traiter()")).length, 0);
+});
+
+test("erreurs des fiches : plafonds par fiche, par jour et au total", async () => {
+  const envoyer = (page) => q("select public.signaler_erreur($1, 1, 'reponse', '')", [page]);
+  const remplir = (n, page, age) => q("insert into public.erreurs_fiches (page, motif, cree_le) select $2, 'autre', now() - $3::interval from generate_series(1, $1::int)", [n, page, age]);
+  await remplir(20, "fiche-a", "1 minute");
+  await assert.rejects(envoyer("fiche-a"), /TROP_DE_SIGNALEMENTS/);
+  await envoyer("fiche-b");
+  await remplir(179, "fiche-c", "2 hours");
+  await assert.rejects(envoyer("fiche-d"), /TROP_DE_SIGNALEMENTS/);
+  await q("delete from public.erreurs_fiches");
+  await remplir(1000, "fiche-c", "3 days");
+  await assert.rejects(envoyer("fiche-d"), /TROP_DE_SIGNALEMENTS/);
+  await q("delete from public.erreurs_fiches");
 });

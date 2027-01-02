@@ -42,7 +42,7 @@ if (quiz) (function () {
   }
   quiz.onclick = function (ev) {
     var b = ev.target.closest("button");
-    if (!b) return;
+    if (!b || b.classList.contains("signaler")) return;
     if (b.parentNode === score) { commencer(); quiz.scrollIntoView(); questions[0].querySelector("button").focus({ preventScroll: true }); return; }
     if (b.getAttribute("aria-disabled")) return;
     var q = b.closest(".question"), d = q.querySelector("details"), ok = b.hasAttribute("data-ok");

@@ -85,6 +85,42 @@ export function Preuves({ version, suspendreAuteur }) {
   );
 }
 
+const MOTIFS_FICHE = { reponse: "réponse fausse", faute: "faute d’orthographe", pas_clair: "pas clair", affichage: "mauvais affichage", autre: "autre" };
+
+// Erreurs signalées par les visiteurs dans les fiches et les quiz (anonymes).
+export function ErreursFiches() {
+  const [liste, setListe] = useState(null);
+  const charger = () => supabase.rpc("erreurs_a_traiter").then(({ data }) => setListe(data || []));
+  useEffect(() => { charger(); }, []);
+  async function classer(x) {
+    if (!(await confirmer("Effacer ce signalement ?", "C’est réglé"))) return;
+    const { error } = await supabase.rpc("classer_erreur", { p_erreur: x.id });
+    if (error) avertir(erreurMod(error));
+    charger();
+  }
+  if (!liste) return null;
+  return (
+    <>
+      <h2>Erreurs dans les fiches{liste.length ? " (" + liste.length + ")" : ""}</h2>
+      {liste.length === 0 && <p className="vide">Aucune erreur signalée.</p>}
+      {liste.map((x) => {
+        const classe = x.page.match(/-(seconde|premiere|terminale)-/)?.[1];
+        return (
+          <div className="carte mod" key={x.id}>
+            <small>{new Date(x.cree_le).toLocaleDateString("fr-FR")} · {MOTIFS_FICHE[x.motif] || x.motif}</small>
+            <strong>{x.page.replace(/-/g, " ")} · {x.question === null ? "leçon" : x.question === 0 ? "exercice" : "question " + x.question}</strong>
+            {x.message && <p>{x.message}</p>}
+            <div className="act-mod">
+              {classe && <a style={{ color: "#ffc83d", fontWeight: 700 }} href={"/fiches/" + classe + "/" + x.page + "/" + (x.question ? "#quiz" : "")} target="_blank" rel="noopener">Ouvrir la fiche</a>}
+              <button className="lien" onClick={() => classer(x)}>C’est réglé</button>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 export function Suspensions({ version }) {
   const [liste, setListe] = useState([]);
   const charger = () => supabase.rpc("suspensions_en_cours").then(({ data }) => setListe(data || []));
