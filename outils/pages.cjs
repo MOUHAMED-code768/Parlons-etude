@@ -96,8 +96,10 @@ ecrire("/cours/", page({
 const katexLib = require("katex");
 const CLASSES = [["seconde", "Seconde"], ["premiere", "Première"], ["terminale", "Terminale"]];
 const formule = (t, displayMode) => katexLib.renderToString(t, { displayMode, throwOnError: true, strict: "ignore" });
-const ligne = (t) => t.split(/(\$[^$]+\$)/).map((x) => /^\$.+\$$/.test(x) ? formule(x.slice(1, -1), false)
-  : e(x)).join("").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\w*])\*([^*<>]+)\*/g, "$1<i>$2</i>");
+// Une formule courte reste collée à la ponctuation qui la suit (sinon un « ? » se retrouve seul à la ligne).
+const ligne = (t) => t.split(/(\$[^$]+\$)/).map((x, i, l) => /^\$.{1,16}\$$/.test(x) && /^ ?[?!:;.,]/.test(l[i + 1] || "")
+  ? `<span style="white-space:nowrap">${formule(x.slice(1, -1), false)}${(l[i + 1] = l[i + 1].replace(/^( ?)([?!:;.,])/, (_, a, b) => { l.signe = (a ? "\u00a0" : "") + b; return ""; }), l.signe)}</span>` : /^\$.+\$$/.test(x) ? formule(x.slice(1, -1), false)
+  : e(x.replace(/ ([?!:;])/g, "\u00a0$1"))).join("").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^\w*])\*([^*<>]+)\*/g, "$1<i>$2</i>");
 // Images des fiches : « @ nom » dans la fiche, détails et crédits dans fiches/images.json.
 const IMAGES = JSON.parse(fs.readFileSync(path.join(RACINE, "fiches/images.json"), "utf8"));
 function figure(nom) {

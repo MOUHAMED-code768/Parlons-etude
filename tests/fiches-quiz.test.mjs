@@ -77,6 +77,30 @@ const CAS = {
     [[24, 16, 4, 256], (v) => v === listes(4, 4).filter((l) => new Set(l).size === 4).length],
     [[190, 380, 36, 20], (v) => { let n = 0; for (let m = 0; m < 2 ** 20; m++) { let c = 0; for (let k = m; k; k &= k - 1) c++; n += c === 18; } return v === n; }],
     [[40, 14, 80, 84], (v) => v === listes(3, 9).filter((l) => croissante(l) && l.filter((b) => b < 5).length === 2).length]],
+  "maths-seconde-intervalles-valeur-absolue": [
+    [[[-3, 7], [3, 7], [7], [-7, 7]].map((s) => (x) => s.includes(x)), solutions((x) => abs(x - 2) === 5)],
+    [[(x) => x >= -4 && x <= 2, (x) => x >= -2 && x <= 4, (x) => x >= -3 && x <= 3, (x) => x <= -4 || x >= 2], solutions((x) => abs(x + 1) <= 3)],
+    [[[-8, -2], [2, 8], [-4, -1], [-2, 4]], ([u, v]) => GRILLE.filter((x) => x >= 1 && x <= 4).every((x) => u <= -2 * x && -2 * x <= v)],
+    [[7, -7, 49, null], (v) => v === sqrt((-7) ** 2)],
+    [[(x) => x > 1 && x <= 5, (x) => x >= 1 && x <= 5, (x) => x >= -2 && x <= 8, (x) => x > 1 && x < 5], solutions((x) => x >= -2 && x <= 5 && x > 1 && x <= 8)]],
+  "maths-seconde-equation-second-degre": [
+    [[49, -31, 31, 37], (d) => pres(sqrt(d) / 2, 3.5) && [-1, 2.5].every((x) => 2 * x * x - 3 * x - 5 === 0)], // écart des racines = √Δ / a
+    [[[-1, 2.5], [1, -2.5], [-2, 5], []].map((s) => (x) => s.includes(x)), solutions((x) => 2 * x * x - 3 * x - 5 === 0)],
+    [[0, 1, 2, 3], (n) => n === GRILLE.filter((x) => x * x + 2 * x + 5 <= 0).length],
+    [[7, -7, 10, 3], (v) => v === GRILLE.filter((x) => x * x - 7 * x + 10 === 0).reduce((a, b) => a + b, 0)],
+    [[9, 36, 6, -9], (m) => { const s = GRILLE.map((x) => x * x - 6 * x + m); return Math.min(...s) === 0 && s.filter((y) => y === 0).length === 1; }]],
+  "maths-seconde-vecteurs-barycentre": [
+    [[[3, -5], [-3, 5], [5, -1], [3, 5]], ([x, y]) => 1 + x === 4 && 2 + y === -3],
+    [[[-4, -6], [3, 2], [4, 5], [-2, 3]], ([x, y]) => pres(x / 2, y / 3)],
+    [[["A", "D"], ["A", "C"], ["B", "D"], ["D", "A"]], ([d, f]) => { const p = { A: [1, 2], B: [4, -3], C: [-2, 7], D: [5, 11] }, v = (a, b) => [0, 1].map((i) => p[b][i] - p[a][i]), t = v("A", "B").map((x, i) => x + v("B", "C")[i] + v("C", "D")[i]); return v(d, f).every((x, i) => x === t[i]); }],
+    [[3 / 4, 1 / 4, 3, 1 / 3], (k) => { const A = 2, B = 10, G = A + k * (B - A); return pres(1 * (A - G) + 3 * (B - G), 0); }],
+    [[[2, -2], [2, 3], [1, -2], [-1, -1]], ([a, b]) => !Number.isFinite((a * 2 + b * 10) / (a + b))]],
+  "maths-seconde-trigonometrie": [
+    [[-0.5, 0.5, sqrt(3) / 2, -sqrt(3) / 2], valeur(Math.cos(2 * PI / 3))],
+    [[5 * PI / 6, 2 * PI / 3, 3 * PI / 4, 6 * PI / 5], valeur(150 * PI / 180)],
+    [[-sqrt(2) / 2, sqrt(2) / 2, -0.5, 0.5], valeur(Math.sin(-PI / 4))],
+    [[12 / 13, -12 / 13, 8 / 13, 144 / 169], valeur(Math.sin(Math.acos(5 / 13)))],
+    [[sqrt(3), sqrt(3) / 3, 1, sqrt(3) / 2], valeur(Math.tan(PI / 3))]],
 };
 for (const [slug, cas] of Object.entries(CAS)) test("réponses recalculées : " + slug, () => {
   assert.equal(quiz[slug].length, cas.length);
@@ -94,7 +118,7 @@ test("les nombres écrits dans le fichier sont ceux qui ont été vérifiés", (
     const v = lire(t), c = cas[i][0][j];
     if (v !== null && typeof c === "number") { n++; assert.ok(pres(v, c, 1e-9), `${slug}, question ${i + 1} : ${t}`); }
   }));
-  assert.ok(n >= 80, "nombres relus : " + n);
+  assert.ok(n >= 107, "nombres relus : " + n);
 });
 
 test("un quiz mal écrit arrête la compilation", () => {

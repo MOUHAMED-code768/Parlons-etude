@@ -319,3 +319,131 @@ Quiz des fiches. « # » : la fiche, « ? » : la question, « + » : la bonne r
 - $80$
 - $84$
 = $C_5^2\times C_4^1=10\times4=40$. On multiplie, car il faut choisir les rouges **et** la verte. $84$ est le nombre total de tirages.
+
+# maths-seconde-intervalles-valeur-absolue
+? Quelles sont les solutions de l'équation $|x-2|=5$ ?
++ $-3$ et $7$
+- $3$ et $7$
+- $7$ seulement
+- $-7$ et $7$
+= La distance entre $x$ et $2$ vaut $5$ : on trouve $x=2-5=-3$ ou $x=2+5=7$.
+? Quel est l'ensemble des solutions de $|x+1|\le3$ ?
++ $[-4;2]$
+- $[-2;4]$
+- $[-3;3]$
+- $]-\infty;-4]\cup[2;+\infty[$
+= $|x+1|=|x-(-1)|$ est la distance entre $x$ et $-1$. Donc $-1-3\le x\le-1+3$, soit $-4\le x\le2$.
+? On sait que $1\le x\le4$. Quel encadrement de $-2x$ est juste ?
++ $-8\le-2x\le-2$
+- $2\le-2x\le8$
+- $-4\le-2x\le-1$
+- $-2\le-2x\le4$
+= On multiplie par $-2$, qui est négatif : le sens change. $1\le x\le4$ donne $-2\ge-2x\ge-8$.
+? Que vaut $\sqrt{(-7)^2}$ ?
++ $7$
+- $-7$
+- $49$
+- Ce nombre n'existe pas
+= $\sqrt{x^2}=|x|$, donc $\sqrt{(-7)^2}=|-7|=7$. En effet, $(-7)^2=49$ et $\sqrt{49}=7$.
+? À quoi est égale l'intersection $[-2;5]\cap\,]1;8]$ ?
++ $]1;5]$
+- $[1;5]$
+- $[-2;8]$
+- $]1;5[$
+= On garde les nombres qui sont dans les deux intervalles. $1$ n'est pas dans $]1;8]$, mais $5$ est dans les deux. $[-2;8]$ est la réunion.
+
+# maths-seconde-equation-second-degre
+? Quel est le discriminant de $2x^2-3x-5=0$ ?
++ $49$
+- $-31$
+- $31$
+- $37$
+= $\Delta=(-3)^2-4\times2\times(-5)=9+40=49$. Le produit $-4\times2\times(-5)$ est positif.
+? Quelles sont les solutions de $2x^2-3x-5=0$ ?
++ $-1$ et $\dfrac52$
+- $1$ et $-\dfrac52$
+- $-2$ et $5$
+- Il n'y en a pas
+= $\Delta=49$ et $\sqrt\Delta=7$. Donc $x_1=\dfrac{3-7}{4}=-1$ et $x_2=\dfrac{3+7}{4}=\dfrac52$. On divise par $2a=4$, pas par $2$.
+? Combien de solutions l'équation $x^2+2x+5=0$ a-t-elle dans $\mathbb R$ ?
++ Aucune
+- Une seule
+- Deux
+- Trois
+= $\Delta=2^2-4\times1\times5=4-20=-16<0$ : il n'y a aucune solution dans $\mathbb R$.
+? L'équation $x^2-7x+10=0$ a deux solutions. Sans les calculer, que vaut leur somme ?
++ $7$
+- $-7$
+- $10$
+- $3$
+= $x_1+x_2=-\dfrac ba=-\dfrac{-7}{1}=7$. Le nombre $10$ est leur produit. Les solutions sont $2$ et $5$.
+? Pour quelle valeur de $m$ l'équation $x^2-6x+m=0$ a-t-elle une solution double ?
++ $9$
+- $36$
+- $6$
+- $-9$
+= Il faut $\Delta=0$, c'est-à-dire $36-4m=0$, donc $m=9$. On retrouve $(x-3)^2=0$.
+
+# maths-seconde-vecteurs-barycentre
+? Soit $A(1;2)$ et $B(4;-3)$. Quelles sont les coordonnées de $\overrightarrow{AB}$ ?
++ $(3;-5)$
+- $(-3;5)$
+- $(5;-1)$
+- $(3;5)$
+= $x_B-x_A=4-1=3$ et $y_B-y_A=-3-2=-5$. On calcule toujours « arrivée moins départ ».
+? Quel vecteur est colinéaire à $\vec u(2;3)$ ?
++ $(-4;-6)$
+- $(3;2)$
+- $(4;5)$
+- $(-2;3)$
+= $2\times(-6)-3\times(-4)=-12+12=0$. En effet, $(-4;-6)=-2\,\vec u$.
+? À quoi est égal $\overrightarrow{AB}+\overrightarrow{BC}+\overrightarrow{CD}$ ?
++ $\overrightarrow{AD}$
+- $\overrightarrow{AC}$
+- $\overrightarrow{BD}$
+- $\overrightarrow{DA}$
+= On applique deux fois la relation de Chasles : $\overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}$, puis $\overrightarrow{AC}+\overrightarrow{CD}=\overrightarrow{AD}$.
+? $G$ est le barycentre de $(A,1)$ et $(B,3)$. À quoi est égal $\overrightarrow{AG}$ ?
++ $\dfrac34\overrightarrow{AB}$
+- $\dfrac14\overrightarrow{AB}$
+- $3\overrightarrow{AB}$
+- $\dfrac13\overrightarrow{AB}$
+= $\overrightarrow{AG}=\dfrac{\beta}{\alpha+\beta}\overrightarrow{AB}=\dfrac{3}{1+3}\overrightarrow{AB}$. $G$ est plus près de $B$, qui a le plus grand coefficient.
+? Dans quel cas le barycentre n'existe-t-il pas ?
++ $(A,2)$ et $(B,-2)$
+- $(A,2)$ et $(B,3)$
+- $(A,1)$ et $(B,-2)$
+- $(A,-1)$ et $(B,-1)$
+= La somme des coefficients ne doit pas être nulle. Ici $2+(-2)=0$. Des coefficients négatifs sont permis.
+
+# maths-seconde-trigonometrie
+? Que vaut $\cos\dfrac{2\pi}{3}$ ?
++ $-\dfrac12$
+- $\dfrac12$
+- $\dfrac{\sqrt3}{2}$
+- $-\dfrac{\sqrt3}{2}$
+= $\dfrac{2\pi}{3}=\pi-\dfrac{\pi}{3}$ et $\cos(\pi-x)=-\cos x$. Donc $\cos\dfrac{2\pi}{3}=-\cos\dfrac{\pi}{3}=-\dfrac12$.
+? À combien de radians correspond un angle de $150°$ ?
++ $\dfrac{5\pi}{6}$
+- $\dfrac{2\pi}{3}$
+- $\dfrac{3\pi}{4}$
+- $\dfrac{6\pi}{5}$
+= $180°=\pi$ radians, donc $150°=\dfrac{150}{180}\pi=\dfrac{5\pi}{6}$.
+? Que vaut $\sin\left(-\dfrac{\pi}{4}\right)$ ?
++ $-\dfrac{\sqrt2}{2}$
+- $\dfrac{\sqrt2}{2}$
+- $-\dfrac12$
+- $\dfrac12$
+= $\sin(-x)=-\sin x$, donc $\sin\left(-\dfrac{\pi}{4}\right)=-\sin\dfrac{\pi}{4}=-\dfrac{\sqrt2}{2}$.
+? On sait que $\cos x=\dfrac{5}{13}$ et $x\in\left[0;\dfrac{\pi}{2}\right]$. Que vaut $\sin x$ ?
++ $\dfrac{12}{13}$
+- $-\dfrac{12}{13}$
+- $\dfrac{8}{13}$
+- $\dfrac{144}{169}$
+= $\sin^2x=1-\dfrac{25}{169}=\dfrac{144}{169}$. Sur cet intervalle, le sinus est positif, donc $\sin x=\dfrac{12}{13}$. N'oublie pas la racine carrée.
+? Que vaut $\tan\dfrac{\pi}{3}$ ?
++ $\sqrt3$
+- $\dfrac{\sqrt3}{3}$
+- $1$
+- $\dfrac{\sqrt3}{2}$
+= $\tan\dfrac{\pi}{3}=\dfrac{\sin\frac{\pi}{3}}{\cos\frac{\pi}{3}}=\dfrac{\sqrt3}{2}\div\dfrac12=\sqrt3$.
