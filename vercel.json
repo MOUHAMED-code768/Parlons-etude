@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/cours/:nom(cheikh-anta-diop|portrait-cheikh-anta-diop|ousmane-sembene|youssou-ndour)/:reste*",
+      "destination": "/cours/",
+      "permanent": false
+    },
+    {
       "source": "/:chemin((?!api/).*)",
       "has": [
         {
