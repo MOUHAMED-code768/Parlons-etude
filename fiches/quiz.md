@@ -191,3 +191,131 @@ Quiz des fiches. « # » : la fiche, « ? » : la question, « + » : la bonne r
 - $0{,}9$
 - $\dfrac23$
 = $E(X)=-1\times0{,}5+0\times0{,}2+3\times0{,}3=-0{,}5+0{,}9=0{,}4$.
+
+# maths-premiere-derivation
+? Soit $f(x)=x^3-5x+2$. Que vaut $f'(2)$ ?
++ $7$
+- $12$
+- $0$
+- $3$
+= $f'(x)=3x^2-5$, donc $f'(2)=3\times4-5=7$. Attention : $0$, c'est $f(2)$, pas $f'(2)$.
+? Quelle est la dérivée de $f(x)=x\sin x$ ?
++ $\sin x+x\cos x$
+- $\cos x$
+- $x\cos x$
+- $\sin x-x\cos x$
+= C'est un produit : $(uv)'=u'v+uv'$, avec $u=x$ et $v=\sin x$. On obtient $1\times\sin x+x\times\cos x$.
+? Quelle est l'équation de la tangente à la courbe de $f(x)=x^2$ au point d'abscisse $3$ ?
++ $y=6x-9$
+- $y=6x+9$
+- $y=3x$
+- $y=6x$
+= $f(3)=9$ et $f'(3)=6$, donc $y=6(x-3)+9=6x-9$.
+? Quelle est la dérivée de $f(x)=\dfrac{2x+1}{x-1}$ pour $x\neq1$ ?
++ $\dfrac{-3}{(x-1)^2}$
+- $\dfrac{3}{(x-1)^2}$
+- $2$
+- $\dfrac{-1}{(x-1)^2}$
+= $\dfrac{2(x-1)-(2x+1)\times1}{(x-1)^2}=\dfrac{2x-2-2x-1}{(x-1)^2}=\dfrac{-3}{(x-1)^2}$.
+? Sur quel intervalle la fonction $f(x)=x^2-4x+1$ est-elle strictement décroissante ?
++ $]-\infty;2]$
+- $[2;+\infty[$
+- $]-\infty;4]$
+- $[0;4]$
+= $f'(x)=2x-4$ est négatif quand $x<2$ et positif quand $x>2$. La fonction descend donc jusqu'à $2$, puis remonte.
+
+# maths-premiere-suites
+? $(u_n)$ est arithmétique, avec $u_0=5$ et $r=-3$. Que vaut $u_8$ ?
++ $-19$
+- $-16$
+- $29$
+- $-24$
+= $u_8=u_0+8r=5+8\times(-3)=5-24=-19$.
+? $(u_n)$ est géométrique, avec $u_1=6$ et $q=2$. Que vaut $u_5$ ?
++ $96$
+- $192$
+- $48$
+- $14$
+= On part de $u_1$, donc $u_5=u_1\times q^{5-1}=6\times2^4=6\times16=96$.
+? Laquelle de ces suites est géométrique ?
++ $u_n=3\times2^n$
+- $u_n=3n+2$
+- $u_n=n^2$
+- $u_n=2^n+1$
+= $\dfrac{u_{n+1}}{u_n}=\dfrac{3\times2^{n+1}}{3\times2^n}=2$ pour tout $n$. La suite $3n+2$ est arithmétique, et les deux autres ne sont ni l'un ni l'autre.
+? Que vaut la somme $1+2+3+\dots+50$ ?
++ $1275$
+- $1250$
+- $2550$
+- $1225$
+= Il y a $50$ termes : $S=50\times\dfrac{1+50}{2}=50\times25{,}5=1275$.
+? Un téléphone coûte $20\,000$ F. Son prix baisse de $10\,\%$ chaque année. Combien coûte-t-il après 2 ans ?
++ $16\,200$ F
+- $16\,000$ F
+- $18\,000$ F
+- $24\,200$ F
+= Baisser de $10\,\%$, c'est multiplier par $0{,}9$. Donc $20\,000\times0{,}9^2=20\,000\times0{,}81=16\,200$ F. La deuxième baisse se calcule sur le nouveau prix.
+
+# maths-premiere-signe-trinome-inequation
+? Quelle est la factorisation de $2x^2-5x-3$ ?
++ $(x-3)(2x+1)$
+- $(x+3)(2x-1)$
+- $(x-3)(2x-1)$
+- $(x-3)\left(x+\dfrac12\right)$
+= $\Delta=25+24=49$. Les racines sont $3$ et $-\dfrac12$, donc $2(x-3)\left(x+\dfrac12\right)=(x-3)(2x+1)$. N'oublie pas le facteur $a=2$.
+? Quel est l'ensemble des solutions de $x^2-5x+6\le0$ ?
++ $[2;3]$
+- $]2;3[$
+- $]-\infty;2]\cup[3;+\infty[$
+- $\{2;3\}$
+= Les racines sont $2$ et $3$, et $a=1>0$ : le trinôme est négatif entre les racines. Avec $\le$, on prend aussi les racines.
+? Que peut-on dire du signe de $x^2+x+1$ sur $\mathbb R$ ?
++ Il est toujours strictement positif
+- Il est toujours strictement négatif
+- Il est négatif entre $-1$ et $1$
+- Il est positif, mais s'annule une fois
+= $\Delta=1-4=-3<0$ : il n'y a pas de racine, donc le trinôme garde le signe de $a=1$.
+? Quel est l'ensemble des solutions de $-x^2+9<0$ ?
++ $]-\infty;-3[\,\cup\,]3;+\infty[$
+- $]-3;3[$
+- $]3;+\infty[$
+- $]-\infty;-3]\cup[3;+\infty[$
+= Les racines sont $-3$ et $3$. Ici $a=-1<0$ : le trinôme est négatif à l'extérieur des racines. Avec $<$, on exclut les racines.
+? Quelle est la forme canonique de $x^2-6x+5$ ?
++ $(x-3)^2-4$
+- $(x-3)^2+5$
+- $(x-6)^2+5$
+- $(x+3)^2-4$
+= $(x-3)^2=x^2-6x+9$, donc $x^2-6x+5=(x-3)^2-9+5=(x-3)^2-4$.
+
+# maths-premiere-denombrement
+? Un code secret a 4 chiffres, de $0$ à $9$, et on peut répéter un chiffre. Combien de codes existe-t-il ?
++ $10\,000$
+- $5\,040$
+- $210$
+- $40$
+= L'ordre compte et la répétition est permise : $10^4=10\,000$. Sans répétition, on aurait $A_{10}^4=5\,040$.
+? Cinq amis se serrent tous la main, une seule fois chacun avec chacun. Combien y a-t-il de poignées de main ?
++ $10$
+- $20$
+- $25$
+- $7$
+= Une poignée de main, c'est un groupe de 2 personnes, sans ordre : $C_5^2=\dfrac{5\times4}{2}=10$.
+? De combien de façons peut-on ranger 4 livres différents sur une étagère ?
++ $24$
+- $16$
+- $4$
+- $256$
+= On range tous les livres, donc $4!=4\times3\times2\times1=24$.
+? Que vaut $C_{20}^{18}$ ?
++ $190$
+- $380$
+- $36$
+- $20$
+= Choisir $18$ éléments, c'est en laisser $2$ : $C_{20}^{18}=C_{20}^{2}=\dfrac{20\times19}{2}=190$.
+? Une urne contient 5 boules rouges et 4 boules vertes. On tire 3 boules simultanément. Combien de tirages donnent 2 rouges et 1 verte ?
++ $40$
+- $14$
+- $80$
+- $84$
+= $C_5^2\times C_4^1=10\times4=40$. On multiplie, car il faut choisir les rouges **et** la verte. $84$ est le nombre total de tirages.

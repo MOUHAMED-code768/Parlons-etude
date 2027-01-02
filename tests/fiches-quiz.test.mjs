@@ -14,6 +14,8 @@ const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c];
 const ens = (f, ok) => (s) => { const r = []; for (let x = -10; x <= 10; x += 0.001) { const a = f(x), b = f(x + 0.001); if (ok(x) && ok(x + 0.001) && a * b <= 0) r.push(x); } return s.length === r.length && s.every((v, i) => pres(v, r[i], 0.002)); };
 // Pour chaque question : [valeurs des choix dans l'ordre du fichier, bonne réponse d'abord], [critère de justesse]
 const valeur = (v) => (x) => pres(x, v), lim = (f, x) => (v) => Number.isFinite(v) && pres(f(x), v, 1e-3);
+const GRILLE = Array.from({ length: 201 }, (_, i) => (i - 100) / 10), solutions = (vrai) => (dit) => GRILLE.every((x) => dit(x) === vrai(x));
+const listes = (p, n) => p ? listes(p - 1, n).flatMap((l) => Array.from({ length: n }, (_, i) => [...l, i])) : [[]], croissante = (l) => l.every((x, i) => !i || x > l[i - 1]);
 const CAS = {
   "maths-terminale-limites-continuite-tvi": [
     [[1.5, 0, I, 1 / 7], lim((x) => (3 * x * x - 5 * x + 1) / (2 * x * x + 7), 1e6)],
@@ -51,6 +53,30 @@ const CAS = {
     [[11 / 36, 1 / 3, 1 / 36, 25 / 36], (v) => { let n = 0; for (let a = 1; a < 7; a++) for (let b = 1; b < 7; b++) n += a === 6 || b === 6; return pres(v, n / 36, 1e-9); }],
     [[0.15, 0.8, 0.2, 0.65], valeur(0.3 * 0.5)],
     [[0.4, 1.4, 0.9, 2 / 3], valeur([[-1, 0.5], [0, 0.2], [3, 0.3]].reduce((s, [x, p]) => s + x * p, 0))]],
+  "maths-premiere-derivation": [
+    [[7, 12, 0, 3], valeur(der((x) => x ** 3 - 5 * x + 2)(2))],
+    [[(x) => Math.sin(x) + x * Math.cos(x), Math.cos, (x) => x * Math.cos(x), (x) => Math.sin(x) - x * Math.cos(x)], (g) => memes(der((x) => x * Math.sin(x)), g)],
+    [[[6, -9], [6, 9], [3, 0], [6, 0]], ([m, p]) => pres(m, der((x) => x * x)(3)) && m * 3 + p === 9],
+    [[(x) => -3 / (x - 1) ** 2, (x) => 3 / (x - 1) ** 2, () => 2, (x) => -1 / (x - 1) ** 2], (g) => memes(der((x) => (2 * x + 1) / (x - 1)), g, [-2, 0.3, 3])],
+    [[[-I, 2], [2, I], [-I, 4], [0, 4]], ([u, v]) => { const g = (x) => x * x - 4 * x + 1, d = Math.max(u, -20), e = Math.min(v, 20); for (let x = d; x + 0.01 <= e + 1e-9; x += 0.01) if (g(x + 0.01) >= g(x)) return false; return true; }]],
+  "maths-premiere-suites": [
+    [[-19, -16, 29, -24], (v) => { let u = 5; for (let i = 0; i < 8; i++) u -= 3; return v === u; }],
+    [[96, 192, 48, 14], (v) => { let u = 6; for (let i = 1; i < 5; i++) u *= 2; return v === u; }],
+    [[(n) => 3 * 2 ** n, (n) => 3 * n + 2, (n) => n * n, (n) => 2 ** n + 1], (u) => [1, 2, 3, 4].every((n) => pres(u(n + 1) * u(n + 1), u(n) * u(n + 2)))],
+    [[1275, 1250, 2550, 1225], (v) => { let s = 0; for (let i = 1; i <= 50; i++) s += i; return v === s; }],
+    [[16200, 16000, 18000, 24200], valeur(20000 - 2000 - 1800)]],
+  "maths-premiere-signe-trinome-inequation": [
+    [[(x) => (x - 3) * (2 * x + 1), (x) => (x + 3) * (2 * x - 1), (x) => (x - 3) * (2 * x - 1), (x) => (x - 3) * (x + 0.5)], (g) => memes((x) => 2 * x * x - 5 * x - 3, g)],
+    [[(x) => x >= 2 && x <= 3, (x) => x > 2 && x < 3, (x) => x <= 2 || x >= 3, (x) => x === 2 || x === 3], solutions((x) => x * x - 5 * x + 6 <= 0)],
+    [[(s) => s.every((v) => v > 0), (s) => s.every((v) => v < 0), (s) => s.slice(91, 110).every((v) => v < 0), (s) => s.filter((v) => v === 0).length === 1 && s.every((v) => v >= 0)], (dit) => dit(GRILLE.map((x) => x * x + x + 1))],
+    [[(x) => x < -3 || x > 3, (x) => x > -3 && x < 3, (x) => x > 3, (x) => x <= -3 || x >= 3], solutions((x) => -x * x + 9 < 0)],
+    [[(x) => (x - 3) ** 2 - 4, (x) => (x - 3) ** 2 + 5, (x) => (x - 6) ** 2 + 5, (x) => (x + 3) ** 2 - 4], (g) => memes((x) => x * x - 6 * x + 5, g)]],
+  "maths-premiere-denombrement": [ // tout est compté un par un, sans formule
+    [[10000, 5040, 210, 40], (v) => v === listes(4, 10).length],
+    [[10, 20, 25, 7], (v) => v === listes(2, 5).filter(croissante).length],
+    [[24, 16, 4, 256], (v) => v === listes(4, 4).filter((l) => new Set(l).size === 4).length],
+    [[190, 380, 36, 20], (v) => { let n = 0; for (let m = 0; m < 2 ** 20; m++) { let c = 0; for (let k = m; k; k &= k - 1) c++; n += c === 18; } return v === n; }],
+    [[40, 14, 80, 84], (v) => v === listes(3, 9).filter((l) => croissante(l) && l.filter((b) => b < 5).length === 2).length]],
 };
 for (const [slug, cas] of Object.entries(CAS)) test("réponses recalculées : " + slug, () => {
   assert.equal(quiz[slug].length, cas.length);
@@ -60,7 +86,7 @@ for (const [slug, cas] of Object.entries(CAS)) test("réponses recalculées : " 
 // Les valeurs ci-dessus doivent rester celles du fichier : on relit les réponses numériques écrites en LaTeX.
 test("les nombres écrits dans le fichier sont ceux qui ont été vérifiés", () => {
   const lire = (t) => {
-    const s = t.replace(/^\$|\$$/g, "").replace(/\{,\}/g, ".").replace(/\\d?frac(\d)(\d)$/, "($1/$2)").replace(/\\d?frac(\d)\{(\d+)\}/, "($1/$2)").replace(/\\d?frac\{(\d+)\}\{?(\d+)\}?/, "($1/$2)");
+    const s = t.replace(/ F$/, "").replace(/^\$|\$$/g, "").replace(/\\,/g, "").replace(/\{,\}/g, ".").replace(/\\d?frac(\d)(\d)$/, "($1/$2)").replace(/\\d?frac(\d)\{(\d+)\}/, "($1/$2)").replace(/\\d?frac\{(\d+)\}\{?(\d+)\}?/, "($1/$2)");
     return /^-?[\d.()/]+$/.test(s) ? Function("return " + s)() : null;
   };
   let n = 0;
@@ -68,7 +94,7 @@ test("les nombres écrits dans le fichier sont ceux qui ont été vérifiés", (
     const v = lire(t), c = cas[i][0][j];
     if (v !== null && typeof c === "number") { n++; assert.ok(pres(v, c, 1e-9), `${slug}, question ${i + 1} : ${t}`); }
   }));
-  assert.ok(n >= 40, "nombres relus : " + n);
+  assert.ok(n >= 80, "nombres relus : " + n);
 });
 
 test("un quiz mal écrit arrête la compilation", () => {
