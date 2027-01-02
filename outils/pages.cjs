@@ -82,12 +82,13 @@ for (const v of fiches) {
 <div class="cours">${cours(v)}</div></article><section><h2>À voir ensuite</h2><ul class="cartes">${autres.map(carte).join("")}</ul></section>`,
   }));
 }
+const en3d = fiches.filter((v) => v.slug.startsWith("3d-"));
 const matieres = Object.keys(NOMS).filter((m) => fiches.some((v) => v.post.matiere === m));
 ecrire("/cours/", page({
   url: "/cours/", titre: "Cours en vidéo pour le lycée – Parlons Études",
   desc: "Des cours courts en vidéo pour les lycéens du Sénégal : maths, physique-chimie, SVT, français, philosophie et histoire-géographie. Gratuit et sans compte.",
   donnees: { "@context": "https://schema.org", "@type": "ItemList", itemListElement: fiches.map((v, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/cours/${v.slug}/`, name: v.post.title })) },
-  corps: `<h1>Cours en vidéo pour le lycée</h1><p class="intro">Une notion, une vidéo courte et le cours écrit. Gratuit, sans compte.</p>${matieres.map((m) => `<section><h2>${e(NOMS[m])}</h2><ul class="cartes">${fiches.filter((v) => v.post.matiere === m).map(carte).join("")}</ul></section>`).join("")}`,
+  corps: `<h1>Cours en vidéo pour le lycée</h1><p class="intro">Une notion, une vidéo courte et le cours écrit. Gratuit, sans compte.</p>${en3d.length ? `<section><h2>Cours en 3D</h2><ul class="cartes">${en3d.map(carte).join("")}</ul></section>` : ""}${matieres.map((m) => `<section><h2>${e(NOMS[m])}</h2><ul class="cartes">${fiches.filter((v) => v.post.matiere === m && !en3d.includes(v)).map(carte).join("")}</ul></section>`).join("")}`,
 }));
 
 // Fiches de révision : fiches/<classe>.md → /fiches/, /fiches/<classe>/ et /fiches/<classe>/<slug>/
