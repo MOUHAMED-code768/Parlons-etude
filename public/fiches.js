@@ -15,7 +15,7 @@ if (filtres) filtres.onclick = function (ev) {
 };
 var imprimer = document.querySelector(".imprimer");
 if (imprimer) imprimer.onclick = function () {
-  document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+  document.querySelectorAll("main details").forEach(function (d) { d.open = true; });
   print();
 };
 // Quiz d'une fiche : on répond, la correction s'ouvre, le meilleur score reste sur l'appareil.

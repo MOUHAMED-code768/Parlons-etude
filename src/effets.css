@@ -1,0 +1,38 @@
+
+/* Effets (src/effets.js), aussi copiés dans les pages publiques par outils/pages.cjs */
+.menu{position:relative;margin:0;padding:0;background:none;contain:none}
+.menu summary{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:.9rem;list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid #ffc83d;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+.menu[open] summary::after{transform:translateY(4px) rotate(225deg)}
+.menu summary:hover,.menu[open] summary{background:rgba(255,255,255,.1)}
+.menu div{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:max-content;min-width:230px;max-width:calc(100vw - 32px);padding:8px;border-radius:18px;background:#f8f3e4;box-shadow:0 18px 50px rgba(0,0,0,.5);transform-origin:top right;animation:fx-menu .18s ease-out}
+.menu div a{display:flex;align-items:center;gap:11px;min-height:46px;padding:6px 14px;border-radius:12px;color:#1d1b33;font-weight:700;font-size:.95rem;text-decoration:none}
+.menu div a::before{content:"";flex:none;width:11px;height:11px;border-radius:3px;background:var(--c,#2f52e0);rotate:-8deg;transition:scale .2s}
+.menu div a:hover,.menu div a:focus-visible{background:#ffe9ad}.menu div a:hover::before{scale:1.5}
+@keyframes fx-menu{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.fx-haut{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;width:54px;height:54px;min-height:0;padding:0;border:0;border-radius:50%;background:#f8f3e4;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));cursor:pointer;transition:scale .2s;animation:fx-menu .2s ease-out}
+.fx-haut[hidden]{display:none}
+.fx-haut i{position:absolute;inset:3px;background:url("/car/roue.webp") center/contain no-repeat}
+.fx-haut svg{position:absolute;inset:12px;width:30px;height:30px;padding:5px;border-radius:50%;background:#ffc83d}
+.fx-haut path{fill:none;stroke:#120d00;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.fx-haut:active{scale:.9}
+.fx-cache{opacity:0;translate:0 26px}
+.fx-cache.fx-la{opacity:1;translate:none;transition:opacity .6s ease-out,translate .6s cubic-bezier(.2,.8,.3,1)}
+@media print{.fx-cache{opacity:1;translate:none}.fx-haut,.fx-rond{display:none}}
+.acc-tuile:active,.acc-etapes li:active,.cartes a:active{scale:.98}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+.fx-haut:hover{scale:1.12}
+.acc-tuile,.acc-etapes li,.cartes a{position:relative;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,scale .2s,box-shadow .25s,background .2s}
+.fx-vise{box-shadow:0 22px 44px rgba(0,0,0,.4)}
+.acc-tuile::after,.acc-etapes li::after,.cartes a::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,236,180,.3),transparent 70%)}
+.fx-vise::after{opacity:1!important}
+.acc-actions button,.acc-final button,.acc-bouton,.car-suite button,.bouton{transition:translate .25s cubic-bezier(.2,1.4,.4,1),box-shadow .2s,filter .2s}
+.acc-actions button:hover,.acc-final button:hover,.acc-bouton:hover,.car-suite button:hover,.bouton:hover{filter:brightness(1.08);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.acc-matieres li{transition:rotate .2s,scale .2s}.acc-matieres li:hover{rotate:-3deg;scale:1.07}
+.fx-souris body,.fx-souris body *:not(input,textarea,select){cursor:url("/crayon.png") 2 29,auto;cursor:image-set(url("/crayon.png") 1x,url("/crayon-2x.png") 2x) 2 29,auto}
+.fx-souris .courbe svg{cursor:ew-resize}
+.fx-rond{position:fixed;left:0;top:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .2s}.fx-rond.la{opacity:1}
+.fx-rond::before{content:"";position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #ffc83d;box-shadow:0 0 0 1.5px rgba(29,27,51,.6),inset 0 0 0 1.5px rgba(29,27,51,.6);transition:scale .2s,background .2s,border-color .2s}
+.fx-rond.actif::before{scale:1.5;background:rgba(255,200,61,.16)}.fx-rond.appuie::before{scale:.8}
+}

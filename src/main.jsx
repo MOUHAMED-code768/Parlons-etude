@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/bricolage-grotesque";
 import "./index.css";
+import "./effets.css";
 
 // Accueil déjà écrit dans la page mais caché (voir public/demarrage.js) : on l'enlève avant de
 // retirer la classe, sinon il apparaîtrait un instant.

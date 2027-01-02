@@ -1,6 +1,8 @@
 // Page d'accueil publique : ce que voient les visiteurs non connectés (et Google).
 // Les boutons mènent au formulaire de connexion / d'inscription existant.
 
+import { useEffect } from "react";
+import { effets } from "./effets.js";
 import CarRapide from "./CarRapide.jsx";
 
 const FONCTIONS = [
@@ -58,13 +60,25 @@ function Telephone() {
 const COULEURS_FONCTIONS = ["jaune", "bleu", "rose", "sombre", "vert", "sombre"];
 
 export default function Accueil({ ouvrir }) {
+  useEffect(() => effets(), []);
   const bande = [...MATIERES, ...MATIERES];
   return (
     <div className="accueil">
       <div className="acc-lueurs" aria-hidden="true"><i /><i /><i /></div>
       <div className="acc-barre">
         <span className="acc-marque"><b>Parlons <span>Études</span></b></span>
-        <button className="lien" onClick={() => ouvrir("connexion")}>Se connecter</button>
+        <div className="acc-nav" role="navigation" aria-label="Menu principal">
+          <details className="menu">
+            <summary><span className="large">Réviser</span><span className="etroit">Menu</span></summary>
+            <div>
+              <a href="/fiches/seconde/" style={{ "--c": "#23935a" }}>Fiches de Seconde</a>
+              <a href="/fiches/premiere/" style={{ "--c": "#fbbf2c" }}>Fiches de Première</a>
+              <a href="/fiches/terminale/" style={{ "--c": "#d9382f" }}>Fiches de Terminale</a>
+              <a href="/cours/">Cours en vidéo</a>
+            </div>
+          </details>
+          <button className="lien" onClick={() => ouvrir("connexion")}>Se connecter</button>
+        </div>
       </div>
 
       <section className="acc-heros">

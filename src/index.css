@@ -301,7 +301,9 @@ body:has(.accueil),html:has(.accueil){background:#070b1f}
 .acc-marque span{color:var(--or)}
 .acc-barre button{padding:9px 18px;min-height:0;white-space:nowrap}
 .acc-marque b{white-space:nowrap}
-@media (max-width:389px){.acc-marque{font-size:1.1rem;gap:7px}.acc-marque::before{width:30px;height:30px}.acc-barre button{padding:9px 13px}}
+.acc-nav{display:flex;align-items:center;gap:6px}.acc-nav .etroit{display:none}
+@media (max-width:479px){.acc-barre{gap:6px}.acc-marque{font-size:1.1rem;gap:6px}.acc-marque::before{width:28px;height:28px}.acc-nav{gap:2px}.acc-nav .large{display:none}.acc-nav .etroit{display:inline}.acc-nav .menu summary{padding:8px 9px;font-size:.84rem}.acc-barre button{padding:9px 12px;font-size:.8rem}}
+@media (max-width:389px){.acc-marque{font-size:1rem}.acc-marque::before{width:22px;height:22px}.acc-barre button{padding:9px 10px}}
 
 /* Héros */
 .acc-heros{display:grid;gap:36px;align-items:center;padding:48px 0 30px}

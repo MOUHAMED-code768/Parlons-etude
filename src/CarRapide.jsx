@@ -1,4 +1,5 @@
-// Le car rapide de l'accueil : il avance quand on fait défiler la page, s'arrête à chaque classe,
+// Le car rapide de l'accueil : il entre par la gauche, roule tout seul d'un arrêt à l'autre (ou plus vite
+// quand on fait défiler la page), s'arrête à chaque classe,
 // puis tombe en panne. Une bonne réponse le fait repartir vers le Bac.
 // Repère des dessins : celui du film (1 unité = --k pixel, voir .car-scene dans index.css).
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +12,7 @@ const ARRETS = [
   { nom: "Bac", x: 9700 },
 ];
 const PANNE = 3, BAC = 4;
+const PAUSE = 4000; // temps passé à un arrêt avant de repartir tout seul
 const QUESTIONS = [
   { q: "Un car rapide roule à 60 km/h. Quelle distance fait-il en 1 h 30 ?", choix: ["75 km", "90 km", "78 km", "120 km"], ok: 1, aide: "1 h 30, c'est 1,5 heure. Distance = vitesse × temps.", bravo: "60 × 1,5 = 90 km." },
   { q: "Le car freine et son compteur passe de 80 à 60 km/h. De quel pourcentage sa vitesse baisse-t-elle ?", choix: ["20 %", "33 %", "25 %", "75 %"], ok: 2, aide: "Compare la baisse (20) à la vitesse de départ (80).", bravo: "20 ÷ 80 = 0,25, donc 25 %." },
@@ -50,7 +52,7 @@ export default function CarRapide({ ouvrir }) {
   const [essais, setEssais] = useState([]);
   const [saute, setSaute] = useState(0);
   const zone = useRef(null), colle = useRef(null), monde = useRef(null), fond = useRef(null), car = useRef(null);
-  const moteur = useRef({ x: 0, but: 0, n: PANNE, raf: 0, calme: false });
+  const moteur = useRef({ x: 0, but: 0, n: PANNE, raf: 0, calme: false, avance: 0, seul: 0, auto: true, entre: true });
 
   useEffect(() => {
     const m = moteur.current;
@@ -59,40 +61,74 @@ export default function CarRapide({ ouvrir }) {
       const x = m.x;
       if (monde.current) monde.current.style.transform = `translate3d(calc(var(--k) * ${-x}px),0,0)`;
       if (fond.current) fond.current.style.transform = `translate3d(calc(var(--k) * ${-x * 0.4}px),0,0)`;
-      car.current?.style.setProperty("--tour", x / 70 + "rad");
+      if (car.current) car.current.style.translate = `calc(var(--k) * ${m.avance}px)`;
+      car.current?.style.setProperty("--tour", (x + m.avance) / 70 + "rad");
       let i = 0;
       ARRETS.forEach((a, k) => { if (Math.abs(a.x - x) < Math.abs(ARRETS[i].x - x)) i = k; });
       setArret(i);
       setProche(Math.abs(ARRETS[i].x - x) < 90);
       setPlaces(x < 90 ? 0 : x < ARRETS[1].x + 90 ? 1 : x < ARRETS[2].x + 90 ? 3 : 4);
     };
-    const tourner = () => {
-      const d = m.but - m.x;
-      m.x = Math.abs(d) < 1 || m.calme ? m.but : m.x + borne(d * 0.12, -70, 70);
+    // m.avance : où est le car à l'écran par rapport à sa place. Il file devant quand il roule, puis le décor le rattrape.
+    const tourner = (t) => {
+      const pas = borne((t - (m.t || t - 16)) / 16.7, 0.2, 3), d = m.but - m.x, vmax = (m.seul ? 20 : 70) * pas;
+      m.t = t;
+      const v = Math.abs(d) < 1 || m.calme ? d : borne(d * (1 - 0.88 ** pas), -vmax, vmax);
+      m.x = Math.abs(d) < 1 || m.calme ? m.but : m.x + v;
+      const libre = zone.current ? zone.current.querySelector(".car-scene").offsetWidth : 0;
+      const k = zone.current ? parseFloat(getComputedStyle(zone.current.querySelector(".car-scene")).getPropertyValue("--k")) : 1;
+      const devant = Math.max(0, libre - car.current.offsetLeft - 560 * k) / k;
+      const vise = m.calme ? 0 : borne((v / pas) * 40, -0.6 * devant, devant), e = vise - m.avance;
+      m.avance = !m.entre ? m.avance : Math.abs(e) < 1 ? vise : m.avance + borne(e * (1 - 0.94 ** pas), -22 * pas, 22 * pas);
       dessiner();
-      m.raf = m.x === m.but ? 0 : requestAnimationFrame(tourner);
+      const fini = m.x === m.but && (m.avance === 0 || !m.entre);
+      if (fini) { m.seul = 0; m.t = 0; }
+      m.raf = fini ? 0 : requestAnimationFrame(tourner);
     };
     m.lancer = () => { if (!m.raf) m.raf = requestAnimationFrame(tourner); };
     const defiler = () => {
       if (m.calme || !zone.current) return;
       const r = zone.current.getBoundingClientRect(), course = r.height - colle.current.offsetHeight;
       if (course < 50) return;
-      m.but = trajet((parseFloat(getComputedStyle(colle.current).top) - r.top) / course, m.n);
+      const haut = -r.top;
+      if (haut < (m.haut ?? haut) - 2) m.etape = 0; // on remonte : le car suit la page
+      if (Math.abs(haut - (m.haut ?? haut)) > 2) { m.depuis = performance.now(); m.seul = 0; }
+      m.haut = haut;
+      m.but = Math.max(trajet((parseFloat(getComputedStyle(colle.current).top) - r.top) / course, m.n), ARRETS[m.etape || 0].x);
       if (m.but !== m.x) m.lancer();
     };
+    // Le car attend hors de l'écran, puis entre quand on arrive à la scène. Il repart seul après chaque pause,
+    // sauf si l'élève a choisi un arrêt ou lit une fiche. Jamais après la panne : là, il faut répondre.
+    const scene = zone.current.querySelector(".car-scene");
+    let visible = false;
+    if (!m.calme && scene.getBoundingClientRect().top > window.innerHeight) { m.entre = false; m.avance = -2200; dessiner(); }
+    const oeil = new IntersectionObserver(([x]) => {
+      visible = x.isIntersecting && x.intersectionRatio > 0.45;
+      if (visible) { m.depuis = performance.now(); if (!m.entre) { m.entre = true; m.lancer(); } }
+      else if (!x.isIntersecting) m.auto = true;
+    }, { threshold: [0, 0.5] });
+    oeil.observe(scene);
+    const minuteur = setInterval(() => {
+      if (m.calme || !visible || !m.auto || m.raf || document.hidden || performance.now() - m.depuis < PAUSE) return;
+      const ici = ARRETS.findIndex((a) => Math.abs(a.x - m.x) < 90);
+      if (ici < 0 || ici >= PANNE || colle.current.querySelector(".car-panneau").matches(":hover, :focus-within")) return;
+      m.etape = ici + 1; m.seul = 1; m.but = ARRETS[ici + 1].x; m.depuis = performance.now() + 2500; m.lancer();
+    }, 400);
     m.defiler = defiler;
     defiler();
     window.addEventListener("scroll", defiler, { passive: true });
     window.addEventListener("resize", defiler);
-    return () => { window.removeEventListener("scroll", defiler); window.removeEventListener("resize", defiler); cancelAnimationFrame(m.raf); m.raf = 0; };
+    return () => { clearInterval(minuteur); oeil.disconnect(); window.removeEventListener("scroll", defiler); window.removeEventListener("resize", defiler); cancelAnimationFrame(m.raf); m.raf = 0; };
   }, []);
 
   function aller(i) {
     const m = moteur.current;
+    m.etape = i; m.auto = false; m.seul = 0;
     if (m.calme) { m.but = ARRETS[i].x; m.lancer(); return; }
     const r = zone.current.getBoundingClientRect(), course = r.height - colle.current.offsetHeight;
     const haut = parseFloat(getComputedStyle(colle.current).top);
     window.scrollTo({ top: window.scrollY + r.top - haut + (course * i) / m.n, behavior: "smooth" });
+    m.defiler();
   }
   function repondre(i) {
     if (repare || essais.includes(i)) return;
@@ -101,12 +137,12 @@ export default function CarRapide({ ouvrir }) {
     moteur.current.n = BAC;
     klaxon();
     aller(BAC);
-    moteur.current.defiler(); // déjà en bas de la zone : aucun défilement ne préviendrait le car
   }
   function rejouer() {
     setRepare(false); setEssais([]); setNum((num + 1) % QUESTIONS.length);
     moteur.current.n = PANNE;
     aller(0);
+    moteur.current.auto = true;
   }
 
   const q = QUESTIONS[num], enPanne = arret === PANNE && !repare, a = ARRETS[arret];
@@ -147,7 +183,7 @@ export default function CarRapide({ ouvrir }) {
               {[[0, -760], [1, ARRETS[1].x - 740], [2, ARRETS[1].x - 850], [3, ARRETS[2].x - 760]].map(([i, x]) => <Img key={i} n={"eleve-" + i} style={pos(x, 22, 300)} className={"car-eleve" + (places > [0, 1, 1, 3][i] ? " monte" : "")} />)}
             </div>
           </div>
-          <div className="car-panneau">
+          <div className="car-panneau" onPointerDown={() => { moteur.current.auto = false; }}>
             {arret < PANNE && <>
               <p><b>Arrêt {a.nom}.</b> {arret ? "Choisis une fiche, ou continue la route." : "Choisis une fiche, continue la route, ou touche le car !"}</p>
               <ul>{a.fiches.map(([t, s]) => <li key={s}><a href={a.page + s + "/"}>{t}</a></li>)}<li><a className="toutes" href={a.page}>Toutes les fiches →</a></li></ul>
