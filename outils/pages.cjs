@@ -7,6 +7,10 @@ const e = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 const nu = (s) => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 const NOMS = { Maths: "Mathématiques", "Physique-Chimie": "Physique-Chimie", SVT: "SVT", Français: "Français", Philo: "Philosophie", "Histoire-Géo": "Histoire-Géographie", Anglais: "Anglais", Autre: "Méthode" };
+const CLASSES = [["seconde", "Seconde"], ["premiere", "Première"], ["terminale", "Terminale"]];
+// Les séries restent séparées : chacune a sa partie, avec ses matières principales en premier.
+const SERIES = [["S", "Série S", "Scientifiques", ["Maths", "Physique-Chimie", "SVT", "Français", "Philo", "Histoire-Géo", "Anglais"]], ["L", "Série L", "Littéraires", ["Philo", "Français", "Histoire-Géo", "Anglais", "Maths", "Physique-Chimie", "SVT"]]];
+const pour = (x, s) => x.series.split(" et ").includes(s);
 
 // L'accueil (src/Accueil.jsx) est écrit dans index.html : Google et les aperçus de liens lisent
 // le vrai contenu, et il s'affiche avant que le JavaScript soit chargé.
@@ -20,7 +24,7 @@ const NOMS = { Maths: "Mathématiques", "Physique-Chimie": "Physique-Chimie", SV
   fs.writeFileSync(f, page.replace("<!--accueil-->", () => html));
 }
 
-const fiches = [];
+const fiches = [], NIVEAUX = require("./videos/classes.cjs");
 for (const dossier of ["sujets", "histoires"]) {
   const d = path.join(__dirname, "videos", dossier);
   for (const f of fs.existsSync(d) ? fs.readdirSync(d).filter((x) => /^\d{4}-\d\d-\d\d.*\.cjs$/.test(x)).sort().reverse() : []) {
@@ -28,7 +32,9 @@ for (const dossier of ["sujets", "histoires"]) {
       for (const v of require(path.join(d, f))) {
         if (!/^[\w-]+$/.test(v.slug) || !v.post?.title || fiches.some((x) => x.slug === v.slug)) continue;
         if (!fs.existsSync(path.join(DIST, "videos", v.slug + ".mp4"))) continue;
-        fiches.push({ ...v, date: f.slice(0, 10) });
+        const [classes, series] = NIVEAUX[v.slug] || [[], "L et S"];
+        if (!classes.length) console.warn("Vidéo sans classe (outils/videos/classes.cjs) : " + v.slug);
+        fiches.push({ ...v, date: f.slice(0, 10), classes, series });
       }
     } catch (err) { console.warn("Page ignorée (" + f + ") : " + err.message); }
   }
@@ -43,7 +49,7 @@ function page({ url, titre, desc, corps, donnees, type = "website", absente = fa
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="stylesheet" href="/cours/katex/katex.min.css"><link rel="stylesheet" href="/cours/cours.css">
 <script src="/effets.js" defer></script><script type="application/ld+json">${json(donnees)}</script></head><body>
-<header><a class="marque" href="/">Parlons <span>Études</span></a><nav><details class="menu"><summary>Fiches</summary><div><a href="/fiches/">Toutes les fiches</a><a href="/fiches/seconde/" style="--c:#23935a">Fiches de Seconde</a><a href="/fiches/premiere/" style="--c:#fbbf2c">Fiches de Première</a><a href="/fiches/terminale/" style="--c:#d9382f">Fiches de Terminale</a></div></details><a href="/cours/">Vidéos</a></nav></header>
+<header><a class="marque" href="/">Parlons <span>Études</span></a><nav><details class="menu"><summary>Fiches</summary><div><a href="/fiches/">Toutes les fiches</a><a href="/fiches/seconde/" style="--c:#23935a">Fiches de Seconde</a><a href="/fiches/premiere/" style="--c:#fbbf2c">Fiches de Première</a><a href="/fiches/terminale/" style="--c:#d9382f">Fiches de Terminale</a></div></details><details class="menu"><summary>Vidéos</summary><div><a href="/cours/">Toutes les vidéos</a><a href="/cours/seconde/" style="--c:#23935a">Vidéos de Seconde</a><a href="/cours/premiere/" style="--c:#fbbf2c">Vidéos de Première</a><a href="/cours/terminale/" style="--c:#d9382f">Vidéos de Terminale</a></div></details></nav></header>
 <main>${corps}
 <section class="appel"><h2>Révise avec ta classe</h2><p>Parlons Études est le réseau social gratuit des lycéens du Sénégal : groupes de révision, astuces et entraide.</p><a class="bouton" href="/#inscription">Créer mon compte gratuit</a></section></main>
 <footer>© Parlons Études · <a href="/">Accueil</a> · <a href="/#regles">Règles et confidentialité</a></footer></body></html>`;
@@ -68,34 +74,48 @@ function cours(v) {
 }
 
 const ecrire = (url, html) => { const d = path.join(DIST, url); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "index.html"), html); };
-const carte = (v) => `<li><a href="/cours/${v.slug}/"><small>${e(NOMS[v.post.matiere] || v.post.matiere)}</small><b>${e(v.post.title)}</b></a></li>`;
+const nomClasses = (v) => CLASSES.filter(([c]) => v.classes.includes(c)).map(([, n]) => n).join(", "), en3D = (v) => v.slug.startsWith("3d-");
+const carte = (v) => `<li><a href="/cours/${v.slug}/"><small>${e(NOMS[v.post.matiere] || v.post.matiere)} · ${v.classes.length === 3 ? "Toutes les classes" : nomClasses(v)}</small><b>${e(v.post.title)}</b></a></li>`;
 
 for (const v of fiches) {
   const url = `/cours/${v.slug}/`, matiere = NOMS[v.post.matiere] || v.post.matiere;
   const desc = nu(v.post.body || v.post.title).slice(0, 155);
-  const autres = [...fiches.filter((x) => x !== v && x.post.matiere === v.post.matiere), ...fiches.filter((x) => x.post.matiere !== v.post.matiere)].slice(0, 4);
+  // À voir ensuite : d'abord la même classe et les mêmes séries, puis la même matière.
+  const note = (x) => (x.classes.some((c) => v.classes.includes(c)) ? 4 : 0) + (v.series.split(" et ").every((s) => pour(x, s)) ? 2 : 0) + (x.post.matiere === v.post.matiere ? 1 : 0);
+  const autres = fiches.filter((x) => x !== v).sort((a, b) => note(b) - note(a)).slice(0, 4), principale = CLASSES.find(([c]) => c === v.classes[0]);
   ecrire(url, page({
     url, titre: v.post.title + " – Parlons Études", desc, type: "video.other",
-    donnees: { "@context": "https://schema.org", "@type": "VideoObject", name: v.post.title, description: desc, uploadDate: v.date + "T08:00:00+00:00", contentUrl: `${SITE}/videos/${v.slug}.mp4`, thumbnailUrl: SITE + "/og-image.jpg", inLanguage: "fr", educationalUse: "Révision", about: matiere, publisher: { "@type": "Organization", name: "Parlons Études", url: SITE + "/" } },
-    corps: `<article><p class="fil"><a href="/cours/">Cours</a> › ${e(matiere)}</p><h1>${e(v.post.title)}</h1><p class="intro">${e(v.post.body)}</p>
+    donnees: { "@context": "https://schema.org", "@type": "VideoObject", name: v.post.title, description: desc, uploadDate: v.date + "T08:00:00+00:00", contentUrl: `${SITE}/videos/${v.slug}.mp4`, thumbnailUrl: SITE + "/og-image.jpg", inLanguage: "fr", educationalUse: "Révision", educationalLevel: nomClasses(v), about: matiere, publisher: { "@type": "Organization", name: "Parlons Études", url: SITE + "/" } },
+    corps: `<article><p class="fil"><a href="/cours/">Cours</a> › ${principale ? `<a href="/cours/${principale[0]}/">${principale[1]}</a> › ` : ""}${e(matiere)}</p><h1>${e(v.post.title)}</h1><p class="intro">${e(v.post.body)}</p>
+<p class="outils">${CLASSES.filter(([c]) => v.classes.includes(c)).map(([, n]) => `<span class="puce">${n}</span>`).join("")}<span class="puce">${v.series === "S" ? "Série S" : v.series === "L" ? "Série L" : "Séries S et L"}</span></p>
 <video src="/videos/${v.slug}.mp4#t=0.5" controls playsinline preload="metadata"></video>
 <div class="cours">${cours(v)}</div></article><section><h2>À voir ensuite</h2><ul class="cartes">${autres.map(carte).join("")}</ul></section>`,
   }));
 }
-const en3d = fiches.filter((v) => v.slug.startsWith("3d-"));
-const matieres = Object.keys(NOMS).filter((m) => fiches.some((v) => v.post.matiere === m));
+// Une page par classe, avec les séries S et L séparées, comme pour les fiches.
+const liste = (l) => ({ "@context": "https://schema.org", "@type": "ItemList", itemListElement: l.map((v, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/cours/${v.slug}/`, name: v.post.title })) });
+const parClasse = CLASSES.map(([cle, nom]) => [cle, nom, fiches.filter((v) => v.classes.includes(cle))]).filter(([, , l]) => l.length);
+const cartesClasses = (l) => `<ul class="cartes classes">${l.map(([cle, nom, v]) => `<li><a href="/cours/${cle}/"><b>${nom}</b><small>${v.length} vidéos${v.some(en3D) ? `, dont ${v.filter(en3D).length} en 3D` : ""}</small><span>${Object.keys(NOMS).filter((m) => v.some((x) => x.post.matiere === m)).map((m) => e(NOMS[m])).join(", ")}</span></a></li>`).join("")}</ul>`;
+for (const [cle, nom, l] of parClasse) {
+  const url = `/cours/${cle}/`;
+  ecrire(url, page({
+    url, titre: `Cours en vidéo de ${nom} – Parlons Études`, desc: `${l.length} cours en vidéo gratuits pour la classe de ${nom} au Sénégal, séries S et L, avec le cours écrit sous chaque vidéo.`, donnees: liste(l),
+    corps: `<script src="/serie.js"></script><p class="fil"><a href="/cours/">Cours</a> › ${nom}</p><h1>Cours en vidéo : ${nom}</h1><p class="intro">Choisis ta série pour voir seulement tes cours.</p>
+<div class="filtres" role="group" aria-label="Choisir la série">${SERIES.map(([s, n, qui]) => `<button type="button" aria-pressed="false" data-f="${s}">${n} · ${qui}</button>`).join("")}</div>
+${SERIES.map(([s, n, qui, ordre]) => { const ls = l.filter((v) => pour(v, s)), trois = ls.filter(en3D); const bloc = (t, x) => x.length ? `<h3>${e(t)}</h3><ul class="cartes">${x.map(carte).join("")}</ul>` : ""; return `<section class="serie" data-serie="${s}"><h2>${n} · ${qui}</h2><p class="intro">${ls.length} vidéos pour la série ${s}.</p>${bloc("Cours en 3D", trois)}${[...ordre, "Autre"].map((m) => bloc(NOMS[m], ls.filter((v) => v.post.matiere === m && !en3D(v)))).join("")}</section>`; }).join("")}
+<section class="curieux"><h2>Les autres classes</h2>${cartesClasses(parClasse.filter(([c]) => c !== cle))}</section><p><a href="/fiches/${cle}/">Voir aussi les fiches de révision de ${nom}</a></p><script src="/fiches.js" defer></script>`,
+  }));
+}
 ecrire("/cours/", page({
-  url: "/cours/", titre: "Cours en vidéo pour le lycée – Parlons Études",
-  desc: "Des cours courts en vidéo pour les lycéens du Sénégal : maths, physique-chimie, SVT, français, philosophie et histoire-géographie. Gratuit et sans compte.",
-  donnees: { "@context": "https://schema.org", "@type": "ItemList", itemListElement: fiches.map((v, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/cours/${v.slug}/`, name: v.post.title })) },
-  corps: `<h1>Cours en vidéo pour le lycée</h1><p class="intro">Une notion, une vidéo courte et le cours écrit. Gratuit, sans compte.</p>${en3d.length ? `<section><h2>Cours en 3D</h2><ul class="cartes">${en3d.map(carte).join("")}</ul></section>` : ""}${matieres.map((m) => `<section><h2>${e(NOMS[m])}</h2><ul class="cartes">${fiches.filter((v) => v.post.matiere === m && !en3d.includes(v)).map(carte).join("")}</ul></section>`).join("")}`,
+  url: "/cours/", titre: "Cours en vidéo pour le lycée : Seconde, Première, Terminale",
+  desc: "Des cours courts en vidéo pour les lycéens du Sénégal, rangés par classe et par matière : Seconde, Première et Terminale. Gratuit et sans compte.", donnees: liste(fiches),
+  corps: `<h1>Cours en vidéo pour le lycée</h1><p class="intro">Une notion, une vidéo courte et le cours écrit. Gratuit, sans compte. Choisis ta classe :</p>${cartesClasses(parClasse)}${fiches.some(en3D) ? `<section><h2>Cours en 3D</h2>${parClasse.filter(([, , l]) => l.some(en3D)).map(([, nom, l]) => `<h3>${nom}</h3><ul class="cartes">${l.filter(en3D).map(carte).join("")}</ul>`).join("")}</section>` : ""}`,
 }));
 
 // Fiches de révision : fiches/<classe>.md → /fiches/, /fiches/<classe>/ et /fiches/<classe>/<slug>/
 // Format : « # slug | matière | séries | titre », « > résumé », « ## partie », « - point », « $$formule$$ »,
 // « | a | b | » (tableau), « ! piège », « ? exercice » suivi de « = corrigé ». Formules en ligne entre $…$.
 const katexLib = require("katex");
-const CLASSES = [["seconde", "Seconde"], ["premiere", "Première"], ["terminale", "Terminale"]];
 const formule = (t, displayMode) => katexLib.renderToString(t, { displayMode, throwOnError: true, strict: "ignore" });
 // Une formule courte reste collée à la ponctuation qui la suit (sinon un « ? » se retrouve seul à la ligne).
 const ligne = (t) => t.split(/(\$[^$]+\$)/).map((x, i, l) => /^\$.{1,16}\$$/.test(x) && /^ ?[?!:;.,]/.test(l[i + 1] || "")
@@ -173,9 +193,6 @@ for (const [cle, nom] of CLASSES) {
     } catch (err) { console.warn("Fiche ignorée (" + cle + ", " + tete.slice(0, 50) + ") : " + err.message); }
   }
 }
-// Les séries restent séparées : chacune a sa partie, avec ses matières principales en premier.
-const SERIES = [["S", "Série S", "Scientifiques", ["Maths", "Physique-Chimie", "SVT", "Français", "Philo", "Histoire-Géo", "Anglais"]], ["L", "Série L", "Littéraires", ["Philo", "Français", "Histoire-Géo", "Anglais", "Maths", "Physique-Chimie", "SVT"]]];
-const pour = (x, s) => x.series.split(" et ").includes(s);
 const carteFiche = (x) => `<li data-s="${e(x.series)}"><a href="${x.url}"><small>${e(NOMS[x.matiere])} · Série ${e(x.series)}</small><b>${e(x.titre)}</b><span>${e(x.resume.replace(/\$/g, "").replace(/ ([?!:;])/g, "\u00a0$1"))}</span></a></li>`;
 const editeur = { "@type": "Organization", name: "Parlons Études", url: SITE + "/" };
 for (const slug of Object.keys(QUIZ)) if (!revisions.some((x) => x.slug === slug)) throw new Error("quiz sans fiche : " + slug);
@@ -224,7 +241,7 @@ fs.writeFileSync(path.join(DIST, "404.html"), page({
 fs.writeFileSync(path.join(DIST, "cours/cours.css"), `*{box-sizing:border-box;margin:0}body{font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;background:#070b1f;color:#f2f5ff}
 header,main,footer{max-width:760px;margin:0 auto;padding:16px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
 a{color:#a9bbff}.marque{font-size:1.3rem;font-weight:800;color:#fff;text-decoration:none}.marque span{color:#ffc83d}
-h1{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.2;margin:8px 0 10px;text-wrap:balance}h2{font-size:1.25rem;margin:32px 0 10px}p{margin:0 0 12px}.intro,.fil,footer{color:#b9c3e2}.fil{font-size:.9rem}
+h1{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.2;margin:8px 0 10px;text-wrap:balance}h2{font-size:1.25rem;margin:32px 0 10px}h3{margin:24px 0 10px;font-size:1.1rem}p{margin:0 0 12px}.intro,.fil,footer{color:#b9c3e2}.fil{font-size:.9rem}
 figure{margin:18px 0}figure img{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin:0 auto;border-radius:6px;background:#fbf9f3}figcaption{margin-top:8px;color:#d5dcf3;font-size:.92rem;line-height:1.5}figcaption small{display:block;color:#98a4cb;font-size:.78rem}
 .vers-quiz{display:inline-block;padding:8px 16px;border-radius:999px;background:#ffc83d;color:#1b1400;font-weight:700;font-size:.9rem;text-decoration:none}
 .question{margin:0 0 26px}.choix{display:grid;gap:10px;margin:0 0 10px}.choix button{font:inherit;text-align:left;min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid #2c3874;background:#141c46;color:#f2f5ff;cursor:pointer;overflow-x:auto}.choix .juste{border-color:#35d08a;background:#163d3f}.choix .faux{border-color:#ff8a9b;background:#40203c}.choix .passe{opacity:.55}.choix .juste::after{content:" ✓";font-weight:800}.choix .faux::after{content:" ✗";font-weight:800}
@@ -252,6 +269,6 @@ fs.cpSync(path.join(katex, "dist/fonts"), path.join(DIST, "cours/katex/fonts"), 
 
 const recente = fiches.map((v) => v.date).sort().at(-1);
 const adresse = (u, d) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</url>`;
-fs.writeFileSync(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[adresse("/"), adresse("/cours/", recente), ...fiches.map((v) => adresse(`/cours/${v.slug}/`, v.date)),
+fs.writeFileSync(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[adresse("/"), adresse("/cours/", recente), ...parClasse.map(([c]) => adresse(`/cours/${c}/`, recente)), ...fiches.map((v) => adresse(`/cours/${v.slug}/`, v.date)),
   ...(revisions.length ? [adresse("/fiches/"), ...CLASSES.filter(([c]) => revisions.some((x) => x.cle === c)).map(([c]) => adresse(`/fiches/${c}/`)), ...revisions.map((x) => adresse(x.url))] : [])].join("\n")}\n</urlset>\n`);
 console.log(fiches.length + " pages de cours et " + revisions.length + " fiches de révision créées");

@@ -19,3 +19,6 @@ ${lignes.join(",\n")}
 ) as t(title, body, matiere, media_path, created_at)
 where not exists (select 1 from public.posts p where p.media_path = t.media_path)
 returning id, title, media_path;`);
+// À l'ajout, la base copie la classe du compte @Met : on remet ensuite celle de la vidéo (classes.cjs).
+// Plusieurs classes → la principale ; toutes les classes ou les deux séries → vide.
+console.log("\n" + require("./classes-sql.cjs")(V.map((v) => v.slug)));
