@@ -169,11 +169,15 @@ for (const [cle, nom] of CLASSES) {
     } catch (err) { console.warn("Fiche ignorée (" + cle + ", " + tete.slice(0, 50) + ") : " + err.message); }
   }
 }
-const carteFiche = (x) => `<li data-s="${e(x.series)}"><a href="${x.url}"><small>${e(NOMS[x.matiere])} · Série ${e(x.series)}</small><b>${e(x.titre)}</b><span>${e(x.resume.replace(/\$/g, ""))}</span></a></li>`;
+// Les séries restent séparées : chacune a sa partie, avec ses matières principales en premier.
+const SERIES = [["S", "Série S", "Scientifiques", ["Maths", "Physique-Chimie", "SVT", "Français", "Philo", "Histoire-Géo", "Anglais"]], ["L", "Série L", "Littéraires", ["Philo", "Français", "Histoire-Géo", "Anglais", "Maths", "Physique-Chimie", "SVT"]]];
+const pour = (x, s) => x.series.split(" et ").includes(s);
+const carteFiche = (x) => `<li data-s="${e(x.series)}"><a href="${x.url}"><small>${e(NOMS[x.matiere])} · Série ${e(x.series)}</small><b>${e(x.titre)}</b><span>${e(x.resume.replace(/\$/g, "").replace(/ ([?!:;])/g, "\u00a0$1"))}</span></a></li>`;
 const editeur = { "@type": "Organization", name: "Parlons Études", url: SITE + "/" };
 for (const slug of Object.keys(QUIZ)) if (!revisions.some((x) => x.slug === slug)) throw new Error("quiz sans fiche : " + slug);
 for (const x of revisions) {
-  const soeurs = revisions.filter((y) => y !== x && y.cle === x.cle);
+  // On ne propose que des fiches faites pour toutes les séries de celle-ci.
+  const soeurs = revisions.filter((y) => y !== x && y.cle === x.cle && x.series.split(" et ").every((s) => pour(y, s)));
   const autres = [...soeurs.filter((y) => y.matiere === x.matiere), ...soeurs.filter((y) => y.matiere !== x.matiere)].slice(0, 4);
   ecrire(x.url, page({
     url: x.url, titre: `${x.titre} – Fiche de révision ${x.nom}`, desc: `Fiche de révision ${x.nom} : ${x.resume.replace(/\$/g, "")}`, type: "article",
@@ -192,8 +196,8 @@ for (const [cle, nom] of CLASSES) {
     url, titre: `Fiches de révision ${nom} – Parlons Études`, desc: `${l.length} fiches de révision gratuites pour la classe de ${nom} au Sénégal, séries L et S : l'essentiel, les pièges et un exercice corrigé.`,
     donnees: { "@context": "https://schema.org", "@type": "ItemList", itemListElement: l.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + x.url, name: x.titre })) },
     corps: `<p class="fil"><a href="/fiches/">Fiches</a> › ${nom}</p><h1>Fiches de révision : ${nom}</h1><p class="intro">L'essentiel, les pièges et un exercice corrigé.</p>
-<div class="filtres" role="group" aria-label="Choisir la série"><button type="button" aria-pressed="true" data-f="">Toutes</button><button type="button" aria-pressed="false" data-f="L">Série L</button><button type="button" aria-pressed="false" data-f="S">Série S</button></div>
-${Object.keys(NOMS).filter((m) => l.some((x) => x.matiere === m)).map((m) => `<section class="matiere"><h2>${e(NOMS[m])}</h2><ul class="cartes">${l.filter((x) => x.matiere === m).map(carteFiche).join("")}</ul></section>`).join("")}
+<div class="filtres" role="group" aria-label="Choisir la série">${SERIES.map(([s, n, qui]) => `<button type="button" aria-pressed="false" data-f="${s}">${n} · ${qui}</button>`).join("")}</div>
+${SERIES.map(([s, n, qui, ordre]) => { const ls = l.filter((x) => pour(x, s)); return `<section class="serie" data-serie="${s}"><h2>${n} · ${qui}</h2><p class="intro">${ls.length} fiches pour la série ${s}.</p>${ordre.filter((m) => ls.some((x) => x.matiere === m)).map((m) => `<h3>${e(NOMS[m])}</h3><ul class="cartes">${ls.filter((x) => x.matiere === m).map((x) => carteFiche(x).replace(/<small>.*?<\/small>/, "")).join("")}</ul>`).join("")}</section>`; }).join("")}
 <section class="curieux"><h2>Curieux ? Va voir les autres classes</h2><ul class="cartes classes">${CLASSES.filter(([c]) => c !== cle && revisions.some((x) => x.cle === c)).map(([c, n]) => `<li><a href="/fiches/${c}/"><b>${n}</b><span>${ACCROCHES[c]}</span></a></li>`).join("")}</ul></section>
 <script src="/fiches.js" defer></script>`,
   }));
@@ -201,7 +205,7 @@ ${Object.keys(NOMS).filter((m) => l.some((x) => x.matiere === m)).map((m) => `<s
 if (revisions.length) ecrire("/fiches/", page({
   url: "/fiches/", titre: "Fiches de révision lycée Sénégal : Seconde, Première, Terminale", desc: "Fiches de révision gratuites pour les lycéens du Sénégal, triées par classe et par matière, avec un exercice corrigé dans chaque fiche.",
   donnees: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Fiches de révision", url: SITE + "/fiches/", inLanguage: "fr", publisher: editeur },
-  corps: `<h1>On ne se limite pas à notre classe</h1><p class="intro">Toutes les fiches de révision sont ouvertes à tous : découvre ce qui t'attend en Terminale ou reprends tes bases de Seconde. Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li id="${cle}"><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul>`,
+  corps: `<h1>On ne se limite pas à notre classe</h1><p class="intro">Toutes les fiches de révision sont ouvertes à tous : découvre ce qui t'attend en Terminale ou reprends tes bases de Seconde. Chaque fiche contient l'essentiel, les pièges et un exercice corrigé.</p><ul class="cartes classes">${CLASSES.map(([cle, nom]) => { const l = revisions.filter((x) => x.cle === cle); return l.length ? `<li id="${cle}"><a href="/fiches/${cle}/"><b>${nom}</b><small>${l.length} fiches</small><span>${[...new Set(l.map((x) => NOMS[x.matiere]))].map(e).join(", ")}</span></a></li>` : ""; }).join("")}</ul><script src="/fiches.js" defer></script>`,
 }));
 
 // Adresse inconnue : Vercel renvoie ce fichier avec le code 404.
@@ -231,7 +235,7 @@ header nav{display:flex;align-items:center;gap:10px}html,body{overflow-x:clip}he
 .fiche ul:not(.cartes){padding-left:22px;margin:0 0 14px}.fiche li{margin-bottom:6px}
 .piege{margin:16px 0;padding:12px 16px;border-radius:14px;background:#3a2a12;color:#ffe9b8}.piege b{color:#ffc83d}.note{margin-top:28px;font-size:.9rem;color:#b9c3e2}
 .fiche{overflow-x:clip}.fiche p:has(.mfrac),.fiche li:has(.mfrac){line-height:2.5}.formule,.tableau,details{position:relative;contain:paint}.groupe{display:flex;flex-wrap:wrap;justify-content:space-evenly;column-gap:28px}.groupe>div{max-width:100%;overflow-x:auto;overflow-y:hidden}.groupe .katex-display{margin:.55em 0}@media (max-width:480px){.groupe{font-size:.86rem}}.tableau{overflow-x:auto;margin:8px 0 18px;border-radius:14px;background:#111838}table{border-collapse:collapse;width:100%}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #26315f}tr:last-child>*{border-bottom:0}tr:first-child th,th{color:#ffd978}
-.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.puce{padding:5px 12px;border-radius:999px;background:#1a2452;font-size:.88rem}button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:1px solid #42508c;border-radius:999px;background:none;color:#fff;cursor:pointer}.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#120d00}
+.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.puce{padding:5px 12px;border-radius:999px;background:#1a2452;font-size:.88rem}button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:1px solid #42508c;border-radius:999px;background:none;color:#fff;cursor:pointer}.serie{margin-top:36px;padding-top:4px;border-top:2px solid #2c3874}.serie h2{margin:22px 0 4px;font-size:1.5rem;color:#ffc83d}.serie h3{margin:24px 0 10px;font-size:1.15rem}.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#120d00}
 @media print{body,.formule,.tableau,details,.piege{background:#fff!important;color:#000!important}body{font-size:11.5pt}header,footer,.appel,.suite,.outils button,.vers-quiz,.erreurs,.signaler,.score,summary,.fil{display:none}.choix button{background:#fff!important;color:#000;border:1px solid #999;opacity:1}.question{break-inside:avoid}a,.piege b,th,tr:first-child th,.intro,.note{color:#000}.formule,.piege,details,.tableau{border:1px solid #999;break-inside:avoid}h2{break-after:avoid}.puce{background:none;border:1px solid #999}}
 .appel{margin:44px 0 10px;padding:4px 22px 24px;border-radius:22px;background:#1a2768}.bouton{display:inline-block;margin-top:6px;padding:13px 24px;border-radius:999px;background:#ffc83d;color:#120d00;font-weight:800;text-decoration:none}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid #ffc83d;outline-offset:3px}footer{font-size:.9rem;padding-bottom:40px}` + fs.readFileSync(path.join(RACINE, "src/effets.css"), "utf8"));

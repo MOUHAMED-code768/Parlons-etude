@@ -262,3 +262,428 @@ Quand le verbe introducteur est au passé, on recule en général d'un temps :
 ! Dans une question rapportée, l'ordre est sujet + verbe : He asked where I **lived**, pas « where did I live ».
 ? Transform: a) "They closed the market." (passive) b) Fatou said: "I will call you tomorrow."
 = a) The market **was closed**. b) Fatou said (that) she **would** call me **the next day**.
+
+# histoire-premiere-revolution-industrielle | Histoire-Géo | L et S | La révolution industrielle
+> Les causes, les deux grandes étapes, les conséquences et la naissance du mouvement ouvrier.
+## Origines
+- Elle commence en **Angleterre**, à la fin du XVIIIe siècle, puis gagne l'Europe et les États-Unis au XIXe siècle.
+- Causes : charbon et fer, capitaux du commerce, main-d'œuvre venue des campagnes, inventions. Les profits de la traite et des colonies y ont aussi contribué, dans une proportion que les historiens discutent.
+## Deux étapes
+| | Première | Deuxième |
+| Période | à partir de la fin du XVIIIe siècle | à partir des années 1870 |
+| Énergie | charbon, vapeur | électricité, pétrole |
+| Secteurs | textile, métallurgie, chemin de fer | acier, chimie, automobile |
+**James Watt** améliore fortement la machine à vapeur (brevet de 1769).
+## Conséquences
+- **Économiques** : usines, production en série, grandes entreprises, banques, essor du capitalisme.
+- **Sociales** : enrichissement de la **bourgeoisie**, conditions très dures pour le **prolétariat** (longues journées, travail des enfants), croissance des villes.
+- **Politiques** : la recherche de matières premières et de débouchés nourrit l'impérialisme.
+## Les réponses des ouvriers
+- **Syndicalisme** : les ouvriers s'unissent pour défendre leurs droits, notamment par la grève. En France, les syndicats sont autorisés en 1884.
+- **Socialisme** : **Marx** et **Engels** publient le *Manifeste du parti communiste* en 1848. Ils y voient l'histoire comme une lutte des classes.
+! « Révolution » ne veut pas dire changement d'un jour : c'est une transformation de plusieurs dizaines d'années.
+? Quel lien peut-on faire entre la révolution industrielle et la colonisation de l'Afrique ?
+= Les usines ont besoin de matières premières (coton, arachide, caoutchouc), et les industriels cherchent des clients et des placements. L'industrie fournit aussi des armes, des bateaux à vapeur et des chemins de fer, qui facilitent la conquête.
+
+# histoire-premiere-seconde-guerre-mondiale | Histoire-Géo | L et S | La Seconde Guerre mondiale et l'Afrique
+> Les causes, les étapes, le rôle des Africains et le bilan.
+## Les causes
+- Régimes agressifs : Allemagne nazie, Italie fasciste, Japon militariste.
+- Crise économique des années 1930 et rancœurs nées du traité de Versailles.
+- Faiblesse de la SDN et concessions à Hitler, comme à Munich en 1938.
+## Les étapes
+- **1er septembre 1939** : l'Allemagne envahit la Pologne.
+- **Mai-juin 1940** : défaite de la France. Appel du général de Gaulle le 18 juin.
+- **Juin 1941** : Hitler attaque l'URSS. **7 décembre 1941** : le Japon attaque Pearl Harbor, les États-Unis entrent en guerre.
+- **1942-1943** : le tournant, avec El-Alamein, Stalingrad et Midway.
+- **6 juin 1944** : débarquement en Normandie. **15 août 1944** : débarquement en Provence, avec de nombreux soldats africains.
+- **8 mai 1945** : capitulation allemande. Bombes atomiques sur Hiroshima et Nagasaki les 6 et 9 août. **2 septembre 1945** : capitulation du Japon.
+## L'Afrique dans la guerre
+- L'AOF reste d'abord fidèle à Vichy. En **septembre 1940**, de Gaulle et les Britanniques échouent devant **Dakar**.
+- Les **tirailleurs sénégalais**, recrutés dans toute l'AOF, se battent en Europe et en Afrique.
+- Les populations subissent l'effort de guerre : travail forcé, réquisitions, pénuries.
+- **Janvier-février 1944** : la conférence de Brazzaville promet des réformes, mais exclut l'indépendance.
+## Le bilan
+- Au moins 50 millions de morts, dont une majorité de civils.
+- Génocide des Juifs d'Europe, environ 6 millions de victimes, et génocide des Tsiganes.
+- L'ONU est créée en 1945. L'Europe est affaiblie, ce qui favorise la décolonisation.
+! « Tirailleurs sénégalais » ne veut pas dire que tous étaient sénégalais : ils venaient de toute l'Afrique occidentale française.
+? Comment la guerre a-t-elle favorisé les revendications africaines ?
+= Des Africains ont combattu pour la liberté de l'Europe et attendent la même chez eux. Ils ont vu la France vaincue. L'injustice demeure, comme le montre Thiaroye en décembre 1944. Enfin, l'ONU et les deux nouveaux Grands critiquent le colonialisme.
+
+# maths-premiere-limites-asymptotes | Maths | S et L | Limites et asymptotes
+> Trouver le comportement d'une fonction aux bornes de son domaine et tracer ses asymptotes.
+## Les limites de base
+- En $+\infty$ : $x^2$ et $x^3$ tendent vers $+\infty$, $\dfrac1x$ tend vers $0$.
+- En $-\infty$ : $x^2$ tend vers $+\infty$, $x^3$ vers $-\infty$, $\dfrac1x$ vers $0$.
+- En $0$ : $\dfrac1x$ tend vers $+\infty$ à droite et vers $-\infty$ à gauche.
+## À l'infini
+- Un **polynôme** a la même limite que son terme de plus haut degré.
+- Une **fraction** de polynômes a la même limite que le quotient des termes de plus haut degré.
+## Les asymptotes
+- **Horizontale** $y=b$ : si $f(x)$ tend vers $b$ à l'infini.
+- **Verticale** $x=a$ : si $f(x)$ tend vers l'infini en $a$.
+- **Oblique** $y=ax+b$ : si $f(x)-(ax+b)$ tend vers $0$ à l'infini.
+! La règle du plus haut degré marche seulement à l'**infini**, pas en un nombre $a$.
+? Trouve les asymptotes de $f(x)=\dfrac{2x+1}{x-3}$.
+= À l'infini, $f(x)$ a la même limite que $\dfrac{2x}{x}=2$ : la droite $y=2$ est asymptote horizontale. En $3$, le numérateur tend vers $7$ et le dénominateur vers $0$ : la droite $x=3$ est asymptote verticale.
+
+# maths-premiere-trigonometrie-equations | Maths | S | Trigonométrie : formules et équations
+> Utiliser les formules d'addition et résoudre cos x = cos a.
+## Formules d'addition
+$$\cos(a+b)=\cos a\cos b-\sin a\sin b$$
+$$\sin(a+b)=\sin a\cos b+\cos a\sin b$$
+## Formules de duplication
+$$\cos2a=2\cos^2a-1$$
+$$\sin2a=2\sin a\cos a$$
+## Les équations
+Avec $k$ entier relatif :
+- $\cos x=\cos a$ : $x=a+2k\pi$ ou $x=-a+2k\pi$.
+- $\sin x=\sin a$ : $x=a+2k\pi$ ou $x=\pi-a+2k\pi$.
+- $\tan x=\tan a$ : $x=a+k\pi$.
+## Méthode
+J'écris d'abord le nombre comme un cosinus ou un sinus connu. Ensuite, je garde les solutions qui sont dans l'intervalle demandé.
+! $\cos(a+b)$ n'est **pas** égal à $\cos a+\cos b$.
+? Résous $\cos x=\dfrac12$ dans $]-\pi\,;\pi]$.
+= $\dfrac12=\cos\dfrac\pi3$, donc $x=\dfrac\pi3+2k\pi$ ou $x=-\dfrac\pi3+2k\pi$. Dans $]-\pi\,;\pi]$, il reste deux solutions : $\dfrac\pi3$ et $-\dfrac\pi3$.
+
+# maths-premiere-cercle-distance | Maths | S | Équation de cercle et distance à une droite
+> Passer de l'équation au centre et au rayon, et savoir si une droite coupe un cercle.
+## L'équation d'un cercle
+Dans un repère orthonormé, centre $\Omega(a;b)$ et rayon $r$ :
+$$(x-a)^2+(y-b)^2=r^2$$
+## Trouver le centre et le rayon
+Devant $x^2+y^2+\dots=0$, je regroupe les $x$, puis les $y$, et je fais apparaître deux carrés.
+## Distance d'un point à une droite
+Pour la droite $ux+vy+c=0$ et le point $M(x_0;y_0)$ :
+$$d=\frac{|ux_0+vy_0+c|}{\sqrt{u^2+v^2}}$$
+## Droite et cercle
+Je compare la distance $d$ du centre à la droite avec le rayon :
+- $d<r$ : deux points communs.
+- $d=r$ : la droite est **tangente**.
+- $d>r$ : aucun point commun.
+! Dans $(x-2)^2+(y+3)^2=25$, le centre est $(2;-3)$ : attention aux signes. Le rayon est $5$, pas $25$.
+? Donne le centre et le rayon du cercle $x^2+y^2-4x+6y-12=0$.
+= $x^2-4x=(x-2)^2-4$ et $y^2+6y=(y+3)^2-9$. L'équation devient $(x-2)^2+(y+3)^2=12+4+9=25$. Le centre est $(2;-3)$ et le rayon $5$.
+
+# physique-premiere-calorimetrie | Physique-Chimie | S | Chaleur et calorimétrie
+> Calculer une chaleur échangée et la température finale d'un mélange.
+## Chauffer sans changer d'état
+$$Q=mc(\theta_f-\theta_i)$$
+- $Q$ en joules, $m$ en kg, $c$ en J/(kg.°C).
+- Pour l'eau liquide : $c\approx4180$ J/(kg.°C).
+- $Q>0$ : le corps reçoit de la chaleur. $Q<0$ : il en cède.
+## Changer d'état
+$$Q=mL$$
+$L$ est la **chaleur latente**. Pendant la fusion d'un corps pur, sous pression constante, la température reste la même. Pour la glace, $L\approx3{,}3\times10^5$ J/kg.
+## Le mélange
+Dans un calorimètre bien isolé, la somme des chaleurs échangées est nulle :
+$$Q_1+Q_2+\dots=0$$
+Si le calorimètre s'échauffe aussi, on ajoute sa part, avec sa **capacité thermique**.
+! Chaleur et température sont différentes : la température se mesure en degrés, la chaleur est une énergie, en joules.
+? On mélange $200$ g d'eau à $20$ °C et $100$ g d'eau à $80$ °C, sans perte. Trouve la température finale.
+= $0{,}2\,c(\theta-20)+0{,}1\,c(\theta-80)=0$. On simplifie par $c$ : $0{,}3\,\theta=4+8=12$, donc $\theta=40$ °C.
+
+# physique-premiere-champ-electrique-condensateur | Physique-Chimie | S | Champ électrique et condensateur
+> La force sur une charge, le champ entre deux plaques et l'énergie stockée.
+## La force électrique
+Une charge $q$ placée dans un champ $\vec E$ subit :
+$$\vec F=q\vec E$$
+- $q>0$ : la force a le sens du champ. $q<0$ : elle a le sens contraire.
+- Deux charges de même signe se repoussent, deux charges de signes contraires s'attirent.
+## Entre deux plaques parallèles
+Le champ est uniforme et va de la plaque positive vers la plaque négative.
+$$E=\frac Ud$$
+$U$ en volts, $d$ en mètres, $E$ en V/m.
+## Le condensateur
+Deux conducteurs séparés par un isolant.
+$$Q=CU\qquad W=\frac12CU^2$$
+- $C$ : capacité, en farads (F). $1\ \mu\mathrm F=10^{-6}$ F.
+- **En parallèle** : $C=C_1+C_2$.
+- **En série** : $\dfrac1C=\dfrac1{C_1}+\dfrac1{C_2}$.
+! C'est l'inverse des résistances : les capacités s'additionnent en **parallèle**.
+? Un condensateur de $10\ \mu$F est chargé sous $200$ V. Calcule sa charge et son énergie.
+= $Q=10\times10^{-6}\times200=2\times10^{-3}$ C. $W=\dfrac12\times10\times10^{-6}\times200^2=0{,}2$ J.
+
+# physique-premiere-lentilles | Physique-Chimie | S | Les lentilles minces
+> Construire et calculer la position et la taille d'une image.
+## Deux types
+- **Convergente** : bords minces, $f'>0$. **Divergente** : bords épais, $f'<0$.
+- **Vergence** : $C=\dfrac1{f'}$, en dioptries ($\delta$), avec $f'$ en mètres.
+## Trois rayons utiles
+- Celui qui passe par le centre $O$ n'est pas dévié.
+- Celui qui arrive parallèle à l'axe ressort en passant par $F'$.
+- Celui qui passe par $F$ ressort parallèle à l'axe.
+## Les formules
+Les distances sont algébriques, comptées depuis $O$ dans le sens de la lumière :
+$$\frac1{\overline{OA'}}-\frac1{\overline{OA}}=\frac1{f'}$$
+$$\gamma=\frac{\overline{A'B'}}{\overline{AB}}=\frac{\overline{OA'}}{\overline{OA}}$$
+- $\gamma<0$ : image renversée. $\gamma>0$ : image droite.
+- $\overline{OA'}>0$ : image **réelle**, visible sur un écran.
+## L'œil
+- **Myopie** : l'image d'un objet lointain se forme avant la rétine. On corrige avec une lentille divergente.
+- **Hypermétropie** : l'œil ne converge pas assez. On corrige avec une lentille convergente.
+! Un objet réel est placé avant la lentille : $\overline{OA}$ est **négatif**.
+? Un objet est à $30$ cm devant une lentille de distance focale $10$ cm. Où est l'image, et comment est-elle ?
+= $\dfrac1{\overline{OA'}}=\dfrac1{10}-\dfrac1{30}=\dfrac1{15}$, donc $\overline{OA'}=15$ cm : l'image est réelle. $\gamma=\dfrac{15}{-30}=-0{,}5$ : elle est renversée et deux fois plus petite.
+
+# chimie-premiere-piles-electrolyse | Physique-Chimie | S | Piles et électrolyse
+> Deux phénomènes inverses : produire du courant, ou s'en servir pour transformer la matière.
+## La pile Daniell
+Elle associe les couples $\mathrm{Zn^{2+}/Zn}$ et $\mathrm{Cu^{2+}/Cu}$, reliés par un pont salin.
+- Au zinc (pôle $-$) : $\mathrm{Zn\to Zn^{2+}+2e^-}$, c'est une **oxydation**.
+- Au cuivre (pôle $+$) : $\mathrm{Cu^{2+}+2e^-\to Cu}$, c'est une **réduction**.
+- Les électrons vont du zinc vers le cuivre, dans le circuit extérieur.
+$$E=E^0_{+}-E^0_{-}$$
+Cette relation vaut dans les conditions standard. Ici, $E\approx0{,}34-(-0{,}76)=1{,}10$ V.
+## L'électrolyse
+Un générateur impose une réaction qui ne se ferait pas seule.
+- **Anode** : oxydation. **Cathode** : réduction.
+- Applications : dépôt de métal, préparation de l'aluminium.
+## La quantité d'électricité
+$$Q=It=n_e\,F$$
+$F\approx96\,500$ C/mol, $I$ en ampères, $t$ en secondes, $n_e$ en moles d'électrons.
+! Oxydation à l'anode, réduction à la cathode : c'est vrai pour la pile **et** pour l'électrolyse. Ce sont les signes des pôles qui changent.
+? On dépose du cuivre ($M=63{,}5$ g/mol) avec un courant de $2$ A pendant $965$ s. Quelle masse obtient-on ?
+= $Q=2\times965=1930$ C. $n_e=\dfrac{1930}{96\,500}=0{,}02$ mol. Il faut $2$ électrons par atome de cuivre : $n=0{,}01$ mol. La masse est $0{,}01\times63{,}5\approx0{,}64$ g.
+
+# svt-premiere-respiration-fermentation | SVT | S et L | Respiration et fermentation
+> Comment la cellule tire son énergie du glucose, avec ou sans dioxygène.
+## À quoi sert l'ATP ?
+La cellule utilise l'énergie sous forme d'**ATP**, pour bouger, fabriquer et transporter. Elle doit en produire sans arrêt.
+## La respiration
+Avec du dioxygène :
+$$\mathrm{C_6H_{12}O_6+6\,O_2\to6\,CO_2+6\,H_2O}$$
+- **Glycolyse**, dans le cytoplasme : le glucose donne deux molécules de pyruvate et un peu d'ATP.
+- **Cycle de Krebs**, dans la matrice de la mitochondrie : le $\mathrm{CO_2}$ est libéré.
+- **Chaîne respiratoire**, sur la membrane interne : le dioxygène est utilisé et la plus grande partie de l'ATP est produite.
+## La fermentation
+Sans dioxygène, dans le cytoplasme :
+- **Alcoolique** (levures) : éthanol et $\mathrm{CO_2}$. Elle fait lever le pain.
+- **Lactique** (certaines bactéries, muscle en effort intense) : acide lactique. Elle donne le lait caillé.
+## Comparer
+- **Respiration** : avec dioxygène. Le glucose est dégradé en entier et donne beaucoup d'ATP.
+- **Fermentation** : sans dioxygène. Le glucose est dégradé en partie et donne seulement $2$ ATP.
+! La glycolyse est commune aux deux : elle n'a pas besoin de dioxygène.
+? Des levures sont placées dans de l'eau sucrée, sans air. Elles grandissent peu et l'odeur d'alcool apparaît. Explique.
+= Sans dioxygène, elles font la fermentation alcoolique : elles produisent de l'éthanol, d'où l'odeur. Cette voie donne seulement $2$ ATP par glucose. Avec peu d'énergie, elles se multiplient peu.
+
+# svt-premiere-enzymes | SVT | S et L | Les enzymes et la digestion
+> Ce qu'est une enzyme, ce qui la fait marcher et son rôle dans la digestion.
+## Définition
+Une **enzyme** est un biocatalyseur, le plus souvent une protéine. Elle accélère une réaction et se retrouve intacte à la fin.
+## La spécificité
+- Une enzyme agit sur un **substrat** précis et pour un type de réaction précis.
+- Le substrat se fixe sur le **site actif**, dont la forme lui correspond.
+## Ce qui change son activité
+- **Température** : optimale vers $37$ °C chez l'être humain. Trop de chaleur la **dénature** définitivement. Le froid la ralentit seulement.
+- **pH** : chaque enzyme a le sien. Environ $2$ pour la pepsine de l'estomac, environ $7$ pour l'amylase de la salive.
+## La digestion
+Elle transforme les aliments en **nutriments**, assez petits pour passer dans le sang.
+- Amidon : amylases, puis maltase. On obtient du **glucose**.
+- Protéines : pepsine, puis d'autres enzymes. On obtient des **acides aminés**.
+- Lipides : lipases. On obtient surtout des **acides gras**.
+L'absorption se fait surtout dans l'intestin grêle, grâce aux **villosités**.
+## Deux tests
+- **Eau iodée** : bleu-noir avec l'amidon.
+- **Liqueur de Fehling**, à chaud : rouge brique avec un sucre réducteur, comme le glucose.
+! Une enzyme refroidie peut retravailler si on la réchauffe. Une enzyme bouillie ne le peut plus.
+? On mélange de l'amidon et de la salive à $37$ °C. Après $20$ min, l'eau iodée ne devient plus bleue. Avec de la salive bouillie, elle bleuit encore. Conclus.
+= Dans le premier tube, l'amidon a été transformé par l'amylase de la salive. Dans le second, l'ébullition a dénaturé l'enzyme : l'amidon est resté.
+
+# francais-premiere-argumentation | Français | L et S | L'argumentation
+> Repérer une thèse, des arguments et des exemples, et savoir construire les siens.
+## Les mots clés
+- **Thème** : ce dont on parle. **Thèse** : l'opinion défendue.
+- **Argument** : une raison qui soutient la thèse. **Exemple** : un fait précis qui illustre l'argument.
+## Convaincre ou persuader ?
+- **Convaincre** : s'adresser à la raison, avec des preuves et de la logique.
+- **Persuader** : s'adresser aux sentiments, avec des images, des exclamations, des questions oratoires.
+## Les types de raisonnement
+- **Déductif** : d'une règle générale à un cas particulier.
+- **Inductif** : de cas particuliers à une règle générale.
+- **Par l'absurde** : montrer que l'idée contraire mène à une impasse.
+- **Concession** : admettre une partie de l'avis adverse, puis répondre. « Certes…, mais… »
+## Directe ou indirecte
+- **Directe** : l'auteur donne son avis. Essai, discours, article.
+- **Indirecte** : il passe par une histoire. Fable, conte philosophique.
+## Les connecteurs
+Ajouter : de plus. Opposer : cependant. Cause : car. Conséquence : donc. Exemple : ainsi.
+! Un exemple n'est pas un argument : il l'illustre, il ne le remplace pas.
+? Écris un argument et un exemple pour la thèse : « L'école des filles fait avancer tout un pays. »
+= Argument : une femme instruite peut exercer un métier qualifié et transmettre son savoir à ses enfants. Exemple : Mariama Bâ, institutrice et écrivaine, a ouvert un débat sur la condition des femmes avec *Une si longue lettre* (1979).
+
+# francais-premiere-classicisme-lumieres | Français | L et S | Le classicisme et les Lumières
+> Deux siècles, deux idéaux : l'ordre et la mesure, puis la raison et la critique.
+## Le classicisme (XVIIe siècle)
+- **Idéal** : ordre, clarté, mesure. L'« honnête homme » est cultivé et modéré.
+- **But** : plaire et instruire.
+- **Théâtre** : règle des trois **unités** (action, temps, lieu), vraisemblance, bienséance.
+- **Auteurs** : Racine, *Phèdre* (1677). Molière, *Le Tartuffe*. La Fontaine, *Fables*.
+- **Corneille**, *Le Cid* (1637), provoque une querelle sur le respect des règles.
+## Les Lumières (XVIIIe siècle)
+- **Idéal** : la raison, la liberté, la tolérance, le progrès.
+- **Cibles** : l'absolutisme, le fanatisme, les privilèges.
+- **Armes** : l'ironie, le conte philosophique, le dictionnaire, la lettre.
+- **Montesquieu** : *De l'esprit des lois* (1748), séparation des pouvoirs.
+- **Voltaire** : *Candide* (1759), contre l'optimisme naïf et l'intolérance.
+- **Rousseau** : *Du contrat social* (1762), souveraineté du peuple.
+- **Diderot et d'Alembert** : l'*Encyclopédie*, dès 1751.
+## Les Lumières et l'esclavage
+Dans *Candide*, le « nègre de Surinam », mutilé, dit : « C'est à ce prix que vous mangez du sucre en Europe. » Voltaire dénonce ainsi l'esclavage. Tous les auteurs du siècle n'ont pourtant pas été aussi clairs.
+! L'ironie dit le contraire de ce qu'elle pense. Lue au premier degré, elle mène au contresens.
+? En quoi la fable et le conte philosophique se ressemblent-ils ?
+= Les deux racontent une histoire courte et plaisante pour faire réfléchir. C'est une argumentation indirecte : le lecteur tire la leçon du récit. La Fontaine veut plaire et instruire, Voltaire veut surtout critiquer.
+
+# histoire-premiere-premiere-guerre-mondiale | Histoire-Géo | L et S | La Première Guerre mondiale et l'Afrique
+> Les causes, les étapes, la participation africaine et les conséquences.
+## Les causes
+- Rivalités économiques et coloniales, nationalismes, course aux armements.
+- Deux blocs : la **Triple-Entente** (France, Royaume-Uni, Russie) et la **Triple-Alliance** (Allemagne, Autriche-Hongrie, Italie). L'Italie change de camp en 1915.
+- **Déclencheur** : l'assassinat de l'archiduc François-Ferdinand à **Sarajevo**, le 28 juin 1914.
+## Les étapes
+- **1914** : guerre de mouvement. **1915-1917** : guerre des tranchées (Verdun, 1916).
+- **1917** : les États-Unis entrent en guerre. La Russie connaît la révolution, puis se retire en 1918.
+- **11 novembre 1918** : armistice.
+## L'Afrique dans la guerre
+- Environ $200\,000$ soldats sont recrutés en AOF. Près de $30\,000$ meurent.
+- Le recrutement provoque des fuites et des révoltes, comme dans l'ouest du Burkina Faso actuel, en 1915-1916.
+- **Blaise Diagne** est élu député du Sénégal en **1914**. Une loi de 1916 confirme la citoyenneté des habitants des Quatre Communes. En 1918, il dirige une grande campagne de recrutement.
+- Les populations fournissent aussi des vivres et du travail.
+## Les conséquences
+- Environ 10 millions de soldats morts.
+- **Traité de Versailles** (28 juin 1919) : l'Allemagne est jugée responsable et perd ses colonies. Le Togo et le Cameroun passent sous mandat français et britannique.
+- Création de la **Société des Nations**. Montée des revendications en Afrique.
+! Ne confonds pas l'armistice (11 novembre 1918), qui arrête les combats, et le traité de Versailles (1919), qui règle la paix avec l'Allemagne.
+? Pourquoi la guerre a-t-elle changé le regard des Africains sur l'Europe ?
+= Les soldats ont vu des Européens vaincus, blessés et divisés : l'idée de leur supériorité a été atteinte. Ils ont aussi payé le « prix du sang » et attendaient des droits en retour. Peu de promesses ont été tenues.
+
+# histoire-premiere-entre-deux-guerres | Histoire-Géo | L et S | Révolution russe, crise de 1929 et dictatures
+> Comment le monde de l'entre-deux-guerres bascule de nouveau vers la guerre.
+## La révolution russe
+- Causes : misère, autorité absolue du tsar, échecs militaires.
+- **Février 1917** : le tsar **Nicolas II** abdique. **Octobre 1917** : les bolcheviks de **Lénine** prennent le pouvoir.
+- Dates de l'ancien calendrier russe : en mars et en novembre dans le nôtre.
+- **1922** : création de l'URSS. **Staline** impose ensuite les plans quinquennaux, la collectivisation et la terreur.
+## La crise de 1929
+- **24 octobre 1929** : panique à la Bourse de New York, le « jeudi noir ».
+- Causes : spéculation, surproduction, abus du crédit.
+- Effets : faillites, chômage, baisse des prix. Au Sénégal, le prix de l'arachide s'effondre.
+- Aux États-Unis, **Roosevelt** lance le **New Deal** en 1933.
+## Les dictatures
+- **Italie** : **Mussolini** arrive au pouvoir en 1922 et installe le fascisme.
+- **Allemagne** : **Hitler** devient chancelier le 30 janvier 1933. Le nazisme est raciste et antisémite.
+- Points communs : parti unique, culte du chef, propagande, police politique, fin des libertés.
+## L'échec de la paix
+La SDN ne sait pas arrêter le Japon en Mandchourie (1931), ni l'Italie en Éthiopie (1935).
+! Hitler n'a pas pris le pouvoir par un coup d'État : il a été nommé chancelier, puis il a détruit la démocratie.
+? Quel lien y a-t-il entre la crise de 1929 et l'arrivée de Hitler au pouvoir ?
+= La crise provoque en Allemagne un chômage massif et la colère. Les nazis promettent du travail et la fin du traité de Versailles. Leur nombre de voix augmente fortement. La crise n'explique pourtant pas tout : des dirigeants conservateurs ont aussi choisi de s'allier à lui.
+
+# histoire-premiere-resistances-africaines | Histoire-Géo | L et S | Les résistances africaines à la conquête
+> Les formes de résistance, leurs grandes figures et les raisons de l'échec militaire.
+## Trois formes
+- **Armée** : batailles et guérilla.
+- **Passive** : fuite, refus de l'impôt, du travail forcé ou du recrutement.
+- **Culturelle et religieuse** : défendre sa foi, sa langue, ses coutumes.
+## Au Sénégal
+- **Lat Dior**, damel du Kajoor, s'oppose au chemin de fer Dakar-Saint-Louis. Il meurt à **Dekheulé** en octobre 1886.
+- **Mamadou Lamine Dramé** se bat dans le haut Sénégal. Il est tué en 1887.
+- **Cheikh Ahmadou Bamba**, fondateur du mouridisme, choisit une voie non violente. Il est exilé au Gabon de 1895 à 1902, puis en Mauritanie.
+- **Aline Sitoé Diatta** appelle, en Casamance, à refuser l'impôt et les cultures imposées. Arrêtée en 1943, elle meurt en exil à Tombouctou en 1944.
+## Ailleurs en Afrique
+- **Samory Touré** lutte jusqu'à sa capture en 1898. Il meurt au Gabon en 1900.
+- **Béhanzin**, roi du Dahomey, se rend en 1894.
+- **Ménélik II**, empereur d'Éthiopie, bat les Italiens à **Adoua** en 1896.
+## Pourquoi tant d'échecs militaires ?
+Armes inférieures, rivalités entre États, alliances nouées par les Européens, soldats africains dans les troupes coloniales.
+! « Échec militaire » ne veut pas dire inutile : ces figures ont nourri plus tard le combat pour l'indépendance.
+? Compare la résistance de Lat Dior et celle de Cheikh Ahmadou Bamba.
+= Lat Dior mène surtout une lutte politique et armée pour garder le pouvoir au Kajoor, et meurt au combat. Cheikh Ahmadou Bamba résiste sans armes, par la foi, le travail et l'enseignement. L'exil n'arrête pas son influence : la confrérie mouride continue de grandir.
+
+# geographie-premiere-inegalites-developpement | Histoire-Géo | L et S | Inégalités de développement et commerce mondial
+> Mesurer les écarts entre pays, comprendre l'échange inégal et l'intégration régionale.
+## Mesurer le développement
+- **PIB par habitant** : richesse produite, divisée par la population. Il ne montre pas le partage.
+- **IDH** : indice entre $0$ et $1$, calculé par le PNUD. Il réunit la **santé**, l'**éducation** et le **revenu**.
+## Un monde inégal
+- Les pays développés dominent par la technologie, la finance et les grandes entreprises.
+- Les **pays émergents** (Chine, Inde, Brésil) progressent vite.
+- Les **pays les moins avancés** (PMA) cumulent pauvreté et dépendance. Beaucoup sont en Afrique.
+- Les écarts existent aussi **à l'intérieur** d'un pays.
+## L'échange inégal
+Beaucoup de pays pauvres vendent des matières premières aux prix instables et achètent des produits transformés plus chers. Si le prix de l'arachide ou du coton baisse, leurs revenus chutent.
+## S'unir pour peser
+- **CEDEAO**, créée en 1975 : circulation des personnes et des biens en Afrique de l'Ouest. Le Mali, le Burkina Faso et le Niger l'ont quittée en 2025.
+- **UEMOA**, créée en 1994 : pays qui partagent le franc CFA en Afrique de l'Ouest.
+- **Union européenne** : l'exemple d'intégration le plus avancé.
+! Croissance et développement sont différents : la richesse peut augmenter sans que la vie de tous s'améliore.
+? Pourquoi transformer l'arachide au Sénégal plutôt que la vendre brute ?
+= L'huile ou la pâte valent plus cher que la graine. La transformation crée des emplois et garde une plus grande part de la valeur dans le pays. Elle le rend aussi moins dépendant du prix de la matière première.
+
+# geographie-premiere-agriculture-tropicale | Histoire-Géo | L et S | Agriculture et pêche dans les pays tropicaux
+> Des cultures vivrières aux cultures d'exportation, et les défis d'aujourd'hui.
+## Les formes traditionnelles
+- **Culture itinérante sur brûlis** : on défriche par le feu, on cultive, puis on change de place.
+- **Culture pluviale** : elle dépend de la saison des pluies. Mil, sorgho.
+- **Riziculture** : riz inondé, comme en Casamance ou en Asie.
+- **Élevage extensif** : troupeaux en déplacement, la **transhumance**.
+Elles servent surtout à nourrir la famille : ce sont les cultures **vivrières**.
+## Les cultures commerciales
+- Vendues, souvent à l'étranger : arachide, coton, cacao, café, banane.
+- Développées pendant la colonisation. Elles rapportent de l'argent, mais dépendent des prix mondiaux et peuvent réduire la place des cultures vivrières.
+## Les mutations récentes
+- **Révolution verte** : semences améliorées, engrais, irrigation. Elle a fait monter les rendements, surtout en Asie.
+- **Irrigation** : dans la vallée du Sénégal, avec les barrages de **Diama** et de **Manantali**.
+- **Maraîchage** : dans les **Niayes**, pour nourrir les villes.
+## La pêche
+- **Artisanale** : pirogues, nombreux emplois. **Industrielle** : grands navires, fortes quantités.
+- Problème commun : la **surpêche**, qui épuise les ressources.
+! « Traditionnel » ne veut pas dire « sans technique » : ces systèmes reposent sur une connaissance fine du milieu.
+? Quels sont les avantages et les limites de la culture de l'arachide au Sénégal ?
+= Avantages : des revenus pour les paysans, des exportations, une matière première pour les huileries. Limites : dépendance aux prix et à la pluie, sols épuisés, moins de place pour le mil. C'est pourquoi on cherche à diversifier.
+
+# geographie-premiere-ville-urbanisation | Histoire-Géo | L et S | La ville et l'urbanisation
+> Définir la ville, expliquer sa croissance et analyser ses problèmes.
+## Définir
+- Une **ville** se reconnaît à sa population, à la densité de ses constructions et à ses activités, surtout non agricoles.
+- **Taux d'urbanisation** :
+$$\frac{\text{population urbaine}}{\text{population totale}}\times100$$
+- Plus de la moitié de l'humanité vit en ville depuis la fin des années 2000.
+## Les fonctions
+Politique, économique, culturelle, religieuse. Dakar en réunit plusieurs. **Touba** est d'abord une ville religieuse.
+## Pourquoi les villes grandissent-elles ?
+- **Accroissement naturel** : plus de naissances que de décès.
+- **Exode rural** : départ des campagnes vers la ville.
+- L'urbanisation est ancienne et lente en Europe, récente et rapide en Afrique et en Asie.
+## Les activités
+Industrie, commerce et services. Dans beaucoup de villes du Sud, le **secteur informel** occupe une grande partie des travailleurs.
+## Les problèmes
+Quartiers non planifiés, inondations, embouteillages, déchets, chômage, pollution.
+## Des réponses
+Logements sociaux, transports publics (BRT et TER à Dakar), nouvelles villes comme **Diamniadio**, soutien aux régions.
+! Urbanisation et exode rural sont différents : l'exode rural n'est qu'une des causes de la croissance des villes.
+? Une région compte $4$ millions d'habitants, dont $1$ million en ville. Calcule son taux d'urbanisation.
+= $\dfrac{1}{4}\times100=25$. Le taux d'urbanisation est de $25\,\%$ : la population est surtout rurale.
+
+# anglais-premiere-relatives-gerund | Anglais | L et S | Relative clauses, gerund and infinitive
+> Relier deux phrases et choisir entre « to do » et « doing ».
+## Relative pronouns
+- **who** : une personne. The teacher **who** helped me.
+- **which** : une chose. The book **which** I read.
+- **that** : personne ou chose. The song **that** I like.
+- **whose** : possession. The girl **whose** brother is a doctor.
+- **where** : un lieu. The town **where** I was born.
+On peut supprimer who, which ou that quand ils sont compléments : The book I read.
+## Verb + -ing
+- Après enjoy, avoid, finish, mind, suggest : I enjoy **reading**.
+- Après une préposition : She is good at **swimming**.
+## Verb + to
+- Après want, decide, hope, learn, agree, refuse : I want **to travel**.
+- Pour dire le but : I study **to succeed**.
+## Attention au sens
+- I **stopped talking** : j'ai arrêté de parler.
+- I **stopped to talk** : je me suis arrêté pour parler.
+! Ne dis pas « the man who he came » : le pronom relatif remplace déjà le sujet.
+? Complete: "The woman (relatif) lives next door enjoys (cook). She wants (open) a restaurant."
+= The woman **who** lives next door enjoys **cooking**. She wants **to open** a restaurant.

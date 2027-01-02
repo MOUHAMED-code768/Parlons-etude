@@ -446,3 +446,307 @@ Ajustement structurel (années 1980), GOANA (2008), Plan Sénégal émergent (20
 ! **Although** + phrase, mais **despite** + nom ou verbe en -ing.
 ? Complete: a) If girls (stay) at school longer, they will get better jobs. b) If I (be) the minister, I would build more schools.
 = a) If girls **stay** at school longer… (type 1). b) If I **were** the minister… (type 2, « were » à toutes les personnes dans un style soigné).
+
+# maths-terminale-suites-numeriques | Maths | S et L | Suites numériques : limites et récurrence
+> Étudier une suite, trouver sa limite et se servir d'une suite géométrique auxiliaire.
+## L'essentiel
+- $(u_n)$ est **croissante** si $u_{n+1}-u_n\ge0$ pour tout $n$, **décroissante** si $u_{n+1}-u_n\le0$.
+- Une suite **converge** si elle a une limite finie. Sinon, elle diverge.
+- Une suite croissante et majorée converge. Une suite décroissante et minorée converge.
+## Limite d'une suite géométrique
+- Si $-1<q<1$ : $\lim q^n=0$.
+- Si $q>1$ : $\lim q^n=+\infty$.
+- Si $q\le-1$ : $q^n$ n'a pas de limite.
+$$1+q+\dots+q^n=\frac{1-q^{n+1}}{1-q}\qquad q\neq1$$
+## Raisonnement par récurrence
+- **Initialisation** : je vérifie la propriété au premier rang.
+- **Hérédité** : je la suppose vraie au rang $n$ et je la démontre au rang $n+1$.
+- **Conclusion** : elle est vraie pour tout $n$.
+! « Majorée par $5$ » ne veut pas dire « de limite $5$ ». Le théorème dit que la limite existe, pas combien elle vaut.
+? $u_0=2$ et $u_{n+1}=\dfrac12u_n+3$. On pose $v_n=u_n-6$. Exprime $u_n$ en fonction de $n$ et trouve sa limite.
+= $v_{n+1}=\dfrac12u_n+3-6=\dfrac12(u_n-6)=\dfrac12v_n$ : $(v_n)$ est géométrique de raison $\dfrac12$, avec $v_0=-4$. Donc $u_n=6-4\left(\dfrac12\right)^n$. Comme $\left(\dfrac12\right)^n$ tend vers $0$, la limite est $6$.
+
+# maths-terminale-equations-differentielles | Maths | S | Équations différentielles
+> Reconnaître le type d'équation, écrire la solution générale, puis utiliser la condition initiale.
+## Premier ordre
+$$y'=ay\ :\quad y=Ce^{ax}$$
+$$y'=ay+b\ (a\neq0)\ :\quad y=Ce^{ax}-\frac ba$$
+$C$ est une constante réelle. On la trouve avec une condition comme $y(0)=3$.
+## Second ordre
+Pour $ay''+by'+cy=0$, on résout l'équation caractéristique $ar^2+br+c=0$ :
+- $\Delta>0$ : $y=Ae^{r_1x}+Be^{r_2x}$.
+- $\Delta=0$ : $y=(Ax+B)e^{r_0x}$.
+- $\Delta<0$, racines $\alpha\pm i\beta$ : $y=e^{\alpha x}(A\cos\beta x+B\sin\beta x)$.
+Cas fréquent en physique : $y''+\omega^2y=0$ a pour solutions $y=A\cos\omega x+B\sin\omega x$.
+! Écris d'abord l'équation sous la forme $y'=ay$. Par exemple, $y'+2y=0$ donne $y'=-2y$, donc $a=-2$.
+? Résous $y'=-2y+6$ avec $y(0)=5$.
+= $a=-2$ et $b=6$, donc $y=Ce^{-2x}+3$. Avec $y(0)=5$ : $C+3=5$, donc $C=2$. La solution est $y=2e^{-2x}+3$.
+
+# maths-terminale-statistiques-deux-variables | Maths | S et L | Statistiques à deux variables
+> Point moyen, droite de régression et coefficient de corrélation.
+## Les formules
+$$\bar x=\frac1n\sum x_i\qquad V(x)=\frac1n\sum x_i^2-\bar x^2$$
+$$\mathrm{cov}(x,y)=\frac1n\sum x_iy_i-\bar x\,\bar y$$
+## Droite de régression de $y$ en $x$
+$$y=ax+b\qquad a=\frac{\mathrm{cov}(x,y)}{V(x)}\qquad b=\bar y-a\bar x$$
+Elle passe toujours par le **point moyen** $G(\bar x;\bar y)$.
+## Coefficient de corrélation
+$$r=\frac{\mathrm{cov}(x,y)}{\sqrt{V(x)}\sqrt{V(y)}}$$
+- $r$ est toujours entre $-1$ et $1$, et il a le même signe que $a$.
+- Plus $r$ est proche de $1$ ou de $-1$, plus l'ajustement par une droite est bon.
+! Une forte corrélation ne prouve pas que $x$ est la cause de $y$.
+? On a les points $(1;3)$, $(2;5)$, $(3;6)$ et $(4;10)$. Trouve la droite de régression de $y$ en $x$.
+= $\bar x=2{,}5$ et $\bar y=6$. $\mathrm{cov}(x,y)=\dfrac{71}{4}-15=2{,}75$ et $V(x)=\dfrac{30}{4}-6{,}25=1{,}25$. Donc $a=\dfrac{2{,}75}{1{,}25}=2{,}2$ et $b=6-2{,}2\times2{,}5=0{,}5$. La droite est $y=2{,}2x+0{,}5$.
+
+# physique-terminale-gravitation-satellites | Physique-Chimie | S | Gravitation et satellites
+> La loi de Newton, la vitesse et la période d'un satellite, et la troisième loi de Kepler.
+## La loi de gravitation
+Deux corps s'attirent avec des forces de même intensité :
+$$F=G\,\frac{m_1m_2}{r^2}\qquad G=6{,}67\times10^{-11}\ \text{SI}$$
+À la distance $r$ du centre de la Terre, le champ vaut $g=\dfrac{GM}{r^2}$. Avec $g_0$ au sol et $R$ le rayon de la Terre : $GM=g_0R^2$.
+## Satellite en orbite circulaire
+Son mouvement est uniforme. À l'altitude $h$, on pose $r=R+h$ :
+$$v=\sqrt{\frac{GM}{r}}\qquad T=2\pi\sqrt{\frac{r^3}{GM}}$$
+$$\frac{T^2}{r^3}=\frac{4\pi^2}{GM}\quad\text{(3e loi de Kepler)}$$
+- Énergie mécanique : $E_m=-\dfrac{GMm}{2r}$.
+- La masse du satellite n'intervient ni dans $v$, ni dans $T$.
+## Satellite géostationnaire
+Il reste au-dessus du même point du sol. Son orbite est dans le plan de l'équateur, il tourne dans le sens de la Terre, avec la même période (environ $24$ h), à près de $36\,000$ km d'altitude.
+! $r$ se mesure depuis le **centre** de la Terre. N'oublie pas d'ajouter le rayon $R$ à l'altitude.
+? Un satellite tourne à $h=400$ km ($R=6400$ km, $g_0=9{,}8$ m/s²). Calcule sa vitesse et sa période.
+= $r=6{,}8\times10^6$ m. $v=R\sqrt{\dfrac{g_0}{r}}=6{,}4\times10^6\times\sqrt{\dfrac{9{,}8}{6{,}8\times10^6}}\approx7{,}7\times10^3$ m/s. $T=\dfrac{2\pi r}{v}\approx5{,}6\times10^3$ s, soit environ $93$ minutes.
+
+# physique-terminale-oscillations-mecaniques | Physique-Chimie | S | Oscillations mécaniques libres
+> Le pendule élastique : équation, période propre et énergie.
+## Pendule élastique horizontal sans frottements
+La deuxième loi de Newton donne :
+$$\ddot x+\frac km\,x=0$$
+$$x=X_m\cos(\omega_0t+\varphi)\qquad\omega_0=\sqrt{\frac km}\qquad T_0=2\pi\sqrt{\frac mk}$$
+- $X_m$ : amplitude. $\varphi$ : phase à l'origine, donnée par les conditions initiales.
+- La vitesse maximale est $X_m\omega_0$, au passage par l'équilibre.
+## Énergie
+$$E_m=\frac12mv^2+\frac12kx^2=\frac12kX_m^2$$
+Sans frottements, $E_m$ est constante : l'énergie passe de la forme cinétique à la forme élastique, et inversement.
+## Avec frottements
+L'amplitude diminue et $E_m$ baisse. Si l'amortissement est faible, le mouvement est **pseudo-périodique**. S'il est fort, il n'y a plus d'oscillations.
+## Analogie avec un circuit $(L,C)$
+| Mécanique | Électricité |
+| $x$ | $q$ |
+| $v$ | $i$ |
+| $m$ | $L$ |
+| $k$ | $\frac1C$ |
+! La période ne dépend pas de l'amplitude : écarter davantage le solide ne change pas $T_0$.
+? Un solide de $0{,}1$ kg est lié à un ressort de raideur $k=40$ N/m. On l'écarte de $5$ cm et on le lâche. Calcule $\omega_0$, $T_0$ et la vitesse maximale.
+= $\omega_0=\sqrt{\dfrac{40}{0{,}1}}=20$ rad/s. $T_0=\dfrac{2\pi}{20}\approx0{,}31$ s. $v_{max}=X_m\omega_0=0{,}05\times20=1$ m/s.
+
+# physique-terminale-photon-niveaux-energie | Physique-Chimie | S | Effet photoélectrique et niveaux d'énergie
+> Le photon, le seuil photoélectrique et le spectre de l'atome d'hydrogène.
+## Le photon
+La lumière transporte l'énergie par grains, les **photons** :
+$$E=h\nu=\frac{hc}{\lambda}\qquad h=6{,}63\times10^{-34}\ \text{J.s}$$
+Astuce : avec $\lambda$ en nm, $E\approx\dfrac{1240}{\lambda}$ en eV. On a $1$ eV $=1{,}6\times10^{-19}$ J.
+## L'effet photoélectrique
+Une lumière peut arracher des électrons à un métal, à condition que $\nu\ge\nu_0$, la **fréquence seuil**.
+$$W_0=h\nu_0=\frac{hc}{\lambda_0}\qquad E_{c\,max}=h\nu-W_0$$
+$W_0$ est le travail d'extraction.
+## Les niveaux de l'atome d'hydrogène
+$$E_n=-\frac{13{,}6}{n^2}\ \text{(en eV)}$$
+- $n=1$ : état **fondamental**. $n>1$ : états **excités**. $E=0$ : atome **ionisé**.
+- L'atome qui descend d'un niveau **émet** un photon. Pour monter, il en **absorbe** un.
+$$h\nu=E_p-E_n\quad(p>n)$$
+- Séries : Lyman (retour à $n=1$), Balmer ($n=2$), Paschen ($n=3$).
+! Sous la fréquence seuil, aucun électron ne sort, même avec une lumière très intense.
+? Un atome d'hydrogène passe de $n=3$ à $n=2$. Calcule l'énergie du photon émis et sa longueur d'onde.
+= $E_3=-1{,}51$ eV et $E_2=-3{,}4$ eV. Le photon emporte $-1{,}51-(-3{,}4)=1{,}89$ eV. $\lambda\approx\dfrac{1240}{1{,}89}\approx656$ nm : c'est une lumière rouge.
+
+# chimie-terminale-cinetique | Physique-Chimie | S | La cinétique chimique
+> Vitesse de réaction, temps de demi-réaction et facteurs cinétiques.
+## Les vitesses
+- Vitesse **moyenne** de formation d'un produit entre $t_1$ et $t_2$ :
+$$v_m=\frac{n_2-n_1}{t_2-t_1}$$
+- Vitesse **instantanée** : la dérivée $v=\dfrac{dn}{dt}$. Sur le graphique, c'est la pente de la **tangente** à la courbe.
+- Vitesse de **disparition** d'un réactif : $v=-\dfrac{dn}{dt}$, pour qu'elle soit positive.
+- On peut aussi raisonner avec les concentrations, en mol/L par unité de temps.
+## Temps de demi-réaction
+C'est la durée au bout de laquelle la moitié du réactif limitant a disparu.
+## Les facteurs cinétiques
+- **Concentration** des réactifs : plus elle est grande, plus la réaction est en général rapide.
+- **Température** : la chaleur accélère la réaction, le froid la ralentit.
+- **Catalyseur** : il accélère la réaction et se retrouve intact à la fin.
+Applications : le réfrigérateur conserve les aliments, l'autocuiseur les cuit plus vite.
+! La vitesse diminue en général au cours du temps, parce que les réactifs s'épuisent.
+? On suit la formation de diiode : $n=0$ à $t=0$, puis $n=6$ mmol à $t=10$ min et $n=8$ mmol à $t=20$ min. Compare les vitesses moyennes sur les deux intervalles.
+= De $0$ à $10$ min : $\dfrac{6}{10}=0{,}6$ mmol/min. De $10$ à $20$ min : $\dfrac{8-6}{10}=0{,}2$ mmol/min. La réaction ralentit, car la concentration des réactifs diminue.
+
+# chimie-terminale-acides-amines | Physique-Chimie | S | Les acides α-aminés
+> Structure, chiralité, amphion et liaison peptidique.
+## La structure
+Un acide α-aminé porte un groupe acide $-\mathrm{COOH}$ et un groupe amine $-\mathrm{NH_2}$ sur le **même carbone** :
+$$\mathrm{R-CH(NH_2)-COOH}$$
+| Nom | Symbole | Groupe R |
+| Glycine | Gly | $\mathrm{H}$ |
+| Alanine | Ala | $\mathrm{CH_3}$ |
+| Valine | Val | $\mathrm{CH(CH_3)_2}$ |
+## La chiralité
+- Un carbone lié à quatre groupes différents est **asymétrique**. La molécule est alors chirale.
+- Ses deux formes, images l'une de l'autre dans un miroir, sont des **énantiomères** : D et L.
+- Dans les protéines, les acides aminés chiraux sont de configuration **L**.
+- En représentation de Fischer, $-\mathrm{COOH}$ est en haut et R en bas. Si $-\mathrm{NH_2}$ est à gauche, c'est la forme L.
+## Selon le pH
+| Milieu | Espèce | Groupes |
+| Très acide | cation | $\mathrm{NH_3^+}$, $\mathrm{COOH}$ |
+| Moyen | amphion | $\mathrm{NH_3^+}$, $\mathrm{COO^-}$ |
+| Très basique | anion | $\mathrm{NH_2}$, $\mathrm{COO^-}$ |
+## La liaison peptidique
+Le $-\mathrm{COOH}$ d'un acide aminé réagit avec le $-\mathrm{NH_2}$ d'un autre : il se forme une liaison $-\mathrm{CO-NH}-$ et une molécule d'eau. Une longue chaîne forme une protéine.
+! La glycine n'est **pas** chirale : son carbone porte deux atomes d'hydrogène.
+? Calcule la masse molaire du dipeptide formé par la glycine ($75$ g/mol) et l'alanine ($89$ g/mol). Combien de dipeptides différents peut contenir le mélange ?
+= On retire une molécule d'eau : $75+89-18=146$ g/mol. Le mélange peut contenir quatre dipeptides : Gly-Ala, Ala-Gly, Gly-Gly et Ala-Ala. Pour n'en obtenir qu'un, on bloque certains groupes et on active les autres.
+
+# svt-terminale-influx-nerveux | SVT | S | L'influx nerveux et la synapse
+> Potentiel de repos, potentiel d'action, conduction et transmission du message.
+## Le potentiel de repos
+Au repos, l'intérieur de la fibre est négatif par rapport à l'extérieur : environ **−70 mV**. Les ions $\mathrm{Na^+}$ sont plus nombreux dehors, les ions $\mathrm{K^+}$ dedans. La pompe $\mathrm{Na^+/K^+}$ maintient cette différence en consommant de l'ATP.
+## Le potentiel d'action
+- **Dépolarisation** : les ions $\mathrm{Na^+}$ entrent, le potentiel devient positif.
+- **Repolarisation** : les ions $\mathrm{K^+}$ sortent.
+- **Hyperpolarisation** : le potentiel passe un court instant sous −70 mV.
+- Une fibre isolée obéit à la **loi du tout ou rien** : sous le seuil, pas de réponse ; au-dessus, une réponse toujours de même amplitude.
+- Un nerf contient beaucoup de fibres. Quand la stimulation augmente, davantage de fibres répondent : c'est le **recrutement**.
+## La conduction
+- Fibre sans myéline : de proche en proche, par courants locaux.
+- Fibre à myéline : **saltatoire**, d'un nœud de Ranvier à l'autre. Elle est plus rapide.
+- La vitesse augmente aussi avec le diamètre de la fibre et, dans certaines limites, avec la température.
+## La synapse chimique
+- L'influx arrive au bouton synaptique et des ions $\mathrm{Ca^{2+}}$ entrent.
+- Les vésicules libèrent le **neurotransmetteur** dans la fente.
+- Il se fixe sur les récepteurs de la membrane postsynaptique.
+- Il est ensuite détruit ou recapturé.
+! La synapse chimique fonctionne dans un seul sens et impose un petit retard, le **délai synaptique**.
+? On stimule un nerf en un point. La réponse est captée après $1$ ms à $3$ cm, et après $2$ ms à $6$ cm. Calcule la vitesse de conduction.
+= Entre les deux points, l'influx parcourt $3$ cm $=0{,}03$ m en $1$ ms $=0{,}001$ s. Donc $v=\dfrac{0{,}03}{0{,}001}=30$ m/s.
+
+# svt-terminale-reproduction-hormones | SVT | S et L | Gamètes, cycle et hormones sexuelles
+> La méiose, le cycle de l'ovaire et le contrôle par le cerveau.
+## La méiose
+- Une cellule à $2n=46$ chromosomes donne des cellules à $n=23$ chromosomes.
+- Elle comprend **deux divisions** après une seule réplication de l'ADN. La première sépare les chromosomes homologues, la seconde les chromatides.
+- Elle brasse les gènes : brassage **intrachromosomique** (échanges entre homologues) et **interchromosomique** (répartition au hasard).
+- La fécondation rétablit $2n=46$.
+## Chez l'homme
+Les tubes séminifères produisent les spermatozoïdes en continu depuis la puberté. Les cellules de **Leydig** sécrètent la **testostérone**.
+## Le cycle chez la femme
+- **Phase folliculaire** : un follicule mûrit et sécrète de plus en plus d'œstrogènes.
+- **Ovulation** : l'ovocyte est libéré, vers le 14e jour d'un cycle de 28 jours. Elle est déclenchée par un pic de LH, venu de l'hypophyse.
+- **Phase lutéale** : le corps jaune se forme. Il sécrète de la progestérone et des œstrogènes.
+Sans fécondation, le corps jaune régresse. Les hormones chutent et les règles arrivent.
+## Le contrôle
+- L'**hypothalamus** sécrète la GnRH, qui stimule l'**hypophyse**.
+- L'hypophyse sécrète **FSH** et **LH**, qui agissent sur les gonades.
+- Les hormones des gonades agissent en retour : c'est le **rétrocontrôle**, le plus souvent négatif. Juste avant l'ovulation, le taux élevé d'œstrogènes exerce un rétrocontrôle **positif**, qui déclenche le pic de LH.
+! L'ovulation n'a pas toujours lieu le 14e jour : la durée du cycle varie d'une personne à l'autre, et d'un cycle à l'autre.
+? On retire l'hypophyse d'un animal : ses ovaires ne fonctionnent plus. Des injections de FSH et de LH rétablissent leur activité. Que conclure ?
+= L'hypophyse commande les ovaires par voie sanguine, grâce à deux hormones : la FSH et la LH.
+
+# philo-terminale-nature-culture-langage | Philo | L et S | Nature et culture, langage et travail
+> Ce qui fait de nous des humains : apprendre, parler et transformer le monde.
+## Nature et culture
+- **Nature** : ce qui est inné, présent dès la naissance. **Culture** : ce qui est acquis dans une société (langue, techniques, croyances, règles).
+- **Lévi-Strauss** : ce qui est universel relève de la nature, ce qui dépend d'une règle relève de la culture.
+- Les enfants dits « sauvages » montrent que, sans éducation, les capacités humaines se développent mal.
+- **Relativité des cultures** : aucune ne peut servir de mesure à toutes les autres. Juger les autres à partir de la sienne, c'est l'**ethnocentrisme**.
+## Le langage
+- **Saussure** : le signe unit un signifiant (le son) et un signifié (le sens). Leur lien est arbitraire : le même objet change de nom selon les langues.
+- **Hegel** : nous pensons dans les mots. Une pensée sans mots reste confuse.
+- **Bergson** : les mots sont trop généraux pour dire ce qu'un sentiment a d'unique.
+- L'animal échange des signaux. **Benveniste**, à propos des abeilles : ce code fixe ne permet pas le dialogue.
+## Le travail
+- L'homme transforme la nature et se transforme lui-même.
+- **Marx** : l'architecte a la cellule dans la tête avant de la construire, pas l'abeille. Mais le travail peut devenir **aliénant** quand l'ouvrier ne maîtrise ni son activité, ni ce qu'il produit.
+! Ne dis pas qu'un peuple est « sans culture » : toute société humaine en a une.
+? « Le langage trahit-il la pensée ? » Propose un plan.
+= I. Il semble la trahir : les mots manquent pour dire une émotion, et l'on peut mentir. II. Mais sans mots, la pensée reste floue : c'est en la formulant qu'on la précise. III. Le langage est moins un obstacle qu'un travail : la poésie, par exemple, invente des façons de dire ce qui semblait impossible à dire.
+
+# philo-terminale-science-technique | Philo | L et S | La science et la technique
+> Comment la science se construit, ce qu'est une vérité scientifique et ce que change la technique.
+## De l'opinion à la science
+- **Bachelard**, *La Formation de l'esprit scientifique* (1938) : la science se construit contre l'opinion. Il faut franchir des **obstacles épistémologiques**, comme les idées toutes faites ou l'impression première.
+- **Claude Bernard** : la démarche expérimentale va de l'observation à l'hypothèse, puis à l'expérience qui la contrôle.
+## Les types de sciences
+- **Sciences formelles** (logique, mathématiques) : elles portent sur des êtres abstraits. Le vrai, c'est la cohérence de la démonstration.
+- **Sciences de la nature** (physique, biologie) : elles étudient les phénomènes naturels. Le vrai, c'est l'accord avec l'expérience.
+- **Sciences de l'homme** (histoire, sociologie) : elles interprètent les faits humains avec des arguments. L'objectivité y est plus difficile.
+## La vérité scientifique
+**Karl Popper** : une théorie est scientifique si on peut la **réfuter**, c'est-à-dire imaginer une expérience qui la contredirait. La vérité scientifique est donc provisoire, et c'est sa force.
+## La technique
+- C'est l'ensemble des procédés et des outils qui permettent d'agir sur le monde.
+- **Descartes** : grâce à elle, devenir « comme maîtres et possesseurs de la nature ».
+- **Rabelais** : « Science sans conscience n'est que ruine de l'âme. »
+- **Hans Jonas**, *Le Principe responsabilité* (1979) : notre pouvoir nous oblige envers les générations futures.
+! « Provisoire » ne veut pas dire « faux » ou « simple opinion » : une théorie scientifique a résisté à des tests sérieux.
+? « Le progrès technique est-il toujours un progrès humain ? » Propose un plan.
+= I. Oui à première vue : il soigne, nourrit et allège le travail. II. Mais il peut détruire, polluer ou rendre dépendant. III. La technique donne des moyens, pas des fins : elle devient un progrès humain si la réflexion morale et politique décide de son usage.
+
+# philo-terminale-art | Philo | L et S | L'art et le beau
+> Qu'est-ce que le beau ? L'art copie-t-il le réel ? À quoi sert-il ?
+## Le beau
+- L'**esthétique** est la réflexion sur le beau et sur l'art.
+- **Kant** : l'**agréable** dépend de chacun, mais quand je dis « c'est beau », je demande l'accord de tous. Est beau « ce qui plaît universellement sans concept ».
+- Le beau change pourtant selon les époques et les sociétés.
+## Art et réalité
+- **Platon** se méfie de l'artiste : il imite les apparences et nous éloigne du vrai.
+- **Aristote** défend l'imitation : elle fait apprendre, et la tragédie libère des passions (la **catharsis**).
+- **Paul Klee** : « L'art ne reproduit pas le visible, il rend visible. »
+- **Hegel** : l'œuvre rend l'esprit sensible. Elle vaut mieux qu'une simple copie de la nature.
+## L'artiste et l'artisan
+L'artisan suit des règles pour fabriquer un objet utile. L'artiste crée une œuvre originale : pour Kant, le **génie** invente ses propres règles. La frontière n'est pas absolue.
+## Les fonctions de l'art
+- Exprimer, plaire, décorer, commémorer, critiquer, relier au sacré.
+- **Senghor** : l'art négro-africain est fonctionnel, collectif et engagé. Le masque, par exemple, prend son sens dans la cérémonie.
+! Ne réduis pas le beau à « chacun ses goûts » : montre d'abord pourquoi nous discutons du beau et cherchons à convaincre.
+? « L'art est-il inutile ? » Propose un plan.
+= I. L'œuvre ne sert pas comme un outil : on la contemple. II. Pourtant l'art agit : il exprime, rassemble, dénonce et change notre regard. III. Son inutilité pratique fait sa valeur : il nous libère du seul souci de l'utile.
+
+# francais-terminale-genres-litteraires | Français | L et S | Roman, poésie, théâtre : analyser les genres
+> Le vocabulaire précis de chaque genre, pour réussir le commentaire.
+## Le roman
+- **Auteur** : la personne qui écrit. **Narrateur** : la voix qui raconte. Ne les confonds pas.
+- **Point de vue** : interne (ce que sait un personnage), externe (ce que verrait un témoin), omniscient (le narrateur sait tout).
+- Repères : Camus, *L'Étranger* (1942), récit à la première personne. Kourouma, *Les Soleils des indépendances* (1968), critique des régimes nés des indépendances. Hampâté Bâ, *L'Étrange Destin de Wangrin* (1973).
+## La poésie
+- **Mètre** : l'alexandrin a 12 syllabes, le décasyllabe 10, l'octosyllabe 8.
+- **Rimes** : plates (AABB), croisées (ABAB), embrassées (ABBA).
+- **Strophe** : le quatrain a 4 vers, le tercet 3. Le **sonnet** a deux quatrains et deux tercets.
+- **Enjambement** : la phrase déborde sur le vers suivant. **Vers libre** : sans mètre ni rime régulière, comme chez Senghor.
+## Le théâtre
+- **Didascalies** : les indications de mise en scène. **Réplique** : ce que dit un personnage. **Tirade** : une longue réplique.
+- **Monologue** : un personnage parle seul. **Aparté** : il parle pour le public, sans que les autres l'entendent.
+- **Double énonciation** : le personnage s'adresse aux autres personnages, et l'auteur au public en même temps.
+- Repères : Anouilh, *Antigone* (1944). Cheik Aliou Ndao, *L'Exil d'Alboury* (1967). Dadié, *Monsieur Thôgô-Gnini* (1970).
+! Le « je » d'un roman ou d'un poème n'est pas forcément l'auteur.
+? Compte les syllabes : « Demain, dès l'aube, à l'heure où blanchit la campagne » (Hugo). Quel est ce vers ?
+= De/main/ dès/ l'au/be à/ l'heu/re où/ blan/chit/ la/ cam/pagne : 12 syllabes, c'est un alexandrin. Le « e » de « aube » et de « heure » s'efface devant une voyelle, et celui de « campagne » ne compte pas en fin de vers.
+
+# histoire-terminale-causes-decolonisation | Histoire-Géo | L et S | La décolonisation en Asie et en Afrique
+> Causes, formes et exemples : Inde, Indochine, Algérie, Gold Coast, colonies portugaises.
+## Les causes
+- **Dans les colonies** : montée du nationalisme, partis, syndicats, élites instruites, soldats revenus de la guerre.
+- **En Europe** : métropoles affaiblies par la Seconde Guerre mondiale.
+- **Dans le monde** : ONU et droit des peuples, pression des États-Unis et de l'URSS, conférence de **Bandung** (avril 1955).
+## Deux formes
+- **Négociée** : discussions, élections, transferts progressifs. Exemple : la Gold Coast.
+- **Violente** : guerre de libération. Exemples : Indochine, Algérie, Angola.
+Dans la réalité, les deux se mêlent souvent : l'Inde négocie, mais la partition est sanglante.
+## Les exemples
+| Pays | Acteurs | Dates |
+| Inde | Gandhi, Nehru | août 1947 : libre, mais séparée du Pakistan |
+| Indochine | Hô Chi Minh | défaite française à Diên Biên Phu en mai 1954, accords de Genève en juillet |
+| Algérie | FLN | guerre dès le 1er nov. 1954, accords d'Évian en mars 1962, libre le 5 juillet 1962 |
+| Gold Coast | Kwame Nkrumah | devient le Ghana le 6 mars 1957 |
+| Guinée-Bissau | Amilcar Cabral, PAIGC | proclamée en 1973, reconnue par le Portugal en 1974 |
+| Angola | MPLA, FNLA, UNITA | libre en nov. 1975, puis guerre civile |
+## Les conséquences
+Naissance de nombreux États et du tiers-monde, poids nouveau à l'ONU. Mais aussi frontières héritées, dépendance économique et conflits.
+! La colonisation portugaise finit tard : c'est la chute de la dictature à Lisbonne, en avril 1974, qui accélère les indépendances.
+? Pourquoi la Gold Coast est-elle un exemple important pour l'Afrique noire ?
+= Elle obtient son indépendance dès 1957, surtout par la mobilisation politique, les élections et la négociation. Nkrumah en fait un symbole et soutient le panafricanisme. Son exemple encourage les autres colonies, dont beaucoup deviennent indépendantes en 1960.

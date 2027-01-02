@@ -179,7 +179,7 @@ export default function App() {
       </main>
       <nav>
         {ONGLETS.map(([id, nom]) => id === "fiches" ? (
-          <a key={id} href={"/fiches/" + (CLASSE_FICHES[user.user_metadata?.niveau] || "")}><IconeOnglet id={id} />{nom}</a>
+          <a key={id} href={"/fiches/" + ({ Scientifique: "?serie=S", "Littéraire": "?serie=L" }[user.user_metadata?.serie] || "") + (CLASSE_FICHES[user.user_metadata?.niveau] || "")}><IconeOnglet id={id} />{nom}</a>
         ) : (
           <button key={id} className={onglet === id || (onglet === "profil" && precedent === id) ? "on" : ""} onClick={() => aller(id)}>
             <IconeOnglet id={id} />{nom}

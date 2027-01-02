@@ -1,17 +1,21 @@
 // Pages /fiches/ : filtre par série et bouton d'impression.
+// Le choix S ou L reste sur l'appareil ; l'appli le transmet aussi avec ?serie=S ou ?serie=L.
 var filtres = document.querySelector(".filtres");
+function choisirSerie(s) {
+  if (s !== "S" && s !== "L") return;
+  try { localStorage.setItem("serie", s); } catch (e) {}
+  if (!filtres) return;
+  filtres.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.f === s); });
+  document.querySelectorAll(".serie").forEach(function (x) { x.hidden = x.dataset.serie !== s; });
+}
+(function () {
+  var s = (location.search.match(/[?&]serie=([SL])(&|$)/) || [])[1];
+  try { s = s || localStorage.getItem("serie"); } catch (e) {}
+  choisirSerie(s);
+})();
 if (filtres) filtres.onclick = function (ev) {
   var b = ev.target.closest("button");
-  if (!b) return;
-  filtres.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-  document.querySelectorAll(".matiere").forEach(function (s) {
-    var n = 0;
-    s.querySelectorAll("li").forEach(function (li) {
-      li.hidden = !!b.dataset.f && li.dataset.s.split(" et ").indexOf(b.dataset.f) < 0;
-      if (!li.hidden) n++;
-    });
-    s.hidden = !n;
-  });
+  if (b) choisirSerie(b.dataset.f);
 };
 var imprimer = document.querySelector(".imprimer");
 if (imprimer) imprimer.onclick = function () {

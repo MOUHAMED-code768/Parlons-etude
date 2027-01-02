@@ -238,3 +238,420 @@ Querelles de succession, révoltes de provinces et attaques extérieures. Les Ma
 ! Après « did », « does » et « didn't », le verbe reste à la base verbale : she didn't **go**, jamais « didn't went ».
 ? Complete: "Awa (live) in Thiès since 2019. Last year she (visit) Gorée."
 = Awa **has lived** in Thiès since 2019 (l'action continue). Last year she **visited** Gorée (action terminée, datée).
+
+# histoire-seconde-egypte-pharaonique | Histoire-Géo | L et S | La civilisation de l'Égypte pharaonique
+> Le Nil, le pharaon, la société, les croyances et la place de l'Égypte en Afrique.
+## Le cadre
+- L'Égypte est « un don du Nil », selon **Hérodote** : la crue dépose un limon fertile au milieu du désert.
+- Vers 3100 avant J.-C., la Haute-Égypte et la Basse-Égypte sont unies. La tradition attribue cette union à **Ménès**, souvent identifié à Narmer.
+## Les grandes périodes
+| Période | Repère |
+| Ancien Empire | les grandes pyramides, dont celle de Khéops |
+| Moyen Empire | le royaume est réunifié autour de Thèbes |
+| Nouvel Empire | Hatchepsout, Akhenaton, Ramsès II |
+L'Égypte est conquise par Alexandre le Grand en 332 avant J.-C., puis par Rome en 30 avant J.-C.
+## Organisation
+- **Politique** : le **pharaon** est roi et lien avec les dieux. Le **vizir** dirige l'administration, avec l'aide des **scribes**.
+- **Société** : prêtres, hauts fonctionnaires, scribes, soldats, artisans, paysans (la majorité), esclaves.
+- **Économie** : agriculture irriguée, artisanat, échanges avec la Nubie et la Méditerranée.
+## Croyances et savoirs
+- Religion **polythéiste** : Rê, Osiris, Isis. La croyance en une vie après la mort explique la **momification** et les tombeaux.
+- Écriture **hiéroglyphique**, déchiffrée par Champollion en 1822. Calendrier de 365 jours, géométrie, médecine.
+## L'Égypte et l'Afrique
+Le savant sénégalais **Cheikh Anta Diop**, dans *Nations nègres et culture* (1954), défend l'origine africaine et noire de cette civilisation, avec des arguments de langue et de culture. Ses thèses ont été discutées au colloque du Caire, en 1974.
+! Le pharaon ne construit pas seul : les pyramides montrent un État capable d'organiser, de nourrir et de diriger des milliers de travailleurs.
+? Pourquoi le Nil a-t-il été si important pour l'Égypte ?
+= Sa crue fertilise les terres et permet l'agriculture dans un désert. Il sert aussi de voie de transport, ce qui facilite les échanges et le contrôle du pays. Enfin, l'irrigation demande une organisation commune, qui renforce l'État.
+
+# maths-seconde-fonctions | Maths | S et L | Les fonctions : domaine, variations, parité
+> Trouver le domaine, lire une courbe et reconnaître une fonction paire ou impaire.
+## Le vocabulaire
+- Si $f(x)=y$ : $y$ est l'**image** de $x$, et $x$ est un **antécédent** de $y$.
+- Un nombre a une seule image, mais il peut avoir plusieurs antécédents.
+- Le **domaine de définition** $D_f$ contient tous les $x$ pour lesquels on peut calculer $f(x)$.
+## Trouver le domaine
+- Avec un dénominateur : il doit être différent de $0$.
+- Avec une racine carrée : ce qui est dessous doit être positif ou nul.
+## Les variations
+- $f$ est **croissante** sur un intervalle si $a<b$ donne $f(a)\le f(b)$.
+- $f$ est **décroissante** si $a<b$ donne $f(a)\ge f(b)$.
+## La parité
+Le domaine doit d'abord être symétrique par rapport à $0$.
+- **Paire** : $f(-x)=f(x)$. La courbe est symétrique par rapport à l'axe des ordonnées.
+- **Impaire** : $f(-x)=-f(x)$. La courbe est symétrique par rapport à l'origine.
+! Une fonction peut n'être ni paire, ni impaire. C'est le cas de $f(x)=x+1$.
+? Trouve le domaine de $f(x)=\sqrt{x-3}$ et celui de $g(x)=\dfrac{2}{x-5}$.
+= Pour $f$, il faut $x-3\ge0$, donc $x\ge3$ : $D_f=[3\,;+\infty[$. Pour $g$, il faut $x-5\neq0$, donc $x\neq5$ : tous les réels sauf $5$.
+
+# maths-seconde-droites-systemes | Maths | S et L | Équations de droites et systèmes
+> Trouver l'équation d'une droite et résoudre un système de deux équations.
+## La droite
+$$y=mx+p$$
+- $m$ est le **coefficient directeur**, $p$ l'**ordonnée à l'origine**.
+- Avec deux points $A$ et $B$ d'abscisses différentes :
+$$m=\frac{y_B-y_A}{x_B-x_A}$$
+- Une droite verticale a une équation du type $x=c$.
+## Parallèles et perpendiculaires
+Dans un repère orthonormé :
+- **Parallèles** : $m=m'$.
+- **Perpendiculaires** : $m\times m'=-1$.
+## Résoudre un système
+- **Substitution** : j'exprime une inconnue avec l'autre, puis je remplace.
+- **Combinaison** : je multiplie les équations pour éliminer une inconnue.
+La solution est le point commun des deux droites. Si elles sont parallèles et distinctes, il n'y a pas de solution.
+! Vérifie toujours ta solution dans les **deux** équations.
+? Résous le système $2x+y=7$ et $x-y=2$.
+= J'additionne les deux équations : $3x=9$, donc $x=3$. Puis $y=7-2\times3=1$. Vérification : $3-1=2$. La solution est le couple $(3\,;1)$.
+
+# maths-seconde-produit-scalaire | Maths | S | Le produit scalaire
+> Calculer un produit scalaire, une distance, et prouver que deux droites sont perpendiculaires.
+## Deux façons de le calculer
+$$\vec u\cdot\vec v=\|\vec u\|\,\|\vec v\|\cos(\vec u,\vec v)$$
+Dans un repère orthonormé, avec $\vec u(x;y)$ et $\vec v(x';y')$ :
+$$\vec u\cdot\vec v=xx'+yy'$$
+## Norme et distance
+$$\|\vec u\|=\sqrt{x^2+y^2}$$
+$$AB=\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}$$
+## Orthogonalité
+Deux vecteurs sont **orthogonaux** si leur produit scalaire vaut $0$.
+## Propriétés
+- $\vec u\cdot\vec v=\vec v\cdot\vec u$
+- $\vec u\cdot\vec u=\|\vec u\|^2$
+! Le résultat est un **nombre**, pas un vecteur. Il peut être négatif.
+? On donne $A(1;1)$, $B(4;2)$ et $C(0;4)$. Le triangle $ABC$ est-il rectangle en $A$ ?
+= $\vec{AB}(3;1)$ et $\vec{AC}(-1;3)$. Le produit scalaire vaut $3\times(-1)+1\times3=0$. Les vecteurs sont orthogonaux : le triangle est rectangle en $A$.
+
+# maths-seconde-statistiques | Maths | S et L | Statistiques : moyenne, médiane, écart type
+> Résumer une série de nombres avec les bons indicateurs.
+## Le vocabulaire
+- **Effectif** : le nombre de fois où une valeur apparaît. L'effectif total se note $N$.
+- **Fréquence** : effectif divisé par $N$.
+- **Mode** : la valeur qui a le plus grand effectif.
+- **Étendue** : la plus grande valeur moins la plus petite.
+## Moyenne
+$$\bar x=\frac{n_1x_1+\dots+n_px_p}{N}$$
+## Médiane
+Je range les valeurs dans l'ordre croissant.
+- $N$ impair : c'est la valeur du milieu.
+- $N$ pair : c'est la moyenne des deux valeurs du milieu.
+## Variance et écart type
+$$V=\frac{1}{N}\sum n_i(x_i-\bar x)^2\qquad\sigma=\sqrt V$$
+Plus l'écart type $\sigma$ est petit, plus les valeurs sont proches de la moyenne.
+! N'oublie pas de **ranger** les valeurs avant de chercher la médiane.
+? Cinq notes : $8$, $14$, $10$, $12$ et $6$. Calcule la moyenne, la médiane et l'écart type.
+= Somme : $50$, donc la moyenne est $10$. Dans l'ordre : $6$, $8$, $10$, $12$, $14$, la médiane est $10$. $V=\dfrac{16+4+0+4+16}{5}=8$, donc $\sigma=\sqrt8\approx2{,}8$.
+
+# physique-seconde-mouvement-vitesse | Physique-Chimie | S | Mouvement et vitesse
+> Choisir un référentiel, reconnaître un mouvement et calculer une vitesse.
+## Le référentiel
+On décrit toujours un mouvement par rapport à un objet de référence. Le passager assis dans un car est immobile par rapport au car, mais en mouvement par rapport à la route.
+## La trajectoire
+C'est l'ensemble des positions du point qui bouge.
+- **Rectiligne** : une droite. **Circulaire** : un cercle. **Curviligne** : une courbe.
+## La vitesse moyenne
+$$v=\frac dt$$
+- $v$ est en m/s quand $d$ est en mètres et $t$ en secondes.
+- $1$ m/s $=3{,}6$ km/h. De km/h vers m/s, je divise par $3{,}6$.
+## Reconnaître le mouvement
+- **Uniforme** : la valeur de la vitesse reste la même.
+- **Accéléré** : elle augmente. **Ralenti** (ou retardé) : elle diminue.
+Sur un enregistrement à intervalles de temps égaux, des points de plus en plus écartés montrent un mouvement accéléré.
+## Le principe d'inertie
+Dans un référentiel galiléen, si les forces se compensent, le centre d'inertie du solide reste au repos ou avance en ligne droite à vitesse constante.
+! Ne fais pas la moyenne de deux vitesses : calcule la distance totale divisée par la durée totale.
+? Un car parcourt $72$ km en $1$ h $30$ min. Calcule sa vitesse moyenne en km/h, puis en m/s.
+= $1$ h $30$ min $=1{,}5$ h. $v=\dfrac{72}{1{,}5}=48$ km/h. En m/s : $\dfrac{48}{3{,}6}\approx13{,}3$ m/s.
+
+# physique-seconde-lumiere-refraction | Physique-Chimie | S | La lumière : réflexion et réfraction
+> Comment la lumière se propage, rebondit et change de direction.
+## La propagation
+- Dans un milieu transparent et homogène, la lumière va en **ligne droite**.
+- Dans le vide, sa vitesse est $c=3\times10^8$ m/s. Elle est plus faible dans l'eau ou le verre.
+## L'indice de réfraction
+$$n=\frac cv$$
+$n$ n'a pas d'unité. Air : $n\approx1$. Eau : $n\approx1{,}33$.
+## La réflexion
+Les angles se mesurent à partir de la **normale**, la perpendiculaire à la surface. L'angle réfléchi est égal à l'angle incident.
+## La réfraction
+Quand la lumière change de milieu, elle change en général de direction :
+$$n_1\sin i_1=n_2\sin i_2$$
+- De l'air vers l'eau, le rayon se rapproche de la normale.
+- De l'eau vers l'air, il s'en écarte. Au-delà d'un **angle limite**, il ne sort plus : c'est la **réflexion totale**.
+! Ne mesure pas l'angle avec la surface, mais avec la normale.
+? Un rayon passe de l'air dans l'eau ($n=1{,}33$) avec un angle d'incidence de $30°$. Trouve l'angle de réfraction.
+= $\sin i_2=\dfrac{1\times\sin30°}{1{,}33}=\dfrac{0{,}5}{1{,}33}\approx0{,}376$. Donc $i_2\approx22°$ : le rayon se rapproche bien de la normale.
+
+# chimie-seconde-atome-classification | Physique-Chimie | S | L'atome et la classification périodique
+> Décrire un atome, répartir ses électrons et prévoir l'ion qu'il forme.
+## L'atome
+- Le **noyau** contient les protons (charge positive) et les neutrons (sans charge).
+- Les **électrons** (charge négative) sont autour du noyau.
+- L'atome est **neutre** : il a autant d'électrons que de protons.
+## La notation
+$$^A_Z\mathrm X$$
+- $Z$ : numéro atomique, le nombre de protons.
+- $A$ : nombre de masse, protons et neutrons. Le nombre de neutrons est $A-Z$.
+- **Isotopes** : même $Z$, mais $A$ différent.
+## Les couches d'électrons
+Pour les premiers éléments : la couche K reçoit au plus $2$ électrons, la couche L au plus $8$, puis on remplit la couche M.
+Exemple : le sodium ($Z=11$) s'écrit $\mathrm{K^2L^8M^1}$.
+## La classification
+- Une **ligne** (période) : même nombre de couches occupées.
+- Une **colonne** : même nombre d'électrons externes, donc des propriétés voisines.
+## La règle de l'octet
+Les atomes tendent à avoir $8$ électrons externes ($2$ pour les plus petits), comme les gaz nobles.
+! En formant un ion, l'atome gagne ou perd des **électrons**, jamais des protons.
+? Le chlore a pour numéro atomique $17$. Donne sa répartition électronique et l'ion qu'il forme.
+= $17=2+8+7$, donc $\mathrm{K^2L^8M^7}$. Il lui manque un électron pour en avoir $8$ sur la couche externe. Il en gagne un et forme l'ion chlorure $\mathrm{Cl^-}$.
+
+# chimie-seconde-reaction-bilan | Physique-Chimie | S | La réaction chimique et l'équation-bilan
+> Équilibrer une équation, puis calculer des quantités de matière.
+## La réaction chimique
+Des **réactifs** disparaissent, des **produits** se forment.
+- **Lavoisier** : la masse totale se conserve.
+- Les atomes se conservent : ils sont seulement réarrangés.
+## Équilibrer
+On ajuste les **coefficients** devant les formules, pour avoir le même nombre d'atomes de chaque élément des deux côtés :
+$$\mathrm{CH_4+2\,O_2\to CO_2+2\,H_2O}$$
+## Calculer avec le bilan
+- Les coefficients donnent les proportions en moles.
+- Ici, $1$ mol de méthane réagit avec $2$ mol de dioxygène.
+$$n=\frac mM\qquad n=\frac{V}{V_m}$$
+$V_m$ est le volume molaire des gaz : environ $24$ L/mol à $20$ °C et à la pression normale.
+- Le **réactif limitant** est celui qui s'épuise en premier.
+! Ne change jamais les petits chiffres d'une formule : $\mathrm{H_2O}$ et $\mathrm{H_2O_2}$ sont deux corps différents.
+? On brûle $8$ g de méthane ($M=16$ g/mol) dans un excès de dioxygène. Quelle masse d'eau ($M=18$ g/mol) obtient-on ?
+= $n=\dfrac{8}{16}=0{,}5$ mol de méthane. D'après le bilan, il se forme deux fois plus d'eau : $1$ mol. La masse d'eau est $1\times18=18$ g.
+
+# chimie-seconde-acides-bases-ph | Physique-Chimie | S | Acides, bases et pH
+> Reconnaître une solution acide ou basique et comprendre leur mélange.
+## Le pH
+Il indique si une solution est acide ou basique. À $25$ °C :
+- pH inférieur à $7$ : solution **acide**, riche en ions $\mathrm{H_3O^+}$.
+- pH égal à $7$ : solution **neutre**.
+- pH supérieur à $7$ : solution **basique**, riche en ions $\mathrm{OH^-}$.
+On le mesure avec du papier pH ou un pH-mètre.
+## Le BBT
+| Milieu | Couleur |
+| Acide | jaune |
+| Neutre | vert |
+| Basique | bleu |
+## Deux solutions à connaître
+- **Acide chlorhydrique** : ions $\mathrm{H_3O^+}$ et $\mathrm{Cl^-}$.
+- **Soude** (hydroxyde de sodium) : ions $\mathrm{Na^+}$ et $\mathrm{OH^-}$.
+## Le mélange
+$$\mathrm{H_3O^++OH^-\to2\,H_2O}$$
+La réaction dégage de la chaleur. À l'**équivalence**, pour un monoacide et une monobase :
+$$C_aV_a=C_bV_b$$
+! Verse toujours l'acide dans l'eau, jamais l'eau dans l'acide concentré : les projections brûlent.
+? On neutralise $10$ mL d'acide chlorhydrique avec $20$ mL de soude à $0{,}1$ mol/L. Calcule la concentration de l'acide.
+= $C_a=\dfrac{C_bV_b}{V_a}=\dfrac{0{,}1\times20}{10}=0{,}2$ mol/L. On peut garder les mL, car la même unité est en haut et en bas.
+
+# svt-seconde-cellule | SVT | S et L | La cellule, unité du vivant
+> Les parties de la cellule et leur rôle, chez l'animal, la plante et la bactérie.
+## L'idée à retenir
+Tous les êtres vivants sont faits de cellules : une seule (**unicellulaires**) ou plusieurs (**pluricellulaires**). Toute cellule vient d'une autre cellule.
+## Les parties et leur rôle
+- **Membrane plasmique** : limite la cellule et contrôle les échanges.
+- **Cytoplasme** : le milieu où se trouvent les organites.
+- **Noyau** : contient l'ADN, l'information génétique.
+- **Mitochondrie** : produit l'énergie utilisable, par la respiration.
+- **Ribosome** : fabrique les protéines.
+## Animal ou plante ?
+La cellule végétale chlorophyllienne a en plus :
+- une **paroi** de cellulose, rigide ;
+- des **chloroplastes**, lieu de la photosynthèse ;
+- une grande **vacuole**, réserve d'eau.
+## Avec ou sans noyau
+- **Eucaryotes** : avec un noyau. Animaux, plantes, champignons.
+- **Procaryotes** : sans noyau. Les bactéries : leur ADN est libre dans le cytoplasme.
+! Les plantes ont aussi des mitochondries : elles respirent, le jour comme la nuit.
+? Au microscope, on voit des cellules avec une paroi, un noyau et des grains verts. Que peut-on en déduire ?
+= La paroi et les grains verts, qui sont des chloroplastes, montrent une cellule végétale. Le noyau montre qu'elle est eucaryote. Elle peut faire la photosynthèse.
+
+# svt-seconde-sol | SVT | S et L | Le sol : formation, dégradation et protection
+> Comment un sol se forme, pourquoi il s'abîme et comment le protéger au Sénégal.
+## De quoi est fait le sol ?
+- De matière **minérale** : sable, limon, argile.
+- De matière **organique** : débris de plantes et d'animaux, et **humus**.
+- D'eau, d'air et d'êtres vivants : vers de terre, bactéries, champignons.
+## Comment se forme-t-il ?
+- La **roche mère** s'altère sous l'effet de l'eau, de la température et des êtres vivants.
+- Les débris végétaux se décomposent et donnent l'humus.
+- Le sol s'organise en couches, les **horizons**. C'est très lent.
+## Les propriétés
+- **Sol sableux** : laisse vite passer l'eau, la retient mal.
+- **Sol argileux** : retient bien l'eau, mais elle y circule mal.
+- L'argile et l'humus s'associent : ils retiennent les sels minéraux.
+## La dégradation
+- **Érosion** par le vent et par l'eau, surtout quand le sol est nu.
+- **Salinisation** : accumulation de sel, par exemple dans le Sine-Saloum et en Casamance.
+- **Épuisement** : culture sans repos ni apport, déboisement, surpâturage, feux de brousse.
+## La protection
+Reboisement (la Grande Muraille verte), haies brise-vent, cordons pierreux, compost et fumier, jachère, rotation des cultures.
+! Les engrais chimiques nourrissent la plante, mais ils ne remplacent pas l'humus.
+? Un paysan cultive l'arachide chaque année sur le même champ et ses récoltes baissent. Explique et propose deux solutions.
+= La même culture puise chaque année dans le sol, et l'humus n'est pas renouvelé. Le sol, nu après la récolte, est aussi exposé au vent. Solutions : alterner avec le mil, et apporter du fumier ou du compost. On peut aussi planter des haies.
+
+# francais-seconde-enonciation-registres | Français | L et S | L'énonciation et les registres
+> Qui parle, à qui, et pour produire quel effet ?
+## La situation d'énonciation
+Devant un texte, pose quatre questions : **qui** parle ? **à qui** ? **où** et **quand** ? **pourquoi** ?
+- **Indices de personne** : je, tu, nous, vous, mon, ton.
+- **Indices de lieu et de temps** : ici, maintenant, hier, demain.
+- **Modalisateurs** : peut-être, sans doute, hélas. Ils montrent l'avis de celui qui parle.
+## Énoncé ancré ou coupé
+- **Ancré** : lié au moment où l'on parle. « Je pars demain. »
+- **Coupé** : sans lien avec ce moment. « Il partit le lendemain. »
+## Les paroles rapportées
+- **Direct** : Il dit : « Je viendrai. »
+- **Indirect** : Il dit qu'il viendrait.
+- **Indirect libre** : Il réfléchit. Oui, il viendrait.
+## Les registres
+- **Lyrique** : exprime des sentiments personnels.
+- **Tragique** : montre un destin auquel on ne peut échapper.
+- **Comique** : fait rire.
+- **Pathétique** : inspire la pitié.
+- **Épique** : agrandit les exploits d'un héros.
+- **Polémique** : attaque une idée ou une personne.
+- **Satirique** : critique en se moquant.
+! Ne te contente pas de nommer le registre : cite des mots du texte qui le prouvent.
+? Transforme au discours indirect : Awa a dit : « Je passerai te voir demain. »
+= Awa a dit qu'elle passerait me voir le lendemain. Le futur devient conditionnel, « je » devient « elle », « te » devient « me », et « demain » devient « le lendemain ».
+
+# histoire-seconde-empire-jolof | Histoire-Géo | L et S | L'empire du Jolof
+> La naissance, l'organisation et l'éclatement d'un grand État du Sénégal.
+## Les origines
+- La tradition orale attribue sa fondation à **Ndiadiane Ndiaye**. Les historiens la situent vers le XIIIe ou le XIVe siècle.
+- D'après le récit, il sort des eaux du fleuve et règle avec justice une dispute entre pêcheurs. C'est une légende : elle sert à justifier le pouvoir.
+## Le territoire
+Autour du Jolof : le **Waalo**, le **Kajoor** et le **Bawol**. Le **Sine** et le **Saloum** ont aussi reconnu son autorité.
+## L'organisation
+- Le souverain porte le titre de **Buurba Jolof**. Il est choisi par de grands dignitaires parmi les familles royales.
+- Les provinces gardent leurs chefs et versent un tribut : c'est une sorte de confédération.
+- Les **lamanes** sont les maîtres de la terre.
+- La société distingue les hommes libres, les gens de métier (forgerons, tisserands, griots) et les esclaves.
+- Économie : agriculture, élevage, artisanat, échanges.
+## L'éclatement
+- **1549** : bataille de **Danki**. Le Kajoor, mené par **Amari Ngoné Sobel**, bat le Buurba et devient indépendant.
+- Les autres provinces se détachent à leur tour.
+- Le commerce avec les Européens enrichit les provinces de la côte, et le Jolof, à l'intérieur, en profite moins.
+! Ne confonds pas l'empire du Jolof et le royaume du Jolof, plus petit, qui survit après 1549.
+? Pourquoi l'empire du Jolof s'est-il disloqué ?
+= L'autorité du Buurba reposait sur des provinces qui gardaient leurs chefs. Le commerce atlantique a renforcé celles de la côte. Le Kajoor s'est révolté, a gagné à Danki en 1549, et les autres ont suivi.
+
+# histoire-seconde-torodo-omar-tall | Histoire-Géo | L et S | La révolution torodo et El Hadj Omar Tall
+> Deux mouvements musulmans qui ont transformé la vallée du Sénégal et le Soudan.
+## La révolution torodo (1776)
+- **Où ?** Au Fouta Toro, dans la vallée du Sénégal.
+- **Contre qui ?** La dynastie des **Denianké**, accusée d'injustice et incapable de protéger la population des razzias.
+- **Avec qui ?** Les **Torodbé**, des lettrés musulmans, conduits par **Thierno Souleymane Baal**.
+- **Résultat** : un État dirigé par un **almamy**, choisi pour son savoir. Le premier est **Abdoul Kader Kane**.
+- Le nouveau régime construit des mosquées, développe l'enseignement et s'oppose à la vente de musulmans comme esclaves.
+## El Hadj Omar Tall
+- Né à **Halwar**, près de Podor, vers 1797. Il fait le pèlerinage à La Mecque et devient un grand chef de la confrérie **tidiane**.
+- Il lance son **jihad** au début des années 1850.
+- **1857** : il assiège le fort de Médine, mais Faidherbe le fait reculer.
+- **1861** : il prend **Ségou**. **1862** : il prend Hamdallahi, capitale du Macina.
+- **1864** : il disparaît près de Bandiagara, pendant une révolte. Son fils **Ahmadou** lui succède à Ségou, prise par les Français en 1890.
+## Bilan
+L'islam et la Tidjaniyya progressent. Mais les guerres font de nombreuses victimes, et cet empire très étendu reste fragile.
+! Il n'a pas seulement combattu les Français : une grande partie de ses guerres l'a opposé à des États africains, dont le Macina, déjà musulman.
+? En quoi la révolution de 1776 change-t-elle le pouvoir au Fouta Toro ?
+= Avant, le pouvoir appartenait à une dynastie, les Denianké. Après, il revient à un almamy choisi parmi les lettrés, qui doit gouverner selon l'islam. Avec le temps, quelques grandes familles ont pourtant repris l'essentiel du pouvoir.
+
+# histoire-seconde-revolutions-atlantiques | Histoire-Géo | L et S | Trois révolutions : États-Unis, France, Haïti
+> De 1776 à 1804, trois peuples renversent l'ordre ancien.
+## La révolution américaine
+- Treize colonies anglaises refusent des impôts votés sans elles.
+- **4 juillet 1776** : Déclaration d'indépendance. **1783** : le traité de Paris la reconnaît.
+- **1787** : Constitution. **George Washington** devient le premier président en 1789.
+## La révolution française
+- Causes : dettes de l'État, privilèges, mauvaises récoltes, idées des Lumières.
+- **14 juillet 1789** : prise de la Bastille. **4 août** : abolition des privilèges.
+- **26 août 1789** : Déclaration des droits de l'homme et du citoyen.
+- **Septembre 1792** : la république est proclamée.
+## L'indépendance d'Haïti
+- Saint-Domingue est la plus riche colonie française, grâce au travail forcé d'environ $500\,000$ esclaves.
+- **Août 1791** : grande révolte. **Toussaint Louverture** en devient le chef.
+- **1794** : la France abolit l'esclavage. En **1802**, Bonaparte envoie une armée et rétablit l'esclavage dans d'autres colonies.
+- **Novembre 1803** : victoire de Vertières. **1er janvier 1804** : **Dessalines** proclame l'indépendance.
+- En 1825, la France impose à Haïti une lourde indemnité pour la reconnaître.
+## Comparer
+Les trois parlent de liberté. Mais les États-Unis gardent l'esclavage, et la France l'a d'abord maintenu. Haïti naît de la victoire d'anciens esclaves.
+! Toussaint Louverture n'a pas proclamé l'indépendance : il est mort prisonnier en France, en avril 1803.
+? Pourquoi la révolution haïtienne est-elle unique ?
+= C'est une révolte d'esclaves qui aboutit à un État indépendant. Elle applique à tous l'idée de liberté proclamée en 1789, et elle inspire ensuite les luttes contre l'esclavage.
+
+# geographie-seconde-tectonique-relief | Histoire-Géo | L et S | La tectonique des plaques et le relief
+> Pourquoi il y a des montagnes, des volcans et des séismes, et comment le relief s'use.
+## L'intérieur de la Terre
+Du dehors vers le centre : la **croûte**, le **manteau**, le **noyau**. La croûte et le haut du manteau forment la **lithosphère**, rigide et découpée en **plaques**.
+## Le mouvement des plaques
+Elles se déplacent de quelques centimètres par an.
+- **Elles s'écartent** : un océan s'agrandit, comme l'Atlantique. Sur un continent, un fossé s'ouvre, comme le rift est-africain.
+- **Elles se rapprochent** : l'une plonge sous l'autre (**subduction**, comme dans les Andes) ou deux continents se heurtent (**collision**, comme dans l'Himalaya).
+- **Elles coulissent** : séismes, comme sur la faille de San Andreas.
+**Alfred Wegener** propose l'idée de la dérive des continents en 1912.
+## Trois familles de roches
+- **Magmatiques** : magma refroidi. Basalte, granite.
+- **Sédimentaires** : dépôts accumulés. Grès, calcaire.
+- **Métamorphiques** : roches transformées par la chaleur ou la pression. Marbre, gneiss.
+## L'érosion
+L'eau, le vent, la glace et les variations de température usent le relief. Trois étapes : **ablation**, **transport**, **dépôt**.
+## Les grandes formes
+**Montagne** : élevée, avec de fortes pentes. **Plateau** : assez plat, mais entaillé par les cours d'eau. **Plaine** : basse et plate, comme la plus grande partie du Sénégal.
+! Le Sénégal est loin des limites de plaques : il connaît peu de séismes. Les Mamelles de Dakar sont pourtant d'origine volcanique.
+? Pourquoi y a-t-il beaucoup de volcans et de séismes autour de l'océan Pacifique ?
+= Le Pacifique est bordé de nombreuses limites de plaques. Souvent, une plaque océanique plonge sous une autre : c'est la subduction. Elle provoque des séismes et fait remonter du magma. On parle de « ceinture de feu ».
+
+# geographie-seconde-regions-naturelles | Histoire-Géo | L et S | Les régions naturelles du globe
+> Zones chaudes, tempérées et froides : climat, végétation et ressources.
+## La zone intertropicale
+Entre les tropiques, il fait chaud toute l'année. C'est la pluie qui fait la différence :
+- **Équatorial** : pluie presque toute l'année, forêt dense. Exemple : bassin du Congo.
+- **Tropical** : une saison sèche et une saison des pluies, savane. Exemple : le sud et le centre du Sénégal.
+- **Sahélien** : pluies courtes et irrégulières, steppe. Exemple : le nord du Sénégal.
+- **Désertique** : très peu de pluie. Exemple : le Sahara.
+## Les zones tempérées
+Quatre saisons.
+- **Océanique** : doux et humide. **Continental** : hivers froids, étés chauds. **Méditerranéen** : étés chauds et secs.
+## Les zones polaires
+Froid très long, nuit polaire, glace ou toundra.
+## Montagnes et littoraux
+- **Montagne** : la température baisse d'environ $6$ °C tous les $1000$ m. La végétation change par étages.
+- **Littoral** : la mer adoucit les températures. À Dakar, les alizés marins rafraîchissent la presqu'île.
+## Potentialités et limites
+| Milieu | Atout | Limite |
+| Équatorial | bois, eau | sols fragiles |
+| Tropical | agriculture | pluies inégales |
+| Désert | soleil, pétrole | manque d'eau |
+| Polaire | minerais, pêche | froid |
+! Le milieu n'explique pas tout : les techniques et les choix des sociétés comptent aussi.
+? Pourquoi fait-il souvent moins chaud à Dakar qu'à Matam ?
+= Dakar est sur une presqu'île : l'océan et les alizés marins y adoucissent les températures. Matam est loin de la mer. L'harmattan, vent chaud et sec venu de l'est, y souffle en saison sèche.
+
+# anglais-seconde-modals-comparatives | Anglais | L et S | Modals and comparatives
+> Dire ce qu'on peut ou doit faire, et comparer deux choses.
+## Modals
+Après un modal, le verbe reste à la base verbale, sans « to » ni « s ».
+- **can** : capacité. She **can swim**.
+- **must** : obligation forte. You **must wear** a helmet.
+- **mustn't** : interdiction. You **mustn't cheat**.
+- **should** : conseil. You **should sleep** more.
+- **may / might** : possibilité. It **may rain**.
+- **have to** : obligation qui vient d'une règle. We **have to wear** a uniform.
+- **don't have to** : pas d'obligation. You **don't have to come**.
+## Comparatives
+- Adjectif court : **-er than**. Thiès is **smaller than** Dakar.
+- Adjectif long : **more … than**. Gold is **more expensive than** silver.
+- Égalité : **as … as**. Moussa is **as tall as** Fatou.
+## Superlatives
+- Court : **the -est**. The **tallest** boy in the class.
+- Long : **the most …**. The **most beautiful** beach.
+## Irregular forms
+- good: **better**, the **best**.
+- bad: **worse**, the **worst**.
+! « You mustn't go » interdit. « You don't have to go » veut dire que tu n'es pas obligé d'y aller.
+? Complete: "Football is (popular) than tennis in Senegal. It is the (good) sport for me. You (conseil) try it!"
+= Football is **more popular** than tennis in Senegal. It is the **best** sport for me. You **should** try it!
