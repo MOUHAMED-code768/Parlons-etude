@@ -4,6 +4,7 @@ var filtres = document.querySelector(".filtres");
 function choisirSerie(s) {
   if (s !== "S" && s !== "L") return;
   try { localStorage.setItem("serie", s); } catch (e) {}
+  document.documentElement.setAttribute("data-choix", s);
   if (!filtres) return;
   filtres.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.f === s); });
   document.querySelectorAll(".serie").forEach(function (x) { x.hidden = x.dataset.serie !== s; });
